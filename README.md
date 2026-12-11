@@ -18,6 +18,10 @@ Export of the "J.A.R.V.I.S. — UNIVERSAL FINANCIAL MARKET INTELLIGENCE" Claude 
 
 See `JARVIS_INSTRUCTIONS.md` for the full handoff workflow.
 
+## Web dashboard
+
+Paper trading terminal (React + Vite): [`web-dashboard/`](web-dashboard/). After GitHub Pages is enabled for this repo, the live build is at [https://labarcodez.github.io/UNIVERSAL-Agent-Trader/](https://labarcodez.github.io/UNIVERSAL-Agent-Trader/).
+
 ## Layout
 
 - `JARVIS_INSTRUCTIONS.md` — desk charter, paper-first policy, operating cycle.
