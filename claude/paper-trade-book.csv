@@ -17,11 +17,11 @@ PX-001,RL-X,stock,TEM,short,closed,2026-12-10T22:04Z,2026-12-11T01:00Z,54.5227,5
 PX-003,RL-X,stock,SNDK,short,closed,2026-12-10T23:13Z,2026-12-11T01:45Z,84.8076,83.153,5.0,8.27,0.976,TP1,1.95,-128.55,17.0
 PX-006,RL-X,stock,CHWY,short,closed,2026-12-11T00:12Z,2026-12-11T01:15Z,24.4378,24.9391,20.0,-10.03,-1.025,stop,-2.05,-136.82,16.0
 PX-004,RL-X,stock,MSTR,short,closed,2026-12-10T23:13Z,2026-12-11T07:13Z,63.998,63.632,7.0,2.56,0.286,time stop (bar close 63.60 +5bps; stop and TP1 never touched; 8.96 risk),0.57,-125.99,18.0
-PC-001,RC-1,crypto,SOL-USD,short,open,2026-12-11T15:50Z,,56.31183,56.365169,5.9194,-0.32,-0.032,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot",-0.1,,
-PC-002,RC-1,crypto,XRP-USD,short,open,2026-12-11T15:50Z,,0.766137,0.766914,435.0832,-0.34,-0.034,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot",-0.1,,
-PC-003,RC-1,crypto,DOGE-USD,short,open,2026-12-11T15:50Z,,0.046466,0.046514,7173.7041,-0.35,-0.035,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot",-0.1,,
+PC-001,RC-1,crypto,SOL-USD,short,open,2026-12-11T15:50Z,,56.31183,56.978475,5.9194,-3.95,-0.395,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:35Z Coinbase ask 56.95 +5bps, still open",-1.19,,
+PC-002,RC-1,crypto,XRP-USD,short,open,2026-12-11T15:50Z,,0.766137,0.772586,435.0832,-2.81,-0.281,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:34Z Coinbase ask 0.7722 +5bps, still open",-0.84,,
+PC-003,RC-1,crypto,DOGE-USD,short,open,2026-12-11T15:50Z,,0.046466,0.047064,7173.7041,-4.29,-0.429,"paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:27Z Coinbase ask 0.04704 +5bps, still open",-1.29,,
 PX-005,RL-X,stock,DELL,short,closed,2026-12-11,2026-12-11T08:12Z,308.5556,305.2826,1.0,3.27,0.530,time stop (bar close 305.13; stop and TP1 never touched),1.06,-122.72,19.0
 PX-007,RL-X,stock,GME,short,closed,2026-12-11,2026-12-11T08:30Z,21.8791,22.3279,22.0,-9.87,-1.025,stop 22.3167 (08:30Z bar high 22.41),-2.05,-132.59,20.0
 PX-008,RL-X,stock,PL,short,closed,2026-12-11,2026-12-11T10:05Z,10.3748,10.5876,48.0,-10.21,-1.025,stop 10.5823 (10:05Z bar high 10.80),-2.05,-142.8,21.0
-PT-014,RL-1,stock,LOVE,long,open,2026-12-11T15:50Z,,6.4032,6.4032,260.2865,0,0,"paper long RL-1; gate PASS news-WATCH; stop/TP1 1.5%; time stop 20:55Z; reconciled from paper-book-2026-12-11 (was missing from CSV)",0,,
-PT-015,RL-1,stock,SFIX,long,open,2026-12-11T15:50Z,,3.1816,3.1816,523.8454,0,0,"paper long RL-1; gate PASS news-WATCH; stop/TP1 1.5%; time stop 20:55Z; reconciled from paper-book-2026-12-11 (was missing from CSV)",0,,
+PT-014,RL-1,stock,LOVE,long,closed,2026-12-11T15:50Z,2026-12-11T15:55Z,6.4032,6.3040,260.2865,-25.82,-1.033,stop 6.307152 (15:55Z bar low 6.26; exit -5bps),-1.55,-168.62,22.0
+PT-015,RL-1,stock,SFIX,long,closed,2026-12-11T15:50Z,2026-12-11T16:10Z,3.1816,3.2277,523.8454,24.15,0.966,TP1 3.229324 (16:10Z bar high 3.23; exit -5bps),1.45,-144.47,23.0
