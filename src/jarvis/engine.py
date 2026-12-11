@@ -112,10 +112,13 @@ class PaperTradingEngine:
             if t.status != "open":
                 raise ValueError(f"{trade_id} is not open")
             pnl = unrealized_pnl(
-                t.side, t.entry, mark, t.qty,
+                t.side,
+                t.entry,
+                mark,
+                t.qty,
                 entry_slippage_bps=self.config.entry_slippage_bps,
                 exit_slippage_bps=self.config.exit_slippage_bps,
-                fee_bps=0.0,
+                fee_bps=self.config.fee_bps_per_side,
             )
             risk = proposal_risk_usd(t)
             updated = TradeRecord(
@@ -141,9 +144,13 @@ class PaperTradingEngine:
                 raise ValueError(f"{trade_id} is not open")
             risk = proposal_risk_usd(t)
             pnl = realized_pnl(
-                t.side, t.entry, exit_price, t.qty,
+                t.side,
+                t.entry,
+                exit_price,
+                t.qty,
                 entry_slippage_bps=self.config.entry_slippage_bps,
                 exit_slippage_bps=self.config.exit_slippage_bps,
+                fee_bps=self.config.fee_bps_per_side,
             )
             updated = TradeRecord(
                 **{

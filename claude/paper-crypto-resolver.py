@@ -22,7 +22,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from jarvis.book import load_book, recompute_cum_seq, save_book  # noqa: E402
 from jarvis.models import TradeRecord  # noqa: E402
-from jarvis.pnl import bar_open_after_entry, realized_pnl, unrealized_pnl  # noqa: E402
+from jarvis.pnl import apply_slippage, bar_open_after_entry, realized_pnl, unrealized_pnl  # noqa: E402
+
+SLIP_BPS = 5.0  # matches paper-trading-ledger.md entry + exit slip
 
 
 def fetch_candles(sym: str, start: datetime, end: datetime) -> list:
@@ -80,14 +82,21 @@ def resolve_rc1_row(t: TradeRecord, now: datetime) -> TradeRecord:
         elif bt + timedelta(minutes=5) >= ts:
             ex, why = close, "time stop"
         if ex is not None:
-            xa = ex * 1.0005
-            pnl = realized_pnl("short", entry, xa, qty, exit_slippage_bps=0, entry_slippage_bps=0)
+            pnl = realized_pnl(
+                "short",
+                entry,
+                ex,
+                qty,
+                entry_slippage_bps=SLIP_BPS,
+                exit_slippage_bps=SLIP_BPS,
+            )
+            eff_exit = apply_slippage(ex, "short", False, SLIP_BPS)
             return TradeRecord(
                 **{
                     **t.__dict__,
                     "status": "closed",
                     "closed_utc": bt.strftime("%Y-%m-%dT%H:%MZ"),
-                    "mark_or_exit": round(xa, 6),
+                    "mark_or_exit": round(eff_exit, 6),
                     "pnl_usd": round(pnl, 2),
                     "pnl_pct": round(pnl / (entry * qty) * 100, 2),
                     "r": round(pnl / risk, 3) if risk else 0.0,
@@ -95,7 +104,9 @@ def resolve_rc1_row(t: TradeRecord, now: datetime) -> TradeRecord:
                 }
             )
     mark = latest_close(t.symbol) or float(t.mark_or_exit)
-    pnl = unrealized_pnl("short", entry, mark, qty, exit_slippage_bps=5, entry_slippage_bps=5)
+    pnl = unrealized_pnl(
+        "short", entry, mark, qty, exit_slippage_bps=SLIP_BPS, entry_slippage_bps=SLIP_BPS
+    )
     return TradeRecord(
         **{
             **t.__dict__,

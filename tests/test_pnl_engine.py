@@ -26,6 +26,12 @@ def test_realized_pnl_long_with_slippage():
     assert pnl_bad < 0
 
 
+def test_entry_slippage_reduces_pnl_beyond_exit_only():
+    exit_only = realized_pnl("long", 100.0, 105.0, 10, entry_slippage_bps=0, exit_slippage_bps=5)
+    both = realized_pnl("long", 100.0, 105.0, 10, entry_slippage_bps=5, exit_slippage_bps=5)
+    assert both < exit_only
+
+
 def test_recompute_cum_seq(tmp_path: Path):
     trades = [
         TradeRecord("A", "B", "stock", "X", "long", "closed", "d", "c1", 10, 11, 1, 5, 1, "tp", 5, 0, 0),
