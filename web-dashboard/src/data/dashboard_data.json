@@ -1,29 +1,28 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-11T23:16:34.227Z",
+    "snapshotUtc": "2026-12-11T23:24:29.612Z",
     "csvSource": "claude/paper-trade-book.csv",
-    "closedTradeCount": 21,
+    "closedTradeCount": 23,
     "openTradeCount": 3,
-    "startingEquity": 10000,
-    "note": "Snapshot built from 21 closed / 3 open trades in-repo; figures reconcile to CSV (not speculative targets)."
+    "startingEquity": 10000
   },
   "kpis": {
-    "paperEquity": 9856.19,
-    "realizedPnl": -142.8,
-    "unrealizedPnl": -1.01,
-    "totalPnl": -143.81,
-    "totalPnlPct": -1.44,
-    "winRate": 33.33,
-    "wins": 7,
-    "losses": 14,
-    "profitFactor": 0.4,
+    "paperEquity": 9844.48,
+    "realizedPnl": -144.47,
+    "unrealizedPnl": -11.05,
+    "totalPnl": -155.52,
+    "totalPnlPct": -1.56,
+    "winRate": 34.78,
+    "wins": 8,
+    "losses": 15,
+    "profitFactor": 0.45,
     "openPositions": 3,
     "activeBots": 12
   },
   "equity": {
     "peak": 10021.8,
-    "maxDrawdown": -164.6,
-    "maxDrawdownPct": -1.65,
+    "maxDrawdown": -190.42,
+    "maxDrawdownPct": -1.9,
     "curve": [
       {
         "id": "PT-007",
@@ -236,29 +235,49 @@
         "cumPnl": -142.8
       },
       {
+        "id": "PT-014",
+        "closedUtc": "2026-12-11T15:55Z",
+        "symbol": "LOVE",
+        "batch": "RL-1",
+        "pnlUsd": -25.82,
+        "equity": 9831.38,
+        "drawdown": -190.42,
+        "cumPnl": -168.62
+      },
+      {
+        "id": "PT-015",
+        "closedUtc": "2026-12-11T16:10Z",
+        "symbol": "SFIX",
+        "batch": "RL-1",
+        "pnlUsd": 24.15,
+        "equity": 9855.53,
+        "drawdown": -166.27,
+        "cumPnl": -144.47
+      },
+      {
         "id": "current",
-        "closedUtc": "2026-12-11T23:16:34.226Z",
+        "closedUtc": "2026-12-11T23:24:29.611Z",
         "symbol": "OPEN",
         "batch": "—",
-        "pnlUsd": -1.01,
-        "equity": 9856.19,
-        "drawdown": -165.61,
-        "cumPnl": -143.81
+        "pnlUsd": -11.05,
+        "equity": 9844.48,
+        "drawdown": -177.32,
+        "cumPnl": -155.52
       }
     ]
   },
   "tripwires": {
     "dailyHalt": {
       "limitPct": -1,
-      "currentPct": -1.44
+      "currentPct": -1.56
     },
     "fiveDay": {
       "limitPct": -2.5,
-      "currentPct": -1.44
+      "currentPct": -1.56
     },
     "peakToTrough": {
       "limitPct": -5,
-      "currentPct": -1.65
+      "currentPct": -1.9
     },
     "openRisk": {
       "limitUsd": 100,
@@ -366,17 +385,17 @@
       "batch": "RL-1",
       "name": "RL-1 Legacy Desk",
       "category": "legacy",
-      "realized": 39.56,
+      "realized": 37.89,
       "unrealized": 0,
-      "closedTrades": 5,
-      "wins": 3,
-      "losses": 2,
-      "winRate": 60,
-      "profitFactor": 2.2,
-      "expectancyR": 0.32,
+      "closedTrades": 7,
+      "wins": 4,
+      "losses": 3,
+      "winRate": 57.14,
+      "profitFactor": 1.64,
+      "expectancyR": 0.22,
       "openTrades": [],
-      "totalPnl": 39.56,
-      "deskScore": 71,
+      "totalPnl": 37.89,
+      "deskScore": 62,
       "tier": 2,
       "tierLabel": "Tier 2 · Proven",
       "rrMultiplier": 1.25
@@ -426,17 +445,17 @@
       "batch": "RC-1",
       "name": "RC-1 Legacy Crypto Shorts",
       "category": "legacy",
-      "realized": -1.01,
-      "unrealized": -1.01,
+      "realized": -11.05,
+      "unrealized": -11.05,
       "closedTrades": 3,
       "wins": 0,
       "losses": 3,
       "winRate": 0,
       "profitFactor": 0,
-      "expectancyR": -0.03,
+      "expectancyR": -0.37,
       "openTrades": [],
-      "totalPnl": -2.02,
-      "deskScore": 15,
+      "totalPnl": -22.1,
+      "deskScore": 9,
       "tier": 0,
       "tierLabel": "Tier 0 · Probation",
       "rrMultiplier": 0.5
@@ -572,15 +591,15 @@
       "symbol": "SOL-USD",
       "side": "short",
       "entry": 56.31,
-      "mark": 56.37,
+      "mark": 56.98,
       "qty": 5.9194,
-      "unrealizedPnl": -0.32,
-      "pnlPct": -0.1,
+      "unrealizedPnl": -3.95,
+      "pnlPct": -1.19,
       "stop": 58,
       "tp1": 54.62,
       "openedUtc": "2026-12-11T15:50Z",
       "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot"
+      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:35Z Coinbase ask 56.95 +5bps, still open"
     },
     {
       "id": "PC-002",
@@ -590,13 +609,13 @@
       "entry": 0.77,
       "mark": 0.77,
       "qty": 435.0832,
-      "unrealizedPnl": -0.34,
-      "pnlPct": -0.1,
+      "unrealizedPnl": -2.81,
+      "pnlPct": -0.84,
       "stop": 0.79,
       "tp1": 0.74,
       "openedUtc": "2026-12-11T15:50Z",
       "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot"
+      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:34Z Coinbase ask 0.7722 +5bps, still open"
     },
     {
       "id": "PC-003",
@@ -606,13 +625,13 @@
       "entry": 0.05,
       "mark": 0.05,
       "qty": 7173.7041,
-      "unrealizedPnl": -0.35,
-      "pnlPct": -0.1,
+      "unrealizedPnl": -4.29,
+      "pnlPct": -1.29,
       "stop": 0.05,
       "tp1": 0.05,
       "openedUtc": "2026-12-11T15:50Z",
       "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot"
+      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:27Z Coinbase ask 0.04704 +5bps, still open"
     }
   ],
   "watchlist": [
@@ -1027,6 +1046,40 @@
       "r": -1.02,
       "reason": "stop 10.5823 (10:05Z bar high 10.80)",
       "win": false
+    },
+    {
+      "id": "PT-014",
+      "batch": "RL-1",
+      "assetClass": "stock",
+      "symbol": "LOVE",
+      "side": "long",
+      "openedUtc": "2026-12-11T15:50Z",
+      "closedUtc": "2026-12-11T15:55Z",
+      "entry": 6.4032,
+      "exit": 6.304,
+      "qty": 260.2865,
+      "pnlUsd": -25.82,
+      "pnlPct": -1.55,
+      "r": -1.03,
+      "reason": "stop 6.307152 (15:55Z bar low 6.26; exit -5bps)",
+      "win": false
+    },
+    {
+      "id": "PT-015",
+      "batch": "RL-1",
+      "assetClass": "stock",
+      "symbol": "SFIX",
+      "side": "long",
+      "openedUtc": "2026-12-11T15:50Z",
+      "closedUtc": "2026-12-11T16:10Z",
+      "entry": 3.1816,
+      "exit": 3.2277,
+      "qty": 523.8454,
+      "pnlUsd": 24.15,
+      "pnlPct": 1.45,
+      "r": 0.97,
+      "reason": "TP1 3.229324 (16:10Z bar high 3.23; exit -5bps)",
+      "win": true
     }
   ],
   "aggregates": {
@@ -1037,7 +1090,7 @@
       },
       {
         "batch": "RL-1",
-        "pnlUsd": 39.56
+        "pnlUsd": 37.89
       },
       {
         "batch": "RL-X",
@@ -1124,6 +1177,14 @@
       {
         "symbol": "PL",
         "pnlUsd": -10.21
+      },
+      {
+        "symbol": "LOVE",
+        "pnlUsd": -25.82
+      },
+      {
+        "symbol": "SFIX",
+        "pnlUsd": 24.15
       }
     ]
   },
