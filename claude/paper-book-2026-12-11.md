@@ -1,6 +1,11 @@
 # Paper trade book and dashboard P&L, 2026-12-11 (PAPER ONLY, no real orders)
 [T] Data: claude/paper-trade-book.csv (every paper trade, exact dollars). Resolver for crypto shorts: claude/paper-crypto-resolver.py. Dashboard "Jarvis agent league dashboard" now has a trade book (bar per trade + running total + full table) and weekly dollar gain/loss per league agent.
 
+## Reconciliation (H.O.M.E.R. audit, 2026-12-11)
+- **Discrepancy:** `paper-book-2026-12-11.md` and the session log referenced five open trades (SOL, XRP, DOGE, **LOVE**, **SFIX**), but `paper-trade-book.csv` omitted the RL-1 stock longs.
+- **Fix:** Added **PT-014** (LOVE, entry 6.4032, qty 260.2865, $25 risk at 1.5% stop) and **PT-015** (SFIX, entry 3.1816, qty 523.8454, $25 risk) opened `2026-12-11T15:50Z`, aligned with `paper-trading-ledger.md` RL-1 rules and gate PASS / news-WATCH notes above.
+- **Verified sizing:** `qty = $25 / (entry × 1.5%)` → LOVE 260.2865, SFIX 523.8454.
+
 ## State at 15:58Z 2026-12-11
 - Closed: 21 trades, realized -$142.80 (stocks -$92.03 over 19, crypto -$50.77 over 2), 7 wins. Open: 5 trades, unrealized about -$21.4.
 - This session scored the four overnight RL-X shorts that had expired: MSTR time stop +$2.56, DELL time stop +$3.27, GME stop -$9.87, PL stop -$10.21 (mechanical, 5-min bars incl. overnight, 5 bps exit slip; scored by a subagent, arithmetic re-checked by me).
