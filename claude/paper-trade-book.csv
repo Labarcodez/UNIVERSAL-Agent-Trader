@@ -23,3 +23,5 @@ PC-003,RC-1,crypto,DOGE-USD,short,open,2026-12-11T15:50Z,,0.046466,0.046514,7173
 PX-005,RL-X,stock,DELL,short,closed,2026-12-11,2026-12-11T08:12Z,308.5556,305.2826,1.0,3.27,0.530,time stop (bar close 305.13; stop and TP1 never touched),1.06,-122.72,19.0
 PX-007,RL-X,stock,GME,short,closed,2026-12-11,2026-12-11T08:30Z,21.8791,22.3279,22.0,-9.87,-1.025,stop 22.3167 (08:30Z bar high 22.41),-2.05,-132.59,20.0
 PX-008,RL-X,stock,PL,short,closed,2026-12-11,2026-12-11T10:05Z,10.3748,10.5876,48.0,-10.21,-1.025,stop 10.5823 (10:05Z bar high 10.80),-2.05,-142.8,21.0
+PT-014,RL-1,stock,LOVE,long,open,2026-12-11T15:50Z,,6.4032,6.4032,260.2865,0,0,"paper long RL-1; gate PASS news-WATCH; stop/TP1 1.5%; time stop 20:55Z; reconciled from paper-book-2026-12-11 (was missing from CSV)",0,,
+PT-015,RL-1,stock,SFIX,long,open,2026-12-11T15:50Z,,3.1816,3.1816,523.8454,0,0,"paper long RL-1; gate PASS news-WATCH; stop/TP1 1.5%; time stop 20:55Z; reconciled from paper-book-2026-12-11 (was missing from CSV)",0,,

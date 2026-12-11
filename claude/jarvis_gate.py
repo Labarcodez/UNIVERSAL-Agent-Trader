@@ -41,6 +41,7 @@ DEFAULT_POLICY = {
     "max_total_open_risk_pct": 1.0,  # of equity
     "max_open": 12,                # RL-X sets 6
     "min_price": 1.0,
+    "min_price_crypto": 0.0001,
     "max_spread_pct": 0.8,         # RL-X sets 0.5
     "min_stop_pct": 0.5,
     "max_stop_pct": 3.0,
@@ -48,10 +49,23 @@ DEFAULT_POLICY = {
     "no_entry_after_et": "15:00",  # regular-session batch only; set null for RL-X
     "blocked": [],
     "block_leveraged_etf": True,
+    "require_bid_ask": True,
+    "fee_bps_per_side": 0.0,
+    "slippage_bps_per_side": 5.0,
+    "daily_loss_pct": 1.0,
+    "max_drawdown_pct": 3.5,
+    "portfolio": {},
+    "max_open_risk_by_asset_class_pct": {"stock": 1.0, "crypto": 0.5},
+    "max_open_risk_by_sector_pct": {},
+    "max_correlated_group_risk_pct": 0.35,
 }
+SYMBOL_STOCK = re.compile(r"^[A-Z]{1,5}([.\-][A-Z]{1,2})?$")
+SYMBOL_CRYPTO = re.compile(r"^[A-Z0-9]{2,15}-(USD|USDT|EUR|GBP)$")
 LEVERAGED = re.compile(r"\b(2X|3X|-2X|-3X|ULTRA|INVERSE|BULL|BEAR|LEVERAGE|DAILY TARGET|DAILY ETF)\b", re.I)
 TICKET_FIELDS = ("id", "symbol", "name", "side", "entry", "stop", "tp1", "tp2", "qty", "risk_usd",
-                 "notional", "bid", "ask", "shortable", "time_et")
+                 "notional", "bid", "ask", "shortable", "time_et", "asset_class", "sector",
+                 "correlation_group")
+_SEC_UA_WARNED = False
 
 # 8-K item numbers that should stop a momentum entry (see SEC Form 8-K instructions)
 BLOCK_ITEMS = {"1.03": "bankruptcy", "3.01": "delisting notice", "4.02": "financials no longer reliable",
@@ -69,6 +83,61 @@ def _f(x):
         return None
 
 
+def symbol_kind(sym: str) -> str | None:
+    if SYMBOL_STOCK.match(sym):
+        return "stock"
+    if SYMBOL_CRYPTO.match(sym):
+        return "crypto"
+    return None
+
+
+def circuit_breaker_reasons(policy):
+    """Return BLOCK reasons if daily-loss or max-drawdown tripwires are hit."""
+    p = dict(DEFAULT_POLICY, **(policy or {}))
+    port = p.get("portfolio") or {}
+    equity = _f(port.get("current_equity")) or p["equity"]
+    peak = _f(port.get("peak_equity")) or equity
+    day_pnl = _f(port.get("day_pnl_usd"))
+    why = []
+    if day_pnl is not None and p.get("daily_loss_pct") is not None:
+        floor = -p["equity"] * float(p["daily_loss_pct"]) / 100.0
+        if day_pnl <= floor + 1e-9:
+            why.append("circuit: day P&L $%.2f at/below daily loss limit $%.2f (%.2f%% of equity)" %
+                       (day_pnl, floor, p["daily_loss_pct"]))
+    if peak > 0 and p.get("max_drawdown_pct") is not None:
+        dd = (peak - equity) / peak * 100.0
+        if dd >= float(p["max_drawdown_pct"]) - 1e-9:
+            why.append("circuit: drawdown %.2f%% from peak equity >= limit %.2f%%" %
+                       (dd, p["max_drawdown_pct"]))
+    return why
+
+
+def _eff_prices(side, entry, stop, tp1, slip_bps):
+    """Slippage-adjusted entry, stop, and tp1 for long/short risk and R:R."""
+    slip = slip_bps / 10000.0
+    if side == "long":
+        return entry * (1 + slip), stop * (1 - slip), tp1 * (1 - slip)
+    return entry * (1 - slip), stop * (1 + slip), tp1 * (1 + slip)
+
+
+def _effective_risk_and_rr(side, entry, stop, tp1, qty, fee_bps, slip_bps):
+    e_entry, e_stop, e_tp1 = _eff_prices(side, entry, stop, tp1, slip_bps)
+    fee_rate = fee_bps / 10000.0
+    per_share = abs(e_entry - e_stop)
+    risk = per_share * qty + (e_entry * qty * fee_rate) + (e_stop * qty * fee_rate)
+    reward = abs(e_tp1 - e_entry) * qty - (e_entry * qty * fee_rate) - (e_tp1 * qty * fee_rate)
+    rr = reward / risk if risk > 1e-9 else 0.0
+    return risk, rr, e_entry, e_stop, e_tp1
+
+
+def _open_risk_sum(open_trades, key, value):
+    total = 0.0
+    for o in open_trades:
+        if str(o.get(key, "") or "").lower() == str(value).lower():
+            total += _f(o.get("risk_usd")) or 0.0
+    return total
+
+
 # ------------------------------------------------------------------ risk
 def check_ticket(t, policy, open_trades, seen_syms):
     """Return (verdict, reasons, warnings) for one ticket. Pure function, no network."""
@@ -78,8 +147,12 @@ def check_ticket(t, policy, open_trades, seen_syms):
     side = str(t.get("side", "")).lower().strip()
     entry, stop, tp1, tp2 = (_f(t.get(k)) for k in ("entry", "stop", "tp1", "tp2"))
     qty = _f(t.get("qty"))
-    if not re.match(r"^[A-Z]{1,5}([.\-][A-Z]{1,2})?$", sym):
-        why.append("format: symbol %r is not a plain US stock/ETF ticker" % sym)
+    kind = symbol_kind(sym)
+    if kind is None:
+        why.append("format: symbol %r is not a supported stock/ETF or crypto pair" % sym)
+    asset_class = str(t.get("asset_class") or kind or "").lower()
+    if asset_class and kind and asset_class != kind:
+        why.append("format: asset_class %r does not match symbol %s" % (asset_class, sym))
     if side not in ("long", "short"):
         why.append("format: side must be long or short")
     if None in (entry, stop, tp1, qty) or any(v is not None and v <= 0 for v in (entry, stop, tp1, qty)):
@@ -87,8 +160,9 @@ def check_ticket(t, policy, open_trades, seen_syms):
         return "BLOCK", why, warn
     if sym in {b.upper() for b in p["blocked"]}:
         why.append("blocked: %s is on the blocked list" % sym)
-    if entry < p["min_price"]:
-        why.append("price: entry %.4f below minimum %.2f" % (entry, p["min_price"]))
+    min_px = p["min_price_crypto"] if kind == "crypto" else p["min_price"]
+    if entry < min_px:
+        why.append("price: entry %.6f below minimum %.4f" % (entry, min_px))
     # stop and target on the right side
     if side == "long" and not (stop < entry < tp1):
         why.append("geometry: a long needs stop < entry < tp1")
@@ -99,26 +173,30 @@ def check_ticket(t, policy, open_trades, seen_syms):
     stop_pct = abs(entry - stop) / entry * 100
     if not p["min_stop_pct"] <= stop_pct <= p["max_stop_pct"]:
         why.append("stop: distance %.2f%% outside %.1f-%.1f%%" % (stop_pct, p["min_stop_pct"], p["max_stop_pct"]))
-    rr = abs(tp1 - entry) / abs(entry - stop) if entry != stop else 0
+    fee_bps = float(p.get("fee_bps_per_side", 0))
+    slip_bps = float(p.get("slippage_bps_per_side", 5))
+    risk, rr, _, _, _ = _effective_risk_and_rr(side, entry, stop, tp1, qty, fee_bps, slip_bps)
     if rr < p["min_rr_tp1"]:
-        why.append("reward: tp1 R:R %.2f below %.2f" % (rr, p["min_rr_tp1"]))
-    risk = abs(entry - stop) * qty
+        why.append("reward: tp1 R:R %.2f (after fees/slip) below %.2f" % (rr, p["min_rr_tp1"]))
     notional = entry * qty
     if risk > p["max_risk_usd"] * (1 + p["risk_tolerance"]):
-        why.append("risk: $%.2f exceeds max $%.2f" % (risk, p["max_risk_usd"]))
+        why.append("risk: $%.2f (after fees/slip) exceeds max $%.2f" % (risk, p["max_risk_usd"]))
     claimed = _f(t.get("risk_usd"))
     if claimed is not None and abs(claimed - risk) > max(0.5, 0.05 * risk):
-        why.append("risk: ticket says $%.2f but entry/stop/qty give $%.2f" % (claimed, risk))
+        why.append("risk: ticket says $%.2f but priced risk is $%.2f" % (claimed, risk))
     if notional > p["max_notional_usd"] * (1 + 1e-9):
         why.append("size: notional $%.2f exceeds cap $%.2f" % (notional, p["max_notional_usd"]))
     bid, ask = _f(t.get("bid")), _f(t.get("ask"))
-    if bid and ask and ask >= bid:
+    has_quote = bid is not None and ask is not None and ask >= bid > 0
+    if has_quote:
         spread = (ask - bid) / ((ask + bid) / 2) * 100
         if spread > p["max_spread_pct"]:
             why.append("spread: %.2f%% exceeds %.2f%%" % (spread, p["max_spread_pct"]))
+    elif p.get("require_bid_ask"):
+        why.append("quote: bid and ask required (set require_bid_ask false to allow missing quotes)")
     else:
         warn.append("no valid bid/ask supplied: spread not checked")
-    if side == "short" and t.get("shortable") is not True:
+    if side == "short" and kind == "stock" and t.get("shortable") is not True:
         why.append("short: shortable not confirmed true (get_equity_tradability)")
     if p["block_leveraged_etf"] and LEVERAGED.search(str(t.get("name", ""))):
         why.append("instrument: leveraged/inverse product (%s)" % t.get("name"))
@@ -138,19 +216,55 @@ def check_ticket(t, policy, open_trades, seen_syms):
     if open_risk + risk > cap * (1 + p["risk_tolerance"] * 0) + 1e-9:
         why.append("exposure: open risk $%.2f + $%.2f exceeds %.1f%% of equity ($%.2f)" %
                    (open_risk, risk, p["max_total_open_risk_pct"], cap))
+    ac_caps = p.get("max_open_risk_by_asset_class_pct") or {}
+    if asset_class and ac_caps.get(asset_class) is not None:
+        ac_cap = p["equity"] * float(ac_caps[asset_class]) / 100.0
+        ac_open = _open_risk_sum(open_trades, "asset_class", asset_class)
+        if ac_open + risk > ac_cap + 1e-9:
+            why.append("exposure: %s open risk $%.2f + $%.2f exceeds %.2f%% of equity ($%.2f)" %
+                       (asset_class, ac_open, risk, ac_caps[asset_class], ac_cap))
+    sector = str(t.get("sector") or "").strip()
+    sec_caps = p.get("max_open_risk_by_sector_pct") or {}
+    if sector and sec_caps.get(sector) is not None:
+        sec_cap = p["equity"] * float(sec_caps[sector]) / 100.0
+        sec_open = _open_risk_sum(open_trades, "sector", sector)
+        if sec_open + risk > sec_cap + 1e-9:
+            why.append("exposure: sector %s open risk $%.2f + $%.2f exceeds %.2f%% of equity ($%.2f)" %
+                       (sector, sec_open, risk, sec_caps[sector], sec_cap))
+    cgroup = str(t.get("correlation_group") or "").strip()
+    if cgroup and p.get("max_correlated_group_risk_pct") is not None:
+        cg_cap = p["equity"] * float(p["max_correlated_group_risk_pct"]) / 100.0
+        cg_open = _open_risk_sum(open_trades, "correlation_group", cgroup)
+        if cg_open + risk > cg_cap + 1e-9:
+            why.append("exposure: correlated group %r open risk $%.2f + $%.2f exceeds %.2f%% of equity ($%.2f)" %
+                       (cgroup, cg_open, risk, p["max_correlated_group_risk_pct"], cg_cap))
     return ("BLOCK" if why else "PASS"), why, warn
 
 
 def run_risk(tickets, policy, open_trades):
     out, seen = [], set()
     open_sim = list(open_trades)
+    global_breakers = circuit_breaker_reasons(policy)
     for t in tickets:
         v, why, warn = check_ticket(t, policy, open_sim, seen)
+        if global_breakers:
+            v, why = "BLOCK", list(global_breakers) + why
         r = {"id": t.get("id"), "symbol": str(t.get("symbol", "")).upper(), "verdict": v,
              "reasons": why, "warnings": warn}
         if v == "PASS":
             seen.add(r["symbol"])
-            open_sim.append({"symbol": r["symbol"], "risk_usd": abs(_f(t["entry"]) - _f(t["stop"])) * _f(t["qty"])})
+            fee_bps = float(dict(DEFAULT_POLICY, **(policy or {})).get("fee_bps_per_side", 0))
+            slip_bps = float(dict(DEFAULT_POLICY, **(policy or {})).get("slippage_bps_per_side", 5))
+            er, _, _, _, _ = _effective_risk_and_rr(
+                str(t.get("side", "")).lower(), _f(t["entry"]), _f(t["stop"]), _f(t["tp1"]), _f(t["qty"]),
+                fee_bps, slip_bps)
+            open_sim.append({
+                "symbol": r["symbol"],
+                "risk_usd": er,
+                "asset_class": t.get("asset_class"),
+                "sector": t.get("sector"),
+                "correlation_group": t.get("correlation_group"),
+            })
             seen.discard(r["symbol"])  # now tracked in open_sim, avoid double count
         out.append(r)
     return out
@@ -158,7 +272,15 @@ def run_risk(tickets, policy, open_trades):
 
 # ------------------------------------------------------------------ news
 def _ua():
-    return os.environ.get("SEC_USER_AGENT") or "JarvisPaperResearch jarvis-paper@example.com"
+    global _SEC_UA_WARNED
+    env = os.environ.get("SEC_USER_AGENT", "").strip()
+    if env:
+        return env
+    if not _SEC_UA_WARNED:
+        print("jarvis_gate: SEC_USER_AGENT is not set; using placeholder User-Agent (EDGAR may rate-limit). "
+              "Export SEC_USER_AGENT='YourName your@email.com'", file=sys.stderr)
+        _SEC_UA_WARNED = True
+    return "JarvisPaperResearch jarvis-paper@example.com"
 
 
 def _get(url, timeout=20, retries=2):
@@ -270,7 +392,15 @@ def _load(path):
 
 
 def selftest():
-    pol = {"equity": 10000, "max_risk_usd": 25, "max_notional_usd": 2000, "no_entry_after_et": "15:00"}
+    pol = {
+        "equity": 10000,
+        "max_risk_usd": 25,
+        "max_notional_usd": 2000,
+        "no_entry_after_et": "15:00",
+        "fee_bps_per_side": 0,
+        "slippage_bps_per_side": 0,
+        "require_bid_ask": True,
+    }
     good = {"id": "T1", "symbol": "ABCD", "name": "ABC Corp", "side": "long", "entry": 20.0, "stop": 19.7,
             "tp1": 20.3, "tp2": 20.6, "qty": 83.0, "bid": 19.99, "ask": 20.01, "time_et": "11:00"}
     bad_short = dict(good, id="T2", symbol="WXYZ", side="short", entry=20, stop=19, tp1=21, shortable=None)
@@ -300,6 +430,15 @@ def selftest():
     rss = (b"<rss><channel><item><title>Hi</title><pubDate>Wed, 09 Dec 2026 15:00:00 +0000</pubDate>"
            b"<link>u</link></item></channel></rss>")
     assert len(parse_headlines(rss, since)) == 1
+    assert symbol_kind("SOL-USD") == "crypto" and symbol_kind("NVDA") == "stock"
+    crypto = dict(good, id="C1", symbol="SOL-USD", asset_class="crypto", entry=50, stop=48.5, tp1=51.5,
+                  tp2=53.0, qty=10, bid=49.9, ask=50.1)
+    assert run_risk([crypto], pol, [])[0]["verdict"] == "PASS"
+    br = run_risk([good], {**pol, "portfolio": {"day_pnl_usd": -150, "current_equity": 9850, "peak_equity": 10000}},
+                  [])[0]
+    assert br["verdict"] == "BLOCK" and any("circuit" in x for x in br["reasons"])
+    no_quote = dict(good, id="NQ", bid=None, ask=None)
+    assert run_risk([no_quote], {**pol, "require_bid_ask": True}, [])[0]["verdict"] == "BLOCK"
     print("selftest OK")
 
 

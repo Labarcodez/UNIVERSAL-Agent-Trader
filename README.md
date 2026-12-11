@@ -1,28 +1,67 @@
 # UNIVERSAL Agent Trader (J.A.R.V.I.S.)
 
-Export of the "J.A.R.V.I.S. — UNIVERSAL FINANCIAL MARKET INTELLIGENCE" Claude Project: the operating instructions, research docs, backtests, paper-trading records and helper scripts.
+Export of the "J.A.R.V.I.S. — UNIVERSAL FINANCIAL MARKET INTELLIGENCE" Claude Project: operating instructions, research docs, backtests, **paper-trading** records, and helper scripts.
 
-**Research and paper trading only. Nothing here is financial advice or a validated trading edge.** Most strategies tested so far have no significant out-of-sample edge after costs (see the results docs).
+**Paper-trading-first.** No live broker orders without explicit owner authorization. Nothing here is financial advice or a validated trading edge.
 
-This repository is public. Broker and prop-firm account identifiers were removed from the exported docs.
+## Seven-agent desk
+
+| Agent | Function |
+|---|---|
+| J.A.R.V.I.S. | Coordinator, dashboard owner |
+| F.R.I.D.A.Y. | Scanner & news/catalyst monitor |
+| E.D.I.T.H. | Technical & flow analyst |
+| P.L.A.T.O. | Quant & strategy research |
+| V.E.R.O.N.I.C.A. | Risk manager (veto) |
+| K.A.R.E.N. | Red team & librarian |
+| H.O.M.E.R. | Paper-book execution |
+
+See `JARVIS_INSTRUCTIONS.md` for the full handoff workflow.
 
 ## Layout
-- `JARVIS_INSTRUCTIONS.md`: the full J.A.R.V.I.S. v3 project instructions (manager of a subagent research desk, risk policy, operating cycle).
-- `claude/`: the project's documents and code, mirrored under their original paths.
+
+- `JARVIS_INSTRUCTIONS.md` — desk charter, paper-first policy, operating cycle.
+- `paper_trader.py` — CLI for the paper engine (snapshot, mark, close, gate, reconcile).
+- `src/jarvis/` — modular paper engine (book, metrics, dashboard, gate client).
+- `state/dashboard_snapshot.json` — generated dashboard feed (schema: `docs/dashboard_snapshot_schema.md`).
+- `claude/` — exported project docs and scripts (including `jarvis_gate.py`, `paper-trade-book.csv`).
+
+### Paper engine (quick start)
+
+```bash
+pip install -r requirements.txt
+python3 paper_trader.py snapshot
+python3 paper_trader.py reconcile
+python3 claude/jarvis_gate.py selftest
+pytest
+```
+
+Gate a ticket batch:
+
+```bash
+python3 claude/jarvis_gate.py risk tickets.json --open open.json --json
+```
+
+Resolve RC-1 crypto shorts (Coinbase candles):
+
+```bash
+python3 claude/paper-crypto-resolver.py claude/paper-trade-book.csv
+```
 
 ### Research and results (`claude/*.md`)
+
 | Topic | Files |
 |---|---|
 | State and venue notes | `jarvis-state-2026-12-09.md`, `jarvis-robinhood-addendum-2026-12-09.md`, `jarvis-tooling-notes-2026-12-10.md`, `rlx-extended-hours-notes-2026-12-10.md` |
-| Knowledge base and playbooks | `trading-knowledge-base-2026-12-06.md`, `btc-day-trading-playbook.md`, `btc-research-library-2026-12-06.md`, `mit-research-digest-2026-12-06.md`, `ml-trading-research-digest-2026-12-06.md` |
-| Backtests | `btc-backtest-results-2026-12-06.md`, `funding-carry-results-2026-12-06.md`, `trend-and-funding-signals-results-2026-12-06.md`, `cross-market-trend-test-2026-12-09.md`, `all-markets-trend-test-2026-12-09.md`, `redteam-crypto-trend-2026-12-09.md`, `mean-reversion-backtest-crypto-hourly-2026-12-10.md`, `breakout-backtest-crypto-hourly-2026-12-10.md`, `crypto-daily-cross-section-and-seasonality-2026-12-10.md` |
-| Surveillance and logs | `market-surveillance-2026-12-06.md`, `signal-and-trade-log.md` |
-| Paper trading | `paper-trading-ledger.md`, `paper-book-2026-12-11.md`, `paper-trade-book.csv`, `agent-league-results-2026-12-11.md` |
+| Knowledge base and playbooks | `trading-knowledge-base-2026-12-06.md`, `btc-day-trading-playbook.md`, … |
+| Backtests | `btc-backtest-results-2026-12-06.md`, `cross-market-trend-test-2026-12-09.md`, … |
+| Paper trading | `paper-trading-ledger.md`, `paper-book-2026-12-11.md`, `paper-trade-book.csv` |
 
-### Code (`claude/*.py`)
-- `jarvis_gate.py`: pre-trade risk and news gate (stdlib only, has a selftest).
-- `bt-fetch.py`, `bt-engine.py`: data fetch and backtest engine.
-- `paper-crypto-resolver.py`: resolves open paper crypto trades from candles.
-- `league-harness.py`, `league-sim.py`, `league-agents-bundle.py`: agent league simulation harness and the bundled agents.
+### Code (`claude/*.py` + `src/jarvis`)
 
-Docs were transcribed from the Project; files are in the state they had on 2026-12-11.
+- `jarvis_gate.py` — pre-trade risk/news gate (circuit breakers, crypto symbols, fees/slip in R:R).
+- `paper-crypto-resolver.py` — RC-1 crypto exit/mark resolver.
+- `bt-fetch.py`, `bt-engine.py` — data fetch and backtest engine.
+- `league-*.py` — agent league simulation harness.
+
+Broker and prop-firm account identifiers were removed from exported docs.
