@@ -60,45 +60,6 @@ function closeSortKey(row) {
   return row.closed_utc || row.closed || row.opened_utc || '';
 }
 
-function computeBotMetrics(closedRows, batchId) {
-  const trades = closedRows.filter((r) => r.batch === batchId);
-  const openTrades = []; // batch filter for opens handled separately
-  let realized = 0;
-  let wins = 0;
-  let losses = 0;
-  let grossWin = 0;
-  let grossLoss = 0;
-  let sumR = 0;
-  for (const t of trades) {
-    const pnl = num(t.pnl_usd);
-    realized += pnl;
-    sumR += num(t.r);
-    if (pnl > 0) {
-      wins += 1;
-      grossWin += pnl;
-    } else {
-      losses += 1;
-      grossLoss += Math.abs(pnl);
-    }
-  }
-  const closedCount = trades.length;
-  const winRate = closedCount ? (wins / closedCount) * 100 : 0;
-  const profitFactor =
-    grossLoss > 0 ? grossWin / grossLoss : grossWin > 0 ? 99 : 0;
-  const expectancyR = closedCount ? sumR / closedCount : 0;
-  return {
-    realized: round2(realized),
-    unrealized: 0,
-    closedTrades: closedCount,
-    wins,
-    losses,
-    winRate: round2(winRate),
-    profitFactor: round2(Math.min(profitFactor, 99)),
-    expectancyR: round2(expectancyR),
-    openTrades,
-  };
-}
-
 function deskScore(metrics) {
   if (metrics.closedTrades === 0) return 50;
   const wr = metrics.winRate / 100;
@@ -130,45 +91,43 @@ const ALPHA_BOTS = [
     id: 'vision',
     name: 'V.I.S.I.O.N',
     subtitle: 'Intraday Momentum / ORB',
+    batches: ['VI-ORB', 'VI-VWAP', 'VI-HOD'],
     category: 'active',
   },
   {
     id: 'athena',
     name: 'A.T.H.E.N.A',
     subtitle: 'Intraday Options / Catalysts',
+    batches: ['PA'],
     category: 'active',
   },
   {
     id: 'apollo',
     name: 'A.P.O.L.L.O',
     subtitle: '24/7 Spot Crypto',
+    batches: ['AP', 'AP-CRYPTO'],
     category: 'active',
   },
   {
     id: 'hermes',
     name: 'H.E.R.M.E.S',
     subtitle: 'Extended / 24h Market',
+    batches: ['HM-EXT'],
     category: 'active',
   },
   {
     id: 'plato',
     name: 'P.L.A.T.O',
     subtitle: 'Track A Swing',
+    batches: ['PL'],
     category: 'active',
   },
 ];
 
-const LEGACY_BOTS = [
-  { id: 'rl1', batch: 'RL-1', name: 'RL-1 Legacy Desk', category: 'legacy' },
-  { id: 'rlx', batch: 'RL-X', name: 'RL-X Legacy Desk', category: 'legacy' },
-  { id: 'b1', batch: 'B1', name: 'B1 Legacy Desk', category: 'legacy' },
-  {
-    id: 'rc1',
-    batch: 'RC-1',
-    name: 'RC-1 Legacy Crypto Shorts',
-    category: 'legacy',
-  },
-];
+// Legacy sleeves (B1 / RL-1 / RL-X / RC-1) were retired in the 2026-12-11 P&L reset.
+// Their trades are archived off-repo; only the 5 active alpha bots are tracked.
+const RESET_UTC = '2026-12-11T23:33:43Z';
+const DESK_BOTS = 12;
 
 const SUPPORT_BOTS = [
   { id: 'friday', name: 'F.R.I.D.A.Y', stage: 1, role: 'Scan' },
@@ -222,7 +181,17 @@ function main() {
   let cum = 0;
   let peak = STARTING_EQUITY;
   let maxDrawdown = 0;
-  const equityCurve = sortedClosed.map((r) => {
+  const startPoint = {
+    id: 'start',
+    closedUtc: RESET_UTC,
+    symbol: 'START',
+    batch: '—',
+    pnlUsd: 0,
+    equity: STARTING_EQUITY,
+    drawdown: 0,
+    cumPnl: 0,
+  };
+  const equityCurve = [startPoint, ...sortedClosed.map((r) => {
     cum += num(r.pnl_usd);
     const equity = STARTING_EQUITY + cum;
     peak = Math.max(peak, equity);
@@ -238,7 +207,7 @@ function main() {
       drawdown: round2(drawdown),
       cumPnl: round2(cum),
     };
-  });
+  })];
 
   // Append open marks to current equity point
   const currentEquityPoint = {
@@ -251,7 +220,10 @@ function main() {
     drawdown: round2(paperEquity - peak),
     cumPnl: totalPnl,
   };
-  equityCurve.push(currentEquityPoint);
+  if (open.length || equityCurve.length === 1) {
+    if (!open.length) currentEquityPoint.symbol = 'NOW';
+    equityCurve.push(currentEquityPoint);
+  }
 
   const openRiskUsd = round2(
     open.reduce((s, r) => {
@@ -261,45 +233,46 @@ function main() {
     }, 0),
   );
 
-  const rc1Unreal = round2(
-    open.filter((r) => r.batch === 'RC-1').reduce((s, r) => s + num(r.pnl_usd), 0),
-  );
-
-  const legacyBots = LEGACY_BOTS.map((def) => {
-    const m = computeBotMetrics(rows, def.batch);
-    if (def.batch === 'RC-1') {
-      m.unrealized = rc1Unreal;
+  const alphaBots = ALPHA_BOTS.map((def) => {
+    const mine = rows.filter((r) => def.batches.includes(r.batch));
+    const mineClosed = mine.filter((r) => r.status === 'closed');
+    let realizedB = 0;
+    let winsB = 0;
+    let lossesB = 0;
+    let gw = 0;
+    let gl = 0;
+    let sumR = 0;
+    for (const t of mineClosed) {
+      const pnl = num(t.pnl_usd);
+      realizedB += pnl;
+      sumR += num(t.r);
+      if (pnl > 0) {
+        winsB += 1;
+        gw += pnl;
+      } else {
+        lossesB += 1;
+        gl += Math.abs(pnl);
+      }
     }
+    const unrealB = mine.filter((r) => r.status === 'open').reduce((s, r) => s + num(r.pnl_usd), 0);
+    const n = mineClosed.length;
+    const m = {
+      realized: round2(realizedB),
+      unrealized: round2(unrealB),
+      closedTrades: n,
+      wins: winsB,
+      losses: lossesB,
+      winRate: n ? round2((winsB / n) * 100) : 0,
+      profitFactor: gl > 0 ? round2(Math.min(gw / gl, 99)) : gw > 0 ? 99 : 0,
+      expectancyR: n ? round2(sumR / n) : 0,
+    };
     const score = deskScore(m);
-    const tier = tierFromScore(score, m.closedTrades);
+    const tier = tierFromScore(score, n);
     return {
       ...def,
       ...m,
       totalPnl: round2(m.realized + m.unrealized),
       deskScore: score,
-      tier: tier.tier,
-      tierLabel: tier.label,
-      rrMultiplier: tier.multiplier,
-    };
-  });
-
-  const alphaBots = ALPHA_BOTS.map((def) => {
-    const m = {
-      realized: 0,
-      unrealized: 0,
-      closedTrades: 0,
-      wins: 0,
-      losses: 0,
-      winRate: 0,
-      profitFactor: 0,
-      expectancyR: 0,
-    };
-    const tier = tierFromScore(50, 0);
-    return {
-      ...def,
-      ...m,
-      totalPnl: 0,
-      deskScore: 50,
       tier: tier.tier,
       tierLabel: tier.label,
       rrMultiplier: tier.multiplier,
@@ -368,10 +341,11 @@ function main() {
       closedTradeCount: closed.length,
       openTradeCount: open.length,
       startingEquity: STARTING_EQUITY,
-      note:
-        closed.length < 23
-          ? `Snapshot built from ${closed.length} closed / ${open.length} open trades in-repo; figures reconcile to CSV (not speculative targets).`
-          : undefined,
+      resetUtc: RESET_UTC,
+      status:
+        closed.length === 0 && open.length === 0
+          ? 'Fresh start · $10,000.00 paper equity · all bot P&Ls reset to $0.00'
+          : `${closed.length} closed / ${open.length} open trades since the ${RESET_UTC.slice(0, 10)} reset`,
     },
     kpis: {
       paperEquity,
@@ -384,7 +358,8 @@ function main() {
       losses,
       profitFactor,
       openPositions: open.length,
-      activeBots: 12,
+      activeBots: ALPHA_BOTS.length,
+      deskBots: DESK_BOTS,
     },
     equity: {
       peak: round2(peak),
@@ -401,7 +376,7 @@ function main() {
       },
       openRisk: { limitUsd: 100, currentUsd: openRiskUsd },
     },
-    bots: [...alphaBots, ...legacyBots],
+    bots: alphaBots,
     supportBots: SUPPORT_BOTS,
     pipeline: [
       { stage: 1, label: 'Scan', agents: ['F.R.I.D.A.Y', 'E.D.I.T.H'] },
@@ -438,7 +413,7 @@ function main() {
         id: 'crypto',
         label: 'Evening Crypto Mark',
         timesMt: ['8:00 PM'],
-        description: 'Crypto book mark & RC-1 resolver window',
+        description: 'A.P.O.L.L.O 24/7 spot crypto mark & scan window',
       },
     ],
     positions,
@@ -464,12 +439,13 @@ function main() {
         trigger: '> 2× RVOL',
         status: 'active',
       },
-      { symbol: 'BCH', kind: 'crypto', thesis: 'Spot crypto watch', trigger: 'Breakout', status: 'watch' },
-      { symbol: 'COMP', kind: 'crypto', thesis: 'Spot crypto watch', trigger: 'Mean-revert band', status: 'watch' },
-      { symbol: 'LTC', kind: 'crypto', thesis: 'Spot crypto watch', trigger: 'Trend flag', status: 'watch' },
+      { symbol: 'BCH-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $192.30', status: 'watch' },
+      { symbol: 'LINK-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $7.275', status: 'watch' },
+      { symbol: 'AVAX-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $5.700', status: 'watch' },
+      { symbol: 'LTC-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O pullback-high break', trigger: '> $39.12', status: 'watch' },
     ],
     riskPolicy: {
-      version: 'v0.2 / v0.3',
+      version: 'v0.3',
       capitalBand: '< $25k',
       rules: [
         'Cash Account T+1 default settlement',

@@ -8,7 +8,7 @@ import type { DashboardData, Position } from '../types/dashboard';
 export function PositionsView({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
-      <GlassCard title="Open Position Radar" subtitle="Live paper marks · RC-1 crypto shorts">
+      <GlassCard title="Open Position Radar" subtitle="Live paper marks · Robinhood long-only">
         <PositionGrid positions={data.positions} />
       </GlassCard>
 
@@ -63,7 +63,7 @@ export function PositionsView({ data }: { data: DashboardData }) {
 
 function PositionGrid({ positions }: { positions: Position[] }) {
   if (!positions.length) {
-    return <p className="text-sm text-slate-400">No open positions in CSV snapshot.</p>;
+    return <p className="text-sm text-slate-400">No open positions · flat book, fresh $10,000.00 paper start.</p>;
   }
   return (
     <div className="grid gap-3 lg:grid-cols-3">

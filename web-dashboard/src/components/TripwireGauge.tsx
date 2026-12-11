@@ -8,7 +8,7 @@ interface GaugeProps {
 export function TripwireGauge({ label, current, limit, unit }: GaugeProps) {
   const absLimit = Math.abs(limit);
   const absCurrent = Math.abs(current);
-  const fill = Math.min(100, (absCurrent / absLimit) * 100);
+  const fill = absLimit > 0 ? Math.min(100, (absCurrent / absLimit) * 100) : 0;
   const hot = fill >= 80;
   const tone = hot ? 'var(--color-amber)' : 'var(--color-cyan)';
 

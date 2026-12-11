@@ -185,6 +185,13 @@ function TapeTable({ rows }: { rows: TradeRow[] }) {
           </tr>
         </thead>
         <tbody>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
+                No closed trades since the reset · tape will populate as bots log paper trades.
+              </td>
+            </tr>
+          )}
           {rows.map((t) => (
             <tr key={t.id} className="border-t border-slate-800/80 hover:bg-slate-900/50">
               <td className="px-3 py-2 font-medium text-slate-200">{t.id}</td>

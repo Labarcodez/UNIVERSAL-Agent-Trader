@@ -60,7 +60,12 @@ export function KpiStrip({ kpis }: { kpis: DashboardKpis }) {
         </span>
       </Kpi>
       <Kpi label="Active Bots">
-        <span className="tabular-nums">{kpis.activeBots}</span>
+        <span className="tabular-nums">
+          {kpis.activeBots}
+          {kpis.deskBots ? (
+            <span className="text-sm text-slate-500"> / {kpis.deskBots} desk</span>
+          ) : null}
+        </span>
       </Kpi>
     </div>
   );

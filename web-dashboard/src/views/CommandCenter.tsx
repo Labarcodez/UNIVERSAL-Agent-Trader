@@ -29,6 +29,12 @@ export function CommandCenter({ data }: { data: DashboardData }) {
 
   return (
     <div className="space-y-4">
+      {data.meta.status && (
+        <p className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-200">
+          {data.meta.status}
+          {data.meta.resetUtc ? ` · reset ${data.meta.resetUtc.slice(0, 10)}` : ''}
+        </p>
+      )}
       {data.meta.note && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
           {data.meta.note}

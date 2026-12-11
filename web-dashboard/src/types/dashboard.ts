@@ -4,6 +4,8 @@ export interface DashboardMeta {
   closedTradeCount: number;
   openTradeCount: number;
   startingEquity: number;
+  resetUtc?: string;
+  status?: string;
   note?: string;
 }
 
@@ -19,6 +21,7 @@ export interface DashboardKpis {
   profitFactor: number;
   openPositions: number;
   activeBots: number;
+  deskBots?: number;
 }
 
 export interface EquityPoint {
@@ -44,7 +47,7 @@ export interface BotRecord {
   name: string;
   subtitle?: string;
   batch?: string;
-  category: 'active' | 'legacy';
+  category: 'active';
   realized: number;
   unrealized: number;
   totalPnl: number;

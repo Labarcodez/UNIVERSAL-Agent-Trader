@@ -15,7 +15,7 @@ import { PnlText } from '../components/PnlText';
 import { formatUsd } from '../lib/format';
 import type { BotRecord, DashboardData } from '../types/dashboard';
 
-type Filter = 'all' | 'active' | 'legacy';
+type Filter = 'all' | 'active';
 
 function tierBadgeClass(tier: number): string {
   if (tier >= 3) return 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300';
@@ -29,7 +29,6 @@ export function BotArena({ data }: { data: DashboardData }) {
 
   const bots = useMemo(() => {
     if (filter === 'active') return data.bots.filter((b) => b.category === 'active');
-    if (filter === 'legacy') return data.bots.filter((b) => b.category === 'legacy');
     return data.bots;
   }, [data.bots, filter]);
 
@@ -41,7 +40,6 @@ export function BotArena({ data }: { data: DashboardData }) {
   const pills: { id: Filter; label: string }[] = [
     { id: 'all', label: 'All' },
     { id: 'active', label: 'Active Trading Bots' },
-    { id: 'legacy', label: 'Legacy Sleeves' },
   ];
 
   return (
@@ -63,7 +61,7 @@ export function BotArena({ data }: { data: DashboardData }) {
         ))}
       </div>
 
-      <GlassCard title="Bot P&L Comparison" subtitle="Total realized + unrealized by desk">
+      <GlassCard title="Bot P&L Comparison" subtitle="Total realized + unrealized per active bot · since reset">
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={chartData} margin={{ left: 8, right: 8 }}>
             <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />

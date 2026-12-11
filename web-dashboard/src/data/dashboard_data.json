@@ -1,287 +1,70 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-11T23:24:29.612Z",
+    "snapshotUtc": "2026-12-11T23:37:00.186Z",
     "csvSource": "claude/paper-trade-book.csv",
-    "closedTradeCount": 23,
-    "openTradeCount": 3,
-    "startingEquity": 10000
+    "closedTradeCount": 0,
+    "openTradeCount": 0,
+    "startingEquity": 10000,
+    "resetUtc": "2026-12-11T23:33:43Z",
+    "status": "Fresh start · $10,000.00 paper equity · all bot P&Ls reset to $0.00"
   },
   "kpis": {
-    "paperEquity": 9844.48,
-    "realizedPnl": -144.47,
-    "unrealizedPnl": -11.05,
-    "totalPnl": -155.52,
-    "totalPnlPct": -1.56,
-    "winRate": 34.78,
-    "wins": 8,
-    "losses": 15,
-    "profitFactor": 0.45,
-    "openPositions": 3,
-    "activeBots": 12
+    "paperEquity": 10000,
+    "realizedPnl": 0,
+    "unrealizedPnl": 0,
+    "totalPnl": 0,
+    "totalPnlPct": 0,
+    "winRate": 0,
+    "wins": 0,
+    "losses": 0,
+    "profitFactor": 0,
+    "openPositions": 0,
+    "activeBots": 5,
+    "deskBots": 12
   },
   "equity": {
-    "peak": 10021.8,
-    "maxDrawdown": -190.42,
-    "maxDrawdownPct": -1.9,
+    "peak": 10000,
+    "maxDrawdown": 0,
+    "maxDrawdownPct": 0,
     "curve": [
       {
-        "id": "PT-007",
-        "closedUtc": "2026-12-09",
-        "symbol": "ETH-USD",
-        "batch": "B1",
-        "pnlUsd": -25.42,
-        "equity": 9974.58,
-        "drawdown": -25.42,
-        "cumPnl": -25.42
-      },
-      {
-        "id": "PT-008",
-        "closedUtc": "2026-12-09",
-        "symbol": "HYPE-USD",
-        "batch": "B1",
-        "pnlUsd": -25.35,
-        "equity": 9949.23,
-        "drawdown": -50.77,
-        "cumPnl": -50.77
-      },
-      {
-        "id": "PT-010",
-        "closedUtc": "2026-12-09T16:30Z",
-        "symbol": "PLAB",
-        "batch": "RL-1",
-        "pnlUsd": 24.18,
-        "equity": 9973.41,
-        "drawdown": -26.59,
-        "cumPnl": -26.59
-      },
-      {
-        "id": "PT-012",
-        "closedUtc": "2026-12-09T17:05Z",
-        "symbol": "XHG",
-        "batch": "RL-1",
-        "pnlUsd": 24.15,
-        "equity": 9997.56,
-        "drawdown": -2.44,
-        "cumPnl": -2.44
-      },
-      {
-        "id": "PT-013",
-        "closedUtc": "2026-12-09T17:10Z",
-        "symbol": "GDHG",
-        "batch": "RL-1",
-        "pnlUsd": 24.24,
-        "equity": 10021.8,
+        "id": "start",
+        "closedUtc": "2026-12-11T23:33:43Z",
+        "symbol": "START",
+        "batch": "—",
+        "pnlUsd": 0,
+        "equity": 10000,
         "drawdown": 0,
-        "cumPnl": 21.8
-      },
-      {
-        "id": "PT-003",
-        "closedUtc": "2026-12-09T18:05Z",
-        "symbol": "COF",
-        "batch": "B1",
-        "pnlUsd": -25.97,
-        "equity": 9995.83,
-        "drawdown": -25.97,
-        "cumPnl": -4.17
-      },
-      {
-        "id": "PT-006",
-        "closedUtc": "2026-12-09T19:25Z",
-        "symbol": "ADBE",
-        "batch": "B1",
-        "pnlUsd": -25.73,
-        "equity": 9970.1,
-        "drawdown": -51.7,
-        "cumPnl": -29.9
-      },
-      {
-        "id": "PT-004",
-        "closedUtc": "2026-12-09T19:45Z",
-        "symbol": "CHWY",
-        "batch": "B1",
-        "pnlUsd": -25.29,
-        "equity": 9944.81,
-        "drawdown": -76.99,
-        "cumPnl": -55.19
-      },
-      {
-        "id": "PT-011",
-        "closedUtc": "2026-12-09T19:50Z",
-        "symbol": "ASPN",
-        "batch": "RL-1",
-        "pnlUsd": -25.83,
-        "equity": 9918.98,
-        "drawdown": -102.82,
-        "cumPnl": -81.02
-      },
-      {
-        "id": "PT-001",
-        "closedUtc": "2026-12-09T20:20Z",
-        "symbol": "NVDA",
-        "batch": "B1",
-        "pnlUsd": -25.42,
-        "equity": 9893.56,
-        "drawdown": -128.24,
-        "cumPnl": -106.44
-      },
-      {
-        "id": "PT-002",
-        "closedUtc": "2026-12-09T20:55Z",
-        "symbol": "ORCL",
-        "batch": "B1",
-        "pnlUsd": -2.79,
-        "equity": 9890.77,
-        "drawdown": -131.03,
-        "cumPnl": -109.23
-      },
-      {
-        "id": "PT-005",
-        "closedUtc": "2026-12-09T20:55Z",
-        "symbol": "ORA",
-        "batch": "B1",
-        "pnlUsd": -9.05,
-        "equity": 9881.72,
-        "drawdown": -140.08,
-        "cumPnl": -118.28
-      },
-      {
-        "id": "PT-009",
-        "closedUtc": "2026-12-09T20:55Z",
-        "symbol": "MOD",
-        "batch": "RL-1",
-        "pnlUsd": -7.18,
-        "equity": 9874.54,
-        "drawdown": -147.26,
-        "cumPnl": -125.46
-      },
-      {
-        "id": "PX-002",
-        "closedUtc": "2026-12-11T00:00Z",
-        "symbol": "NBIS",
-        "batch": "RL-X",
-        "pnlUsd": 8.73,
-        "equity": 9883.27,
-        "drawdown": -138.53,
-        "cumPnl": -116.73
-      },
-      {
-        "id": "PX-001",
-        "closedUtc": "2026-12-11T01:00Z",
-        "symbol": "TEM",
-        "batch": "RL-X",
-        "pnlUsd": -10.06,
-        "equity": 9873.21,
-        "drawdown": -148.59,
-        "cumPnl": -126.79
-      },
-      {
-        "id": "PX-006",
-        "closedUtc": "2026-12-11T01:15Z",
-        "symbol": "CHWY",
-        "batch": "RL-X",
-        "pnlUsd": -10.03,
-        "equity": 9863.18,
-        "drawdown": -158.62,
-        "cumPnl": -136.82
-      },
-      {
-        "id": "PX-003",
-        "closedUtc": "2026-12-11T01:45Z",
-        "symbol": "SNDK",
-        "batch": "RL-X",
-        "pnlUsd": 8.27,
-        "equity": 9871.45,
-        "drawdown": -150.35,
-        "cumPnl": -128.55
-      },
-      {
-        "id": "PX-004",
-        "closedUtc": "2026-12-11T07:13Z",
-        "symbol": "MSTR",
-        "batch": "RL-X",
-        "pnlUsd": 2.56,
-        "equity": 9874.01,
-        "drawdown": -147.79,
-        "cumPnl": -125.99
-      },
-      {
-        "id": "PX-005",
-        "closedUtc": "2026-12-11T08:12Z",
-        "symbol": "DELL",
-        "batch": "RL-X",
-        "pnlUsd": 3.27,
-        "equity": 9877.28,
-        "drawdown": -144.52,
-        "cumPnl": -122.72
-      },
-      {
-        "id": "PX-007",
-        "closedUtc": "2026-12-11T08:30Z",
-        "symbol": "GME",
-        "batch": "RL-X",
-        "pnlUsd": -9.87,
-        "equity": 9867.41,
-        "drawdown": -154.39,
-        "cumPnl": -132.59
-      },
-      {
-        "id": "PX-008",
-        "closedUtc": "2026-12-11T10:05Z",
-        "symbol": "PL",
-        "batch": "RL-X",
-        "pnlUsd": -10.21,
-        "equity": 9857.2,
-        "drawdown": -164.6,
-        "cumPnl": -142.8
-      },
-      {
-        "id": "PT-014",
-        "closedUtc": "2026-12-11T15:55Z",
-        "symbol": "LOVE",
-        "batch": "RL-1",
-        "pnlUsd": -25.82,
-        "equity": 9831.38,
-        "drawdown": -190.42,
-        "cumPnl": -168.62
-      },
-      {
-        "id": "PT-015",
-        "closedUtc": "2026-12-11T16:10Z",
-        "symbol": "SFIX",
-        "batch": "RL-1",
-        "pnlUsd": 24.15,
-        "equity": 9855.53,
-        "drawdown": -166.27,
-        "cumPnl": -144.47
+        "cumPnl": 0
       },
       {
         "id": "current",
-        "closedUtc": "2026-12-11T23:24:29.611Z",
-        "symbol": "OPEN",
+        "closedUtc": "2026-12-11T23:37:00.186Z",
+        "symbol": "NOW",
         "batch": "—",
-        "pnlUsd": -11.05,
-        "equity": 9844.48,
-        "drawdown": -177.32,
-        "cumPnl": -155.52
+        "pnlUsd": 0,
+        "equity": 10000,
+        "drawdown": 0,
+        "cumPnl": 0
       }
     ]
   },
   "tripwires": {
     "dailyHalt": {
       "limitPct": -1,
-      "currentPct": -1.56
+      "currentPct": 0
     },
     "fiveDay": {
       "limitPct": -2.5,
-      "currentPct": -1.56
+      "currentPct": 0
     },
     "peakToTrough": {
       "limitPct": -5,
-      "currentPct": -1.9
+      "currentPct": 0
     },
     "openRisk": {
       "limitUsd": 100,
-      "currentUsd": 30
+      "currentUsd": 0
     }
   },
   "bots": [
@@ -289,6 +72,11 @@
       "id": "vision",
       "name": "V.I.S.I.O.N",
       "subtitle": "Intraday Momentum / ORB",
+      "batches": [
+        "VI-ORB",
+        "VI-VWAP",
+        "VI-HOD"
+      ],
       "category": "active",
       "realized": 0,
       "unrealized": 0,
@@ -308,6 +96,9 @@
       "id": "athena",
       "name": "A.T.H.E.N.A",
       "subtitle": "Intraday Options / Catalysts",
+      "batches": [
+        "PA"
+      ],
       "category": "active",
       "realized": 0,
       "unrealized": 0,
@@ -327,6 +118,10 @@
       "id": "apollo",
       "name": "A.P.O.L.L.O",
       "subtitle": "24/7 Spot Crypto",
+      "batches": [
+        "AP",
+        "AP-CRYPTO"
+      ],
       "category": "active",
       "realized": 0,
       "unrealized": 0,
@@ -346,6 +141,9 @@
       "id": "hermes",
       "name": "H.E.R.M.E.S",
       "subtitle": "Extended / 24h Market",
+      "batches": [
+        "HM-EXT"
+      ],
       "category": "active",
       "realized": 0,
       "unrealized": 0,
@@ -365,6 +163,9 @@
       "id": "plato",
       "name": "P.L.A.T.O",
       "subtitle": "Track A Swing",
+      "batches": [
+        "PL"
+      ],
       "category": "active",
       "realized": 0,
       "unrealized": 0,
@@ -379,86 +180,6 @@
       "tier": 1,
       "tierLabel": "Tier 1 · Standard",
       "rrMultiplier": 1
-    },
-    {
-      "id": "rl1",
-      "batch": "RL-1",
-      "name": "RL-1 Legacy Desk",
-      "category": "legacy",
-      "realized": 37.89,
-      "unrealized": 0,
-      "closedTrades": 7,
-      "wins": 4,
-      "losses": 3,
-      "winRate": 57.14,
-      "profitFactor": 1.64,
-      "expectancyR": 0.22,
-      "openTrades": [],
-      "totalPnl": 37.89,
-      "deskScore": 62,
-      "tier": 2,
-      "tierLabel": "Tier 2 · Proven",
-      "rrMultiplier": 1.25
-    },
-    {
-      "id": "rlx",
-      "batch": "RL-X",
-      "name": "RL-X Legacy Desk",
-      "category": "legacy",
-      "realized": -17.34,
-      "unrealized": 0,
-      "closedTrades": 8,
-      "wins": 4,
-      "losses": 4,
-      "winRate": 50,
-      "profitFactor": 0.57,
-      "expectancyR": -0.17,
-      "openTrades": [],
-      "totalPnl": -17.34,
-      "deskScore": 37,
-      "tier": 0,
-      "tierLabel": "Tier 0 · Probation",
-      "rrMultiplier": 0.5
-    },
-    {
-      "id": "b1",
-      "batch": "B1",
-      "name": "B1 Legacy Desk",
-      "category": "legacy",
-      "realized": -165.02,
-      "unrealized": 0,
-      "closedTrades": 8,
-      "wins": 0,
-      "losses": 8,
-      "winRate": 0,
-      "profitFactor": 0,
-      "expectancyR": -0.83,
-      "openTrades": [],
-      "totalPnl": -165.02,
-      "deskScore": 3,
-      "tier": 0,
-      "tierLabel": "Tier 0 · Probation",
-      "rrMultiplier": 0.5
-    },
-    {
-      "id": "rc1",
-      "batch": "RC-1",
-      "name": "RC-1 Legacy Crypto Shorts",
-      "category": "legacy",
-      "realized": -11.05,
-      "unrealized": -11.05,
-      "closedTrades": 3,
-      "wins": 0,
-      "losses": 3,
-      "winRate": 0,
-      "profitFactor": 0,
-      "expectancyR": -0.37,
-      "openTrades": [],
-      "totalPnl": -22.1,
-      "deskScore": 9,
-      "tier": 0,
-      "tierLabel": "Tier 0 · Probation",
-      "rrMultiplier": 0.5
     }
   ],
   "supportBots": [
@@ -581,59 +302,10 @@
       "timesMt": [
         "8:00 PM"
       ],
-      "description": "Crypto book mark & RC-1 resolver window"
+      "description": "A.P.O.L.L.O 24/7 spot crypto mark & scan window"
     }
   ],
-  "positions": [
-    {
-      "id": "PC-001",
-      "batch": "RC-1",
-      "symbol": "SOL-USD",
-      "side": "short",
-      "entry": 56.31,
-      "mark": 56.98,
-      "qty": 5.9194,
-      "unrealizedPnl": -3.95,
-      "pnlPct": -1.19,
-      "stop": 58,
-      "tp1": 54.62,
-      "openedUtc": "2026-12-11T15:50Z",
-      "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:35Z Coinbase ask 56.95 +5bps, still open"
-    },
-    {
-      "id": "PC-002",
-      "batch": "RC-1",
-      "symbol": "XRP-USD",
-      "side": "short",
-      "entry": 0.77,
-      "mark": 0.77,
-      "qty": 435.0832,
-      "unrealizedPnl": -2.81,
-      "pnlPct": -0.84,
-      "stop": 0.79,
-      "tp1": 0.74,
-      "openedUtc": "2026-12-11T15:50Z",
-      "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:34Z Coinbase ask 0.7722 +5bps, still open"
-    },
-    {
-      "id": "PC-003",
-      "batch": "RC-1",
-      "symbol": "DOGE-USD",
-      "side": "short",
-      "entry": 0.05,
-      "mark": 0.05,
-      "qty": 7173.7041,
-      "unrealizedPnl": -4.29,
-      "pnlPct": -1.29,
-      "stop": 0.05,
-      "tp1": 0.05,
-      "openedUtc": "2026-12-11T15:50Z",
-      "timeStopUtc": "2026-12-12T15:50:00.000Z",
-      "note": "paper short, stop 3% TP1 3% 24h time stop; not executable on Robinhood spot; marked 2026-12-11T22:17:27Z Coinbase ask 0.04704 +5bps, still open"
-    }
-  ],
+  "positions": [],
   "watchlist": [
     {
       "symbol": "SHOP",
@@ -657,29 +329,36 @@
       "status": "active"
     },
     {
-      "symbol": "BCH",
+      "symbol": "BCH-USD",
       "kind": "crypto",
-      "thesis": "Spot crypto watch",
-      "trigger": "Breakout",
+      "thesis": "A.P.O.L.L.O breakout watch",
+      "trigger": "> $192.30",
       "status": "watch"
     },
     {
-      "symbol": "COMP",
+      "symbol": "LINK-USD",
       "kind": "crypto",
-      "thesis": "Spot crypto watch",
-      "trigger": "Mean-revert band",
+      "thesis": "A.P.O.L.L.O breakout watch",
+      "trigger": "> $7.275",
       "status": "watch"
     },
     {
-      "symbol": "LTC",
+      "symbol": "AVAX-USD",
       "kind": "crypto",
-      "thesis": "Spot crypto watch",
-      "trigger": "Trend flag",
+      "thesis": "A.P.O.L.L.O breakout watch",
+      "trigger": "> $5.700",
+      "status": "watch"
+    },
+    {
+      "symbol": "LTC-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O pullback-high break",
+      "trigger": "> $39.12",
       "status": "watch"
     }
   ],
   "riskPolicy": {
-    "version": "v0.2 / v0.3",
+    "version": "v0.3",
     "capitalBand": "< $25k",
     "rules": [
       "Cash Account T+1 default settlement",
@@ -689,504 +368,10 @@
       "Paper mode only — Robinhood full-market sandbox"
     ]
   },
-  "trades": [
-    {
-      "id": "PT-001",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "NVDA",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T20:20Z",
-      "entry": 133.2466,
-      "exit": 129.3353,
-      "qty": 6.4993,
-      "pnlUsd": -25.42,
-      "pnlPct": -2.94,
-      "r": -1.02,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-002",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "ORCL",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T20:55Z",
-      "entry": 99.5798,
-      "exit": 99.2803,
-      "qty": 9.3292,
-      "pnlUsd": -2.79,
-      "pnlPct": -0.3,
-      "r": -0.11,
-      "reason": "time stop",
-      "win": false
-    },
-    {
-      "id": "PT-003",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "COF",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T18:05Z",
-      "entry": 177.7588,
-      "exit": 175.4123,
-      "qty": 11.0677,
-      "pnlUsd": -25.97,
-      "pnlPct": -1.32,
-      "r": -1.04,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-004",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "CHWY",
-      "side": "long",
-      "openedUtc": "2026-12-09T17:05Z",
-      "closedUtc": "2026-12-09T19:45Z",
-      "entry": 26.6933,
-      "exit": 25.5872,
-      "qty": 22.8657,
-      "pnlUsd": -25.29,
-      "pnlPct": -4.14,
-      "r": -1.01,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-005",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "ORA",
-      "side": "short",
-      "openedUtc": "2026-12-09T16:05Z",
-      "closedUtc": "2026-12-09T20:55Z",
-      "entry": 81.0095,
-      "exit": 81.9109,
-      "qty": 10.038,
-      "pnlUsd": -9.05,
-      "pnlPct": -1.11,
-      "r": -0.36,
-      "reason": "time stop",
-      "win": false
-    },
-    {
-      "id": "PT-006",
-      "batch": "B1",
-      "assetClass": "stock",
-      "symbol": "ADBE",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T19:25Z",
-      "entry": 212.076,
-      "exit": 208.3958,
-      "qty": 6.9911,
-      "pnlUsd": -25.73,
-      "pnlPct": -1.74,
-      "r": -1.03,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-007",
-      "batch": "B1",
-      "assetClass": "crypto",
-      "symbol": "ETH-USD",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09",
-      "entry": 1523.8015,
-      "exit": 1479.26,
-      "qty": 0.5708,
-      "pnlUsd": -25.42,
-      "pnlPct": -2.92,
-      "r": -1.02,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-008",
-      "batch": "B1",
-      "assetClass": "crypto",
-      "symbol": "HYPE-USD",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09",
-      "entry": 64.1391,
-      "exit": 61.869,
-      "qty": 11.1654,
-      "pnlUsd": -25.35,
-      "pnlPct": -3.54,
-      "r": -1.01,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-009",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "MOD",
-      "side": "long",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T20:55Z",
-      "entry": 252.116,
-      "exit": 251.0295,
-      "qty": 6.6107,
-      "pnlUsd": -7.18,
-      "pnlPct": -0.43,
-      "r": -0.29,
-      "reason": "time stop",
-      "win": false
-    },
-    {
-      "id": "PT-010",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "PLAB",
-      "side": "short",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T16:30Z",
-      "entry": 20.2499,
-      "exit": 19.9561,
-      "qty": 82.3051,
-      "pnlUsd": 24.18,
-      "pnlPct": 1.45,
-      "r": 0.97,
-      "reason": "TP1",
-      "win": true
-    },
-    {
-      "id": "PT-011",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "ASPN",
-      "side": "short",
-      "openedUtc": "2026-12-09",
-      "closedUtc": "2026-12-09T19:50Z",
-      "entry": 4.1679,
-      "exit": 4.2325,
-      "qty": 399.8802,
-      "pnlUsd": -25.83,
-      "pnlPct": -1.55,
-      "r": -1.03,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PT-012",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "XHG",
-      "side": "long",
-      "openedUtc": "2026-12-09T17:03Z",
-      "closedUtc": "2026-12-09T17:05Z",
-      "entry": 5.4027,
-      "exit": 5.481,
-      "qty": 308.49,
-      "pnlUsd": 24.15,
-      "pnlPct": 1.45,
-      "r": 0.97,
-      "reason": "TP1",
-      "win": true
-    },
-    {
-      "id": "PT-013",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "GDHG",
-      "side": "short",
-      "openedUtc": "2026-12-09T17:03Z",
-      "closedUtc": "2026-12-09T17:10Z",
-      "entry": 2.049,
-      "exit": 2.0192,
-      "qty": 813.4,
-      "pnlUsd": 24.24,
-      "pnlPct": 1.45,
-      "r": 0.97,
-      "reason": "TP1",
-      "win": true
-    },
-    {
-      "id": "PX-002",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "NBIS",
-      "side": "short",
-      "openedUtc": "2026-12-10T22:04Z",
-      "closedUtc": "2026-12-11T00:00Z",
-      "entry": 89.4453,
-      "exit": 87.7002,
-      "qty": 5,
-      "pnlUsd": 8.73,
-      "pnlPct": 1.95,
-      "r": 0.98,
-      "reason": "TP1",
-      "win": true
-    },
-    {
-      "id": "PX-001",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "TEM",
-      "side": "short",
-      "openedUtc": "2026-12-10T22:04Z",
-      "closedUtc": "2026-12-11T01:00Z",
-      "entry": 54.5227,
-      "exit": 55.641,
-      "qty": 9,
-      "pnlUsd": -10.06,
-      "pnlPct": -2.05,
-      "r": -1.03,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PX-003",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "SNDK",
-      "side": "short",
-      "openedUtc": "2026-12-10T23:13Z",
-      "closedUtc": "2026-12-11T01:45Z",
-      "entry": 84.8076,
-      "exit": 83.153,
-      "qty": 5,
-      "pnlUsd": 8.27,
-      "pnlPct": 1.95,
-      "r": 0.98,
-      "reason": "TP1",
-      "win": true
-    },
-    {
-      "id": "PX-006",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "CHWY",
-      "side": "short",
-      "openedUtc": "2026-12-11T00:12Z",
-      "closedUtc": "2026-12-11T01:15Z",
-      "entry": 24.4378,
-      "exit": 24.9391,
-      "qty": 20,
-      "pnlUsd": -10.03,
-      "pnlPct": -2.05,
-      "r": -1.02,
-      "reason": "stop",
-      "win": false
-    },
-    {
-      "id": "PX-004",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "MSTR",
-      "side": "short",
-      "openedUtc": "2026-12-10T23:13Z",
-      "closedUtc": "2026-12-11T07:13Z",
-      "entry": 63.998,
-      "exit": 63.632,
-      "qty": 7,
-      "pnlUsd": 2.56,
-      "pnlPct": 0.57,
-      "r": 0.29,
-      "reason": "time stop (bar close 63.60 +5bps; stop and TP1 never touched; 8.96 risk)",
-      "win": true
-    },
-    {
-      "id": "PX-005",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "DELL",
-      "side": "short",
-      "openedUtc": "2026-12-11",
-      "closedUtc": "2026-12-11T08:12Z",
-      "entry": 308.5556,
-      "exit": 305.2826,
-      "qty": 1,
-      "pnlUsd": 3.27,
-      "pnlPct": 1.06,
-      "r": 0.53,
-      "reason": "time stop (bar close 305.13; stop and TP1 never touched)",
-      "win": true
-    },
-    {
-      "id": "PX-007",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "GME",
-      "side": "short",
-      "openedUtc": "2026-12-11",
-      "closedUtc": "2026-12-11T08:30Z",
-      "entry": 21.8791,
-      "exit": 22.3279,
-      "qty": 22,
-      "pnlUsd": -9.87,
-      "pnlPct": -2.05,
-      "r": -1.02,
-      "reason": "stop 22.3167 (08:30Z bar high 22.41)",
-      "win": false
-    },
-    {
-      "id": "PX-008",
-      "batch": "RL-X",
-      "assetClass": "stock",
-      "symbol": "PL",
-      "side": "short",
-      "openedUtc": "2026-12-11",
-      "closedUtc": "2026-12-11T10:05Z",
-      "entry": 10.3748,
-      "exit": 10.5876,
-      "qty": 48,
-      "pnlUsd": -10.21,
-      "pnlPct": -2.05,
-      "r": -1.02,
-      "reason": "stop 10.5823 (10:05Z bar high 10.80)",
-      "win": false
-    },
-    {
-      "id": "PT-014",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "LOVE",
-      "side": "long",
-      "openedUtc": "2026-12-11T15:50Z",
-      "closedUtc": "2026-12-11T15:55Z",
-      "entry": 6.4032,
-      "exit": 6.304,
-      "qty": 260.2865,
-      "pnlUsd": -25.82,
-      "pnlPct": -1.55,
-      "r": -1.03,
-      "reason": "stop 6.307152 (15:55Z bar low 6.26; exit -5bps)",
-      "win": false
-    },
-    {
-      "id": "PT-015",
-      "batch": "RL-1",
-      "assetClass": "stock",
-      "symbol": "SFIX",
-      "side": "long",
-      "openedUtc": "2026-12-11T15:50Z",
-      "closedUtc": "2026-12-11T16:10Z",
-      "entry": 3.1816,
-      "exit": 3.2277,
-      "qty": 523.8454,
-      "pnlUsd": 24.15,
-      "pnlPct": 1.45,
-      "r": 0.97,
-      "reason": "TP1 3.229324 (16:10Z bar high 3.23; exit -5bps)",
-      "win": true
-    }
-  ],
+  "trades": [],
   "aggregates": {
-    "pnlByBatch": [
-      {
-        "batch": "B1",
-        "pnlUsd": -165.02
-      },
-      {
-        "batch": "RL-1",
-        "pnlUsd": 37.89
-      },
-      {
-        "batch": "RL-X",
-        "pnlUsd": -17.34
-      }
-    ],
-    "pnlBySymbol": [
-      {
-        "symbol": "NVDA",
-        "pnlUsd": -25.42
-      },
-      {
-        "symbol": "ORCL",
-        "pnlUsd": -2.79
-      },
-      {
-        "symbol": "COF",
-        "pnlUsd": -25.97
-      },
-      {
-        "symbol": "CHWY",
-        "pnlUsd": -35.32
-      },
-      {
-        "symbol": "ORA",
-        "pnlUsd": -9.05
-      },
-      {
-        "symbol": "ADBE",
-        "pnlUsd": -25.73
-      },
-      {
-        "symbol": "ETH-USD",
-        "pnlUsd": -25.42
-      },
-      {
-        "symbol": "HYPE-USD",
-        "pnlUsd": -25.35
-      },
-      {
-        "symbol": "MOD",
-        "pnlUsd": -7.18
-      },
-      {
-        "symbol": "PLAB",
-        "pnlUsd": 24.18
-      },
-      {
-        "symbol": "ASPN",
-        "pnlUsd": -25.83
-      },
-      {
-        "symbol": "XHG",
-        "pnlUsd": 24.15
-      },
-      {
-        "symbol": "GDHG",
-        "pnlUsd": 24.24
-      },
-      {
-        "symbol": "NBIS",
-        "pnlUsd": 8.73
-      },
-      {
-        "symbol": "TEM",
-        "pnlUsd": -10.06
-      },
-      {
-        "symbol": "SNDK",
-        "pnlUsd": 8.27
-      },
-      {
-        "symbol": "MSTR",
-        "pnlUsd": 2.56
-      },
-      {
-        "symbol": "DELL",
-        "pnlUsd": 3.27
-      },
-      {
-        "symbol": "GME",
-        "pnlUsd": -9.87
-      },
-      {
-        "symbol": "PL",
-        "pnlUsd": -10.21
-      },
-      {
-        "symbol": "LOVE",
-        "pnlUsd": -25.82
-      },
-      {
-        "symbol": "SFIX",
-        "pnlUsd": 24.15
-      }
-    ]
+    "pnlByBatch": [],
+    "pnlBySymbol": []
   },
   "tierRules": [
     {
