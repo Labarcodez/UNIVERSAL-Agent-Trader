@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-12T01:12:32Z",
+  "as_of_utc": "2026-12-12T02:08:08Z",
   "mode": "paper only - no live orders",
   "reset": {
     "reset_utc": "2026-12-11T23:33:43Z",
@@ -10,117 +10,117 @@
     "closed_count": 0,
     "wins": 0,
     "losses": 0,
-    "realized_pnl_usd": 0.0,
-    "stocks_pnl_usd": 0.0,
-    "crypto_pnl_usd": 0.0
+    "realized_pnl_usd": 0,
+    "stocks_pnl_usd": 0,
+    "crypto_pnl_usd": 0
   },
   "open_summary": {
     "open_count": 0,
-    "unrealized_pnl_usd": 0.0
+    "unrealized_pnl_usd": 0
   },
-  "total_pnl_usd": 0.0,
-  "total_unrealized_usd": 0.0,
+  "total_pnl_usd": 0,
+  "total_unrealized_usd": 0,
   "newly_scored_exits": [],
   "open_positions": [],
   "marks_refreshed_by": "J.A.R.V.I.S (overnight routine, read-only user-Robinhood-xai quotes + user-Binance USD-M funding)",
   "quote_source": "user-Robinhood-xai (read-only get_crypto_quotes / get_equity_quotes); paper only - no live orders",
   "reference_quotes": {
     "note": "Informational benchmark/watchlist quotes only; no open paper positions, so these do not affect P&L. 23/5 equity session closed Friday 18:00 MT; equity bid/ask may be stale overnight prints.",
-    "fetched_utc": "2026-12-12T01:12:32Z",
+    "fetched_utc": "2026-12-12T02:08:08Z",
     "crypto": [
       {
         "symbol": "BTC-USD",
-        "bid": "47229.54",
-        "ask": "47227",
-        "mark": "47228.27",
+        "bid": "47559.11",
+        "ask": "47565.02",
+        "mark": "47562.065",
         "prev_close": "46810.035",
-        "updated_at": "2026-12-11T18:12:27.287-07:00",
+        "updated_at": "2026-12-11T19:08:12.026-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "ETH-USD",
-        "bid": "1452.98",
-        "ask": "1452.99",
-        "mark": "1452.985",
-        "prev_close": "1447.595",
-        "updated_at": "2026-12-11T18:12:27.346-07:00",
+        "bid": "1459.06",
+        "ask": "1459.07",
+        "mark": "1459.065",
+        "prev_close": "1447.35",
+        "updated_at": "2026-12-11T19:08:06.655-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "SOL-USD",
-        "bid": "57.5436",
-        "ask": "57.544",
-        "mark": "57.5438",
-        "prev_close": "57.611",
-        "updated_at": "2026-12-11T18:12:27.381-07:00",
+        "bid": "57.765",
+        "ask": "57.767",
+        "mark": "57.766",
+        "prev_close": "57.6065",
+        "updated_at": "2026-12-11T19:08:06.565-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "AVAX-USD",
-        "bid": "5.72135",
-        "ask": "5.72282",
-        "mark": "5.722085",
+        "bid": "5.73509",
+        "ask": "5.73629",
+        "mark": "5.73569",
         "prev_close": "5.582785",
-        "updated_at": "2026-12-11T18:12:27.38-07:00",
+        "updated_at": "2026-12-11T19:08:06.697-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LINK-USD",
-        "bid": "7.21863",
-        "ask": "7.21922",
-        "mark": "7.218925",
-        "prev_close": "7.01471",
-        "updated_at": "2026-12-11T18:12:27.158-07:00",
+        "bid": "7.2242",
+        "ask": "7.2286",
+        "mark": "7.2264",
+        "prev_close": "7.01738",
+        "updated_at": "2026-12-11T19:08:06.499-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "UNI-USD",
-        "bid": "3.779725",
-        "ask": "3.78063",
-        "mark": "3.7801775",
+        "bid": "3.77777",
+        "ask": "3.781334",
+        "mark": "3.779552",
         "prev_close": "3.68632",
-        "updated_at": "2026-12-11T18:12:27.152-07:00",
+        "updated_at": "2026-12-11T19:08:06.717-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "INJ-USD",
-        "bid": "4.9449",
-        "ask": "4.9494",
-        "mark": "4.94715",
+        "bid": "4.9495",
+        "ask": "4.9542",
+        "mark": "4.95185",
         "prev_close": "4.86239",
-        "updated_at": "2026-12-11T18:12:27.105-07:00",
+        "updated_at": "2026-12-11T19:08:06.487-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "BCH-USD",
-        "bid": "186.41",
-        "ask": "186.43",
-        "mark": "186.42",
+        "bid": "186.34",
+        "ask": "186.4",
+        "mark": "186.37",
         "prev_close": "180.898",
-        "updated_at": "2026-12-11T18:12:26.958-07:00",
+        "updated_at": "2026-12-11T19:08:06.645-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LTC-USD",
-        "bid": "38.2114",
-        "ask": "38.2186",
-        "mark": "38.215",
+        "bid": "38.2568",
+        "ask": "38.2666",
+        "mark": "38.2617",
         "prev_close": "36.60185",
-        "updated_at": "2026-12-11T18:12:27.266-07:00",
+        "updated_at": "2026-12-11T19:08:06.707-07:00",
         "routing": "Exchange Routing"
       }
     ],
     "equity_etf": [
       {
         "symbol": "SPY",
-        "bid": "707.720000",
-        "ask": "708.490000",
-        "bid_time": "2026-12-12T00:57:07.830153521Z",
+        "bid": "708.050000",
+        "ask": "708.170000",
+        "bid_time": "2026-12-12T00:59:59Z",
         "last_reg_trade": "705.370000",
         "last_reg_trade_time": "2026-12-11T20:59:59.997253595Z",
         "last_ext_trade": "708.150200",
         "last_ext_trade_time": "2026-12-12T00:58:37.285933698Z",
-        "official_prior_close": "703.500000",
+        "official_prior_close": "703.5",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
@@ -133,7 +133,7 @@
         "last_reg_trade_time": "2026-12-11T20:59:59.991926238Z",
         "last_ext_trade": "642.460000",
         "last_ext_trade_time": "2026-12-12T00:59:51.526303999Z",
-        "official_prior_close": "632.600000",
+        "official_prior_close": "632.6",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
@@ -146,20 +146,20 @@
         "last_reg_trade_time": "2026-12-11T20:59:59.990107692Z",
         "last_ext_trade": "428.970000",
         "last_ext_trade_time": "2026-12-12T00:58:21.378150111Z",
-        "official_prior_close": "413.490000",
+        "official_prior_close": "413.49",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
       {
         "symbol": "IWM",
-        "bid": "263.830000",
-        "ask": "264.120000",
-        "bid_time": "2026-12-12T00:58:22.198913588Z",
+        "bid": "264.010000",
+        "ask": "265.000000",
+        "bid_time": "2026-12-12T01:00:00Z",
         "last_reg_trade": "263.210000",
         "last_reg_trade_time": "2026-12-11T20:59:59.999420135Z",
         "last_ext_trade": "264.030000",
         "last_ext_trade_time": "2026-12-12T00:51:11.459440554Z",
-        "official_prior_close": "264.130000",
+        "official_prior_close": "264.13",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
@@ -172,20 +172,20 @@
         "last_reg_trade_time": "2026-12-11T20:59:59.994534612Z",
         "last_ext_trade": "351.997700",
         "last_ext_trade_time": "2026-12-12T00:59:59.89092566Z",
-        "official_prior_close": "322.660000",
+        "official_prior_close": "322.66",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
       {
         "symbol": "MU",
-        "bid": "764.960000",
+        "bid": "765.000000",
         "ask": "765.210000",
-        "bid_time": "2026-12-12T00:59:51.516575886Z",
+        "bid_time": "2026-12-12T00:59:59Z",
         "last_reg_trade": "756.450000",
         "last_reg_trade_time": "2026-12-11T20:59:59.998015561Z",
         "last_ext_trade": "765.100000",
         "last_ext_trade_time": "2026-12-12T00:59:59.072908871Z",
-        "official_prior_close": "709.770000",
+        "official_prior_close": "709.77",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
@@ -198,20 +198,20 @@
         "last_reg_trade_time": "2026-12-11T20:59:59.999303023Z",
         "last_ext_trade": "113.500000",
         "last_ext_trade_time": "2026-12-12T00:50:03.301830364Z",
-        "official_prior_close": "102.150000",
+        "official_prior_close": "102.15",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
       {
         "symbol": "SHOP",
         "bid": "162.000000",
-        "ask": "162.350000",
-        "bid_time": "2026-12-12T00:57:45.881738363Z",
+        "ask": "162.500000",
+        "bid_time": "2026-12-12T00:59:56Z",
         "last_reg_trade": "161.450000",
         "last_reg_trade_time": "2026-12-11T20:59:59.915251707Z",
         "last_ext_trade": "162.107500",
         "last_ext_trade_time": "2026-12-12T00:58:16.714841007Z",
-        "official_prior_close": "146.200000",
+        "official_prior_close": "146.2",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       },
@@ -224,7 +224,7 @@
         "last_reg_trade_time": "2026-12-11T20:59:59.992935689Z",
         "last_ext_trade": "689.500000",
         "last_ext_trade_time": "2026-12-12T00:59:43.799511819Z",
-        "official_prior_close": "649.340000",
+        "official_prior_close": "649.34",
         "official_prior_close_date": "2026-12-10",
         "state": "active"
       }
@@ -235,75 +235,75 @@
       "rates": [
         {
           "symbol": "BTCUSDT",
-          "last_funding_rate": "-0.00002088",
-          "mark_price": "47235.99035982",
-          "index_price": "47268.69239130",
+          "last_funding_rate": "-0.00002991",
+          "mark_price": "47566.30000000",
+          "index_price": "47582.09804348",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "ETHUSDT",
-          "last_funding_rate": "-0.00001121",
-          "mark_price": "1453.35749399",
-          "index_price": "1454.42232558",
+          "last_funding_rate": "-0.00002424",
+          "mark_price": "1459.49000000",
+          "index_price": "1460.18488372",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "SOLUSDT",
-          "last_funding_rate": "0.00004232",
-          "mark_price": "57.54895244",
-          "index_price": "57.59027382",
+          "last_funding_rate": "0.00002030",
+          "mark_price": "57.77013415",
+          "index_price": "57.80184341",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "AVAXUSDT",
-          "last_funding_rate": "-0.00006204",
-          "mark_price": "5.72315326",
-          "index_price": "5.72874656",
+          "last_funding_rate": "-0.00011840",
+          "mark_price": "5.73403825",
+          "index_price": "5.74073943",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "LINKUSDT",
-          "last_funding_rate": "-0.00001405",
-          "mark_price": "7.21800000",
-          "index_price": "7.22406716",
+          "last_funding_rate": "-0.00001051",
+          "mark_price": "7.22600000",
+          "index_price": "7.23099541",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "UNIUSDT",
-          "last_funding_rate": "0.00001236",
-          "mark_price": "3.78013233",
-          "index_price": "3.78456724",
+          "last_funding_rate": "-0.00003072",
+          "mark_price": "3.77900892",
+          "index_price": "3.78250517",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "INJUSDT",
-          "last_funding_rate": "-0.00016682",
-          "mark_price": "4.94542265",
-          "index_price": "4.95221912",
+          "last_funding_rate": "-0.00018632",
+          "mark_price": "4.94913687",
+          "index_price": "4.95484319",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "BCHUSDT",
-          "last_funding_rate": "0.00004616",
-          "mark_price": "186.43000000",
-          "index_price": "186.60773475",
+          "last_funding_rate": "0.00004140",
+          "mark_price": "186.38044067",
+          "index_price": "186.52765141",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         },
         {
           "symbol": "LTCUSDT",
-          "last_funding_rate": "0.00004198",
-          "mark_price": "38.20000000",
-          "index_price": "38.23911765",
+          "last_funding_rate": "0.00002780",
+          "mark_price": "38.26000000",
+          "index_price": "38.28441176",
           "next_funding_utc": "2026-12-12T08:00:00Z",
-          "sampled_utc": "2026-12-12T01:12:28Z"
+          "sampled_utc": "2026-12-12T02:08:06Z"
         }
       ]
     }

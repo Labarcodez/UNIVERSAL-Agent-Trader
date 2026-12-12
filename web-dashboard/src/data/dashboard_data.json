@@ -1,6 +1,6 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-12T01:12:32Z",
+    "snapshotUtc": "2026-12-12T02:08:08Z",
     "csvSource": "claude/paper-trade-book.csv",
     "closedTradeCount": 0,
     "openTradeCount": 0,
@@ -39,7 +39,7 @@
       },
       {
         "id": "current",
-        "closedUtc": "2026-12-12T01:12:32Z",
+        "closedUtc": "2026-12-12T02:08:08Z",
         "symbol": "NOW",
         "batch": "—",
         "pnlUsd": 0,
