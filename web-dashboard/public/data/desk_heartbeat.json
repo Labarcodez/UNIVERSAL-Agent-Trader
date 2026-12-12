@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-12T09:31:13Z",
+  "updated_utc": "2026-12-12T10:16:40Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 27,
+  "rev": 29,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-12T09:31:13Z",
+      "last_seen_utc": "2026-12-12T10:16:40Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "overnight 02:12 MT: marks refreshed 09:19Z, check-stops 0 open/no alerts, RH 94 pairs/59 eligible unchanged, 0 A+ AP-CRYPTO setups, no paper trades; HM-EXT skipped (23/5 closed), Track A skipped"
+      "last_note": "overnight 03:05 MT: marks refreshed 10:06Z, check-stops 0 open/no alerts, RH 94 pairs/59 eligible unchanged, 0 A+ AP-CRYPTO setups, no paper trades; HM-EXT skipped (23/5 closed), Track A skipped"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -192,7 +192,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-12T09:31:13Z",
+      "last_seen_utc": "2026-12-12T10:16:40Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -201,7 +201,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "AP-CRYPTO scan 02:12 MT: 59 eligible RH pairs (unchanged), triggers 01:05-02:25 MT checked, 0 A+ (VVV 02:15 VWAP reclaim held but size-check VETO: cost drag 21.3%, net R:R 0.17 to 24h high; LINK/SOL 02:10 reclaims failed on 02:15 bar); no proposals"
+      "last_note": "AP-CRYPTO scan 03:05 MT: 59 eligible RH pairs (unchanged), triggers 02:05-03:10 MT checked, 0 A+ (VVV 02:15 VWAP reclaim held to 03:00 then lost VWAP on 03:05/03:10 bars; SOL 03:05 reclaim held but vol 0.43x; LINK 02:10 reclaim still invalid; no 24h breakouts); no proposals"
     },
     {
       "name": "H.E.R.M.E.S",
