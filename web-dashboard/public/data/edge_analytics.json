@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
   "queue": "edge_analytics",
-  "generated_utc": "2026-12-12T06:15:54Z",
+  "generated_utc": "2026-12-12T07:17:15Z",
   "generated_by": "ops/edge_analytics.py",
   "mode": "PAPER_ONLY",
   "sources": {
     "paper-trade-book.csv": "paper-trade-book.csv",
     "bot_leaderboard.json": "bot_leaderboard.json",
-    "leaderboard_rev": 12
+    "leaderboard_rev": 13
   },
   "rules": {
     "min_sample_for_flag": 5,

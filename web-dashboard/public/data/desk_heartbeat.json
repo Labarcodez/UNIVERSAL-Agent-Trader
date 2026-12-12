@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-12T06:15:54Z",
+  "updated_utc": "2026-12-12T07:17:13Z",
   "updated_by": "H.O.M.E.R",
-  "rev": 20,
+  "rev": 23,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-12T06:15:54Z",
+      "last_seen_utc": "2026-12-12T07:17:13Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "overnight 23:13 MT: crypto scan 59 pairs, 0 proposals, 0 open"
+      "last_note": "overnight 00:09 MT: crypto scan 59 pairs, 0 proposals, 0 open"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -160,12 +160,12 @@
         "live-marks.json"
       ],
       "output_queue": "ops/execution_log.json",
-      "last_seen_utc": "2026-12-12T06:15:54Z",
+      "last_seen_utc": "2026-12-12T07:17:13Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/automation_flow.md",
-      "last_note": "overnight 23:13 MT: crypto scan 59 pairs, 0 proposals, 0 open"
+      "last_note": "overnight 00:09 MT: crypto scan 59 pairs, 0 proposals, 0 open"
     },
     {
       "name": "K.A.R.E.N",
@@ -192,7 +192,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-12T06:15:54Z",
+      "last_seen_utc": "2026-12-12T07:17:13Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -201,7 +201,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "overnight 23:13 MT: crypto scan 59 pairs, 0 proposals, 0 open"
+      "last_note": "overnight 00:09 MT: crypto scan 59 pairs, 0 proposals, 0 open"
     },
     {
       "name": "H.E.R.M.E.S",
