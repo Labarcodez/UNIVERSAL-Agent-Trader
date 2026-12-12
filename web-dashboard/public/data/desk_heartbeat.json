@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-12T08:16:46Z",
+  "updated_utc": "2026-12-12T09:31:13Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 25,
+  "rev": 27,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-12T08:16:46Z",
+      "last_seen_utc": "2026-12-12T09:31:13Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "overnight 01:12 MT: marks refreshed 08:16Z, check-stops 0 open/no alerts, RH 94 pairs/59 eligible unchanged, 0 A+ AP-CRYPTO setups, no paper trades; HM-EXT skipped (23/5 closed), Track A skipped"
+      "last_note": "overnight 02:12 MT: marks refreshed 09:19Z, check-stops 0 open/no alerts, RH 94 pairs/59 eligible unchanged, 0 A+ AP-CRYPTO setups, no paper trades; HM-EXT skipped (23/5 closed), Track A skipped"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -192,7 +192,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-12T08:16:46Z",
+      "last_seen_utc": "2026-12-12T09:31:13Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -201,7 +201,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "AP-CRYPTO scan 01:12 MT: 59 eligible RH pairs (54 Binance-paired), triggers 00:05-01:10 MT checked, 0 A+ (VVV 00:35 breakout failed; LTC 00:55 reclaim failed; ZEC 23:20 breakout lost level); no proposals"
+      "last_note": "AP-CRYPTO scan 02:12 MT: 59 eligible RH pairs (unchanged), triggers 01:05-02:25 MT checked, 0 A+ (VVV 02:15 VWAP reclaim held but size-check VETO: cost drag 21.3%, net R:R 0.17 to 24h high; LINK/SOL 02:10 reclaims failed on 02:15 bar); no proposals"
     },
     {
       "name": "H.E.R.M.E.S",
