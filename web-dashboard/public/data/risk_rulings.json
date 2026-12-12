@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "queue": "risk_rulings",
+  "updated_utc": "2026-12-11T23:17:04Z",
+  "updated_by": "J.A.R.V.I.S",
+  "rev": 2,
+  "mode": "PAPER_ONLY",
+  "stage": 4,
+  "writers": [
+    "V.E.R.O.N.I.C.A"
+  ],
+  "consumers": [
+    "H.O.M.E.R",
+    "J.A.R.V.I.S"
+  ],
+  "policy_version": "risk_policy.md v0.3",
+  "note": "No per-trade rulings yet (no proposals). Policy rulings RISK-RULING-INTRA-01A/B/C (V.E.R.O.N.I.C.A, research/risk_ruling_intraday_v1.md) resolved R-001..R-004 and are codified in risk_policy.md v0.2 \u00a71.1/\u00a79.1; v0.3 adds \u00a710 bot risk & reward tiers (tightening-only). Policy may never be edited in the same cycle to approve or bypass a specific ticket (risk_policy.md \u00a76, \u00a78).",
+  "pending_policy_rulings": [],
+  "additional_open_items": [],
+  "items": [],
+  "policy_rulings": [
+    {
+      "id": "RISK-RULING-INTRA-01A",
+      "status": "APPROVED_WITH_CHANGES",
+      "ruled_by": "V.E.R.O.N.I.C.A",
+      "ruled_utc": "2026-12-11T23:02:53Z",
+      "topic": "Options spread cap carve-out",
+      "resolves": [
+        "R-001"
+      ],
+      "summary": "Limit orders only. Single-leg hard block > 5.0% of mid (target <= 3.0%); > $0.05 if mid < $3.00, > $0.03 if mid < $0.50. Vertical debit spreads: each leg passes + combined leg spreads <= 10.0% of net debit and <= $0.10, min net debit $0.15. Round-trip cost <= 20% of TP1 distance, net TP1 R:R >= 0.90.",
+      "codified_in": "risk_policy.md#1.1",
+      "ref": "research/risk_ruling_intraday_v1.md#1"
+    },
+    {
+      "id": "RISK-RULING-INTRA-01B",
+      "status": "APPROVED_WITH_CHANGES",
+      "ruled_by": "V.E.R.O.N.I.C.A",
+      "ruled_utc": "2026-12-11T23:02:53Z",
+      "topic": "Options stop-band exemption and A.T.H.E.N.A gates",
+      "resolves": [
+        "R-002",
+        "R-003"
+      ],
+      "summary": "Stop anchored to underlying; size = floor(Risk_Cap / (Full_Premium + Est_Costs)), <1 contract = NOT-EXECUTABLE-SMALL-ACCOUNT. Underlying >= $5 & >= 1M ADV; OI >= 500 (>= 1,000 weeklies/0DTE), vol >= 100, quote size >= 10; |delta| >= 0.20, <= 20% OTM. Losing 0DTE out by 14:00 ET; ALL 0DTE flat by 15:00 ET; other RL-1 options flat by 15:55 ET. PA-### and VI-ORB/VI-VWAP/VI-HOD IDs approved.",
+      "codified_in": "risk_policy.md#1.1",
+      "ref": "research/risk_ruling_intraday_v1.md#2"
+    },
+    {
+      "id": "RISK-RULING-INTRA-01C",
+      "status": "APPROVED",
+      "ruled_by": "V.E.R.O.N.I.C.A",
+      "ruled_utc": "2026-12-11T23:02:53Z",
+      "topic": "Small-capital (<$25k) live rules",
+      "resolves": [
+        "R-004"
+      ],
+      "summary": "Cash account (T+1, settled cash only, 3-4 daily slots) recommended default; limited margin capped at 3 day trades / 5 rolling days (soft <= 2); % scaling of all caps to E_live; micro tier $500-$2,000 at <= 1.00% ($10 max); min live capital $1,000 options / $500 equities. Dormant until live promotion.",
+      "codified_in": "risk_policy.md#9.1",
+      "ref": "research/risk_ruling_intraday_v1.md#3"
+    },
+    {
+      "id": "RISK-POLICY-V0.3-REWARDS",
+      "status": "ADOPTED",
+      "ruled_by": "J.A.R.V.I.S (owner-authorized, William 2026-12-11)",
+      "ruled_utc": "2026-12-11T23:17:04Z",
+      "topic": "Bot risk & reward allocation tiers",
+      "resolves": [],
+      "summary": "4 tiers + HALT (0.00x/0.50x/1.00x/1.25x/1.50x), Tier 1 base $16 RL-1 / $6 RL-X (tightening), Desk Score, capital-slot priority. Tightening-only; binding now. V.E.R.O.N.I.C.A countersign requested.",
+      "risk_countersign": "requested",
+      "codified_in": "risk_policy.md#10",
+      "ref": "ops/bot_rewards_policy.md"
+    }
+  ],
+  "resolved_items": [
+    {
+      "id": "R-001",
+      "status": "resolved",
+      "raised_by": "A.T.H.E.N.A",
+      "raised_utc": "2026-12-11T23:03:40Z",
+      "topic": "Options spread cap conflict",
+      "detail": "risk_policy.md \u00a71 sets 0.80% (RL-1) / 0.50% (RL-X) with no options carve-out; mercury_execution_guard.md v1.0 proposes a 5.0%-of-mid (500 bps) hard block for options (OI >= 250, vol >= 100, limit only). Binding value until ruled: policy 0.80% / 0.50%.",
+      "refs": [
+        "risk_policy.md#1",
+        "research/mercury_execution_guard.md#1",
+        "research/athena_options_playbook.md#3"
+      ],
+      "resolved_by": "RISK-RULING-INTRA-01A",
+      "resolved_utc": "2026-12-11T23:17:04Z"
+    },
+    {
+      "id": "R-002",
+      "status": "resolved",
+      "raised_by": "A.T.H.E.N.A",
+      "raised_utc": "2026-12-11T23:03:40Z",
+      "topic": "Option premium stop-band",
+      "detail": "Premium stops usually exceed the 0.50-3.00% stop band. Playbook anchors the stop to the underlying and sizes so a full-premium loss fits the risk cap; needs a ruling or an explicit exception. Binding until ruled: options tickets requiring a premium stop outside the band need an explicit Risk exception.",
+      "refs": [
+        "risk_policy.md#1",
+        "research/athena_options_playbook.md#4.3"
+      ],
+      "resolved_by": "RISK-RULING-INTRA-01B",
+      "resolved_utc": "2026-12-11T23:17:04Z"
+    },
+    {
+      "id": "R-003",
+      "status": "resolved",
+      "raised_by": "A.T.H.E.N.A",
+      "raised_utc": "2026-12-11T23:03:40Z",
+      "topic": "Proposed options gates",
+      "detail": "[PROPOSED] min OI >= 500, no-lotto rule (delta < 0.20 or > 20% OTM), 14:00 ET exit for losing 0DTEs, PA-### trade IDs. Stricter-only; not binding until ruled.",
+      "refs": [
+        "research/athena_options_playbook.md#3",
+        "research/athena_options_playbook.md#5"
+      ],
+      "resolved_by": "RISK-RULING-INTRA-01B",
+      "resolved_utc": "2026-12-11T23:17:04Z"
+    },
+    {
+      "id": "R-004",
+      "status": "resolved",
+      "raised_by": "V.I.S.I.O.N",
+      "topic": "Small-capital live readiness",
+      "detail": "risk_policy.md v0.1 has no live starting capital, PDT (<$25k margin), or T+1 cash-account settlement rules; account type (cash vs margin) undecided. Do not invent a live capital figure. Agentic Robinhood account buying power observed at $0.04 (not an approved allocation).",
+      "refs": [
+        "research/vision_intraday_playbook.md#5.1",
+        "research/athena_options_playbook.md#4.4"
+      ],
+      "resolved_by": "RISK-RULING-INTRA-01C",
+      "resolved_utc": "2026-12-11T23:17:04Z"
+    }
+  ],
+  "owner_decisions_open": [
+    {
+      "id": "OD-001",
+      "topic": "Live account type (cash vs limited margin) and starting equity E_live",
+      "owner": "William",
+      "note": "Only needed at live promotion (risk_policy.md \u00a79 gate 5). Not a policy ruling."
+    }
+  ]
+}

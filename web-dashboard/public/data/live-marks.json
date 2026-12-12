@@ -1,0 +1,271 @@
+{
+  "as_of_utc": "2026-12-12T00:08:48Z",
+  "mode": "paper only - no live orders",
+  "reset": {
+    "reset_utc": "2026-12-11T23:33:43Z",
+    "reason": "Owner-directed P&L reset; legacy sleeves B1/RL-1/RL-X/RC-1 retired and archived",
+    "archive": "archive/legacy-pre-reset-20261211/"
+  },
+  "realized_summary": {
+    "closed_count": 0,
+    "wins": 0,
+    "losses": 0,
+    "realized_pnl_usd": 0.0,
+    "stocks_pnl_usd": 0.0,
+    "crypto_pnl_usd": 0.0
+  },
+  "open_summary": {
+    "open_count": 0,
+    "unrealized_pnl_usd": 0.0
+  },
+  "total_pnl_usd": 0.0,
+  "total_unrealized_usd": 0.0,
+  "newly_scored_exits": [],
+  "open_positions": [],
+  "marks_refreshed_by": "H.O.M.E.R",
+  "quote_source": "user-Robinhood-xai (read-only get_crypto_quotes / get_equity_quotes); paper only - no live orders",
+  "reference_quotes": {
+    "note": "Informational benchmark/watchlist quotes only; no open paper positions, so these do not affect P&L. Crypto times UTC. Equity regular session closed 21:00Z; last_ext_trade = after-hours print.",
+    "fetched_utc": "2026-12-12T00:08:48Z",
+    "crypto": [
+      {
+        "symbol": "BTC-USD",
+        "bid": "47221.47",
+        "ask": "47224.17",
+        "mark": "47222.82",
+        "prev_close": "46933.545",
+        "updated_at": "2026-12-12T00:08:22.22Z",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "ETH-USD",
+        "bid": "1452.63",
+        "ask": "1452.64",
+        "mark": "1452.635",
+        "prev_close": "1448.865",
+        "updated_at": "2026-12-12T00:08:22.195Z",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "SOL-USD",
+        "bid": "57.4718",
+        "ask": "57.469",
+        "mark": "57.4704",
+        "prev_close": "57.2803",
+        "updated_at": "2026-12-12T00:08:22.161Z",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "BCH-USD",
+        "bid": "188.44",
+        "ask": "188.51",
+        "mark": "188.475",
+        "prev_close": "188.643",
+        "updated_at": "2026-12-12T00:08:22.154Z",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "LTC-USD",
+        "bid": "38.5006",
+        "ask": "38.5158",
+        "mark": "38.5082",
+        "prev_close": "38.6633",
+        "updated_at": "2026-12-12T00:08:22.291Z",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "COMP-USD",
+        "bid": "12.06",
+        "ask": "12.1",
+        "mark": "12.08",
+        "prev_close": "11.99515",
+        "updated_at": "2026-12-12T00:08:21.986Z",
+        "routing": "Exchange Routing"
+      }
+    ],
+    "equity_etf": [
+      {
+        "symbol": "SPY",
+        "bid": "707.320000",
+        "ask": "707.730000",
+        "bid_time": "2026-12-12T00:07:37.480915053Z",
+        "last_reg_trade": "705.370000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.997253595Z",
+        "last_ext_trade": "707.830000",
+        "last_ext_trade_time": "2026-12-12T00:06:01.160072516Z",
+        "official_prior_close": "703.5",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "QQQ",
+        "bid": "641.000000",
+        "ask": "641.640000",
+        "bid_time": "2026-12-12T00:08:09.12857673Z",
+        "last_reg_trade": "640.390000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.991926238Z",
+        "last_ext_trade": "641.640000",
+        "last_ext_trade_time": "2026-12-12T00:07:35.672203213Z",
+        "official_prior_close": "632.6",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "SHOP",
+        "bid": "161.380000",
+        "ask": "162.190000",
+        "bid_time": "2026-12-12T00:06:58.035372415Z",
+        "last_reg_trade": "161.450000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.915251707Z",
+        "last_ext_trade": "161.707100",
+        "last_ext_trade_time": "2026-12-11T23:58:28.979809331Z",
+        "official_prior_close": "146.2",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "SFIX",
+        "bid": "3.450000",
+        "ask": "3.500000",
+        "bid_time": "2026-12-12T00:05:01.252547457Z",
+        "last_reg_trade": "3.450000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.45685692Z",
+        "last_ext_trade": "3.480000",
+        "last_ext_trade_time": "2026-12-12T00:08:13.131842034Z",
+        "official_prior_close": "2.22",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "AVGO",
+        "bid": "351.070000",
+        "ask": "351.200000",
+        "bid_time": "2026-12-12T00:08:19.048057269Z",
+        "last_reg_trade": "350.705000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.994534612Z",
+        "last_ext_trade": "351.070100",
+        "last_ext_trade_time": "2026-12-12T00:08:19.29392358Z",
+        "official_prior_close": "322.66",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "MU",
+        "bid": "761.600000",
+        "ask": "762.500000",
+        "bid_time": "2026-12-12T00:08:11.835166572Z",
+        "last_reg_trade": "756.450000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.998015561Z",
+        "last_ext_trade": "762.010000",
+        "last_ext_trade_time": "2026-12-12T00:08:19.569573847Z",
+        "official_prior_close": "709.77",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "GME",
+        "bid": "20.830000",
+        "ask": "20.900000",
+        "bid_time": "2026-12-12T00:04:51.261244865Z",
+        "last_reg_trade": "20.810000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.049760326Z",
+        "last_ext_trade": "20.890000",
+        "last_ext_trade_time": "2026-12-12T00:07:58.001268028Z",
+        "official_prior_close": "25.23",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "RH",
+        "bid": "64.350000",
+        "ask": "64.500000",
+        "bid_time": "2026-12-12T00:05:56.424606292Z",
+        "last_reg_trade": "64.360000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.719934967Z",
+        "last_ext_trade": "64.373100",
+        "last_ext_trade_time": "2026-12-12T00:07:39.365086623Z",
+        "official_prior_close": "83.29",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "UAL",
+        "bid": "113.190000",
+        "ask": "113.500000",
+        "bid_time": "2026-12-11T23:56:10.866950829Z",
+        "last_reg_trade": "113.210000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.999303023Z",
+        "last_ext_trade": "113.400000",
+        "last_ext_trade_time": "2026-12-12T00:06:32.362452326Z",
+        "official_prior_close": "102.15",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "META",
+        "bid": "688.350000",
+        "ask": "688.700000",
+        "bid_time": "2026-12-12T00:08:20.440444428Z",
+        "last_reg_trade": "687.670000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.992935689Z",
+        "last_ext_trade": "688.700000",
+        "last_ext_trade_time": "2026-12-12T00:07:32.765105239Z",
+        "official_prior_close": "649.34",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "SMH",
+        "bid": "426.780000",
+        "ask": "427.990000",
+        "bid_time": "2026-12-12T00:06:01.654661591Z",
+        "last_reg_trade": "427.080000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.990107692Z",
+        "last_ext_trade": "427.500000",
+        "last_ext_trade_time": "2026-12-11T23:56:45.654629003Z",
+        "official_prior_close": "413.49",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "XLE",
+        "bid": "59.080000",
+        "ask": "63.820000",
+        "bid_time": "2026-12-12T00:07:56.414546943Z",
+        "last_reg_trade": "58.830000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.982708253Z",
+        "last_ext_trade": "59.080000",
+        "last_ext_trade_time": "2026-12-12T00:01:49.044859842Z",
+        "official_prior_close": "61.79",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "ORCL",
+        "bid": "97.770000",
+        "ask": "98.000000",
+        "bid_time": "2026-12-12T00:08:19.421819931Z",
+        "last_reg_trade": "97.170000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.993234924Z",
+        "last_ext_trade": "98.000000",
+        "last_ext_trade_time": "2026-12-12T00:06:49.451246347Z",
+        "official_prior_close": "96.76",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      },
+      {
+        "symbol": "NKE",
+        "bid": "34.220000",
+        "ask": "34.270000",
+        "bid_time": "2026-12-12T00:05:14.642341941Z",
+        "last_reg_trade": "34.160000",
+        "last_reg_trade_time": "2026-12-11T20:59:59.972192026Z",
+        "last_ext_trade": "34.220000",
+        "last_ext_trade_time": "2026-12-12T00:01:38.106156422Z",
+        "official_prior_close": "34.09",
+        "official_prior_close_date": "2026-12-10",
+        "state": "active"
+      }
+    ]
+  }
+}

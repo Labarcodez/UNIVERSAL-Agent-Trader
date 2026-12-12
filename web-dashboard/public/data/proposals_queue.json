@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "queue": "proposals_queue",
+  "updated_utc": "2026-12-11T23:03:40Z",
+  "updated_by": "J.A.R.V.I.S",
+  "rev": 1,
+  "mode": "PAPER_ONLY",
+  "stage": 2,
+  "writers": [
+    "V.I.S.I.O.N",
+    "A.T.H.E.N.A",
+    "P.L.A.T.O"
+  ],
+  "consumers": [
+    "M.E.R.C.U.R.Y"
+  ],
+  "note": "Empty by design: no setup has been proposed. Status flow: pending_guard -> guard_pass|guard_fail -> approved|approved_with_changes|vetoed -> logged. Track A (P.L.A.T.O) proposals default to mode=shadow.",
+  "items": []
+}

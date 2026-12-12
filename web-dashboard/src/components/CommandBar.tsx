@@ -3,6 +3,7 @@ import type { DashboardData, TabId } from '../types/dashboard';
 import { formatUsd } from '../lib/format';
 
 const TABS: { id: TabId; label: string }[] = [
+  { id: 'live', label: 'Live Desk' },
   { id: 'command', label: 'Command Center' },
   { id: 'bots', label: 'Bot P&L Arena' },
   { id: 'pipeline', label: '12-Bot Pipeline' },
@@ -19,7 +20,7 @@ interface CommandBarProps {
 
 export function CommandBar({ data, source, tab, onTab }: CommandBarProps) {
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[#070b14ee] backdrop-blur-md">
+    <header className="relative border-b border-[var(--color-border)] bg-[#070b14ee] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">

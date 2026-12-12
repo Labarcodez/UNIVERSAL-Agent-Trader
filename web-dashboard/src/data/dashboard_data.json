@@ -1,6 +1,6 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-11T23:37:00.186Z",
+    "snapshotUtc": "2026-12-12T00:08:48Z",
     "csvSource": "claude/paper-trade-book.csv",
     "closedTradeCount": 0,
     "openTradeCount": 0,
@@ -39,7 +39,7 @@
       },
       {
         "id": "current",
-        "closedUtc": "2026-12-11T23:37:00.186Z",
+        "closedUtc": "2026-12-12T00:08:48Z",
         "symbol": "NOW",
         "batch": "—",
         "pnlUsd": 0,
@@ -278,31 +278,52 @@
   ],
   "schedule": [
     {
-      "id": "premarket",
-      "label": "Pre-Market & Close",
+      "id": "weekday",
+      "label": "Weekday Desk Cycle",
       "timesMt": [
+        "5:15 AM",
         "7:15 AM",
-        "2:15 PM"
+        "2:15 PM",
+        "5:15 PM"
       ],
-      "description": "Opening auction prep and session close hygiene"
+      "description": "Mon-Fri: early pre-market, open prep, post-close reconciliation, after-hours catalysts"
     },
     {
       "id": "intraday",
       "label": "Intraday Pipeline",
       "timesMt": [
         "7:45 AM",
+        "8:45 AM",
+        "9:45 AM",
         "10:45 AM",
+        "11:45 AM",
+        "12:45 PM",
         "1:45 PM"
       ],
-      "description": "Scan → alpha → execution guard cycle"
+      "description": "Mon-Fri hourly: ORB through power-hour / 0DTE flatten"
     },
     {
-      "id": "crypto",
-      "label": "Evening Crypto Mark",
+      "id": "overnight",
+      "label": "24/7 Crypto + 24h Market",
       "timesMt": [
-        "8:00 PM"
+        "8:00 PM",
+        "10:00 PM",
+        "12:00 AM",
+        "3:00 AM"
       ],
-      "description": "A.P.O.L.L.O 24/7 spot crypto mark & scan window"
+      "description": "Nightly: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle"
+    },
+    {
+      "id": "weekend",
+      "label": "Weekend Crypto",
+      "timesMt": [
+        "6:00 AM",
+        "9:00 AM",
+        "12:00 PM",
+        "3:00 PM",
+        "6:00 PM"
+      ],
+      "description": "Sat-Sun every 3 hours: 24/7 spot crypto"
     }
   ],
   "positions": [],
@@ -310,50 +331,134 @@
     {
       "symbol": "SHOP",
       "kind": "equity",
-      "thesis": "Continuation watch",
-      "trigger": "> $162.47",
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "continuation trigger above 162.47",
       "status": "watch"
     },
     {
       "symbol": "SFIX",
       "kind": "equity",
-      "thesis": "Spread-gated entry",
-      "trigger": "Bid/ask ≤ $0.05",
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "see Live Desk",
       "status": "watch"
     },
     {
       "symbol": "AVGO",
       "kind": "equity",
-      "thesis": "RVOL momentum",
-      "trigger": "> 2× RVOL",
-      "status": "active"
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "see Live Desk",
+      "status": "watch"
     },
     {
       "symbol": "BCH-USD",
       "kind": "crypto",
-      "thesis": "A.P.O.L.L.O breakout watch",
-      "trigger": "> $192.30",
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "see Live Desk",
       "status": "watch"
     },
     {
-      "symbol": "LINK-USD",
+      "symbol": "COMP-USD",
       "kind": "crypto",
-      "thesis": "A.P.O.L.L.O breakout watch",
-      "trigger": "> $7.275",
-      "status": "watch"
-    },
-    {
-      "symbol": "AVAX-USD",
-      "kind": "crypto",
-      "thesis": "A.P.O.L.L.O breakout watch",
-      "trigger": "> $5.700",
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "see Live Desk",
       "status": "watch"
     },
     {
       "symbol": "LTC-USD",
       "kind": "crypto",
-      "thesis": "A.P.O.L.L.O pullback-high break",
-      "trigger": "> $39.12",
+      "thesis": "V.I.S.I.O.N · long",
+      "trigger": "see Live Desk",
+      "status": "watch"
+    },
+    {
+      "symbol": "MU",
+      "kind": "equity",
+      "thesis": "H.E.R.M.E.S · long",
+      "trigger": "ref close 20261211 756.45",
+      "status": "watch"
+    },
+    {
+      "symbol": "GME",
+      "kind": "equity",
+      "thesis": "H.E.R.M.E.S · short",
+      "trigger": "ref close 20261211 20.81",
+      "status": "watch"
+    },
+    {
+      "symbol": "RH",
+      "kind": "equity",
+      "thesis": "H.E.R.M.E.S · short",
+      "trigger": "ref close 20261211 64.36",
+      "status": "watch"
+    },
+    {
+      "symbol": "UAL",
+      "kind": "equity",
+      "thesis": "H.E.R.M.E.S · long",
+      "trigger": "ref close 20261211 113.21",
+      "status": "watch"
+    },
+    {
+      "symbol": "AVGO",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 350.71",
+      "status": "watch"
+    },
+    {
+      "symbol": "MU",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 760.76",
+      "status": "watch"
+    },
+    {
+      "symbol": "UAL",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 113.47",
+      "status": "watch"
+    },
+    {
+      "symbol": "SHOP",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 161.45",
+      "status": "watch"
+    },
+    {
+      "symbol": "META",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 688.2",
+      "status": "watch"
+    },
+    {
+      "symbol": "SMH",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · long",
+      "trigger": "continuation trigger above 428.38",
+      "status": "watch"
+    },
+    {
+      "symbol": "XLE",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · avoid_long",
+      "trigger": "prev close 61.79",
+      "status": "watch"
+    },
+    {
+      "symbol": "ORCL",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · neutral_event",
+      "trigger": "prev close 96.76",
+      "status": "watch"
+    },
+    {
+      "symbol": "NKE",
+      "kind": "equity",
+      "thesis": "F.R.I.D.A.Y · neutral_event",
+      "trigger": "prev close 34.09",
       "status": "watch"
     }
   ],

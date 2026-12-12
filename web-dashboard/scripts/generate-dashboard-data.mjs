@@ -139,6 +139,38 @@ const SUPPORT_BOTS = [
   { id: 'jarvis', name: 'J.A.R.V.I.S', stage: 6, role: 'Red Team & Command' },
 ];
 
+function asOfUtc() {
+  try {
+    const m = JSON.parse(readFileSync(join(OUT_DIR, 'live-marks.json'), 'utf8'));
+    if (m.as_of_utc) return m.as_of_utc;
+  } catch {
+    /* fall through */
+  }
+  return new Date().toISOString();
+}
+
+function loadWatchlist() {
+  try {
+    const q = JSON.parse(readFileSync(join(OUT_DIR, 'signals_queue.json'), 'utf8'));
+    return (q.items || [])
+      .filter((i) => i.status === 'watch' || i.status === 'actionable')
+      .map((i) => {
+        const lv = i.levels || {};
+        const k = Object.keys(lv).find((x) => x.includes('trigger')) || Object.keys(lv)[0];
+        const trig = k && lv[k] !== null ? k.replace(/_/g, ' ') + ' ' + lv[k] : 'see Live Desk';
+        return {
+          symbol: i.symbol,
+          kind: i.asset_class === 'crypto' ? 'crypto' : 'equity',
+          thesis: (i.source_bot || '') + (i.direction_bias ? ' · ' + i.direction_bias : ''),
+          trigger: trig,
+          status: i.status === 'actionable' ? 'active' : 'watch',
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
 function main() {
   const csv = readFileSync(CSV_PATH, 'utf8');
   const rows = parseCsv(csv);
@@ -212,7 +244,7 @@ function main() {
   // Append open marks to current equity point
   const currentEquityPoint = {
     id: 'current',
-    closedUtc: new Date().toISOString(),
+    closedUtc: asOfUtc(),
     symbol: 'OPEN',
     batch: '—',
     pnlUsd: unrealized,
@@ -332,7 +364,7 @@ function main() {
     symbolPnl[t.symbol] = round2((symbolPnl[t.symbol] || 0) + t.pnlUsd);
   }
 
-  const snapshotUtc = new Date().toISOString();
+  const snapshotUtc = asOfUtc();
 
   const payload = {
     meta: {
@@ -398,52 +430,32 @@ function main() {
     ],
     schedule: [
       {
-        id: 'premarket',
-        label: 'Pre-Market & Close',
-        timesMt: ['7:15 AM', '2:15 PM'],
-        description: 'Opening auction prep and session close hygiene',
+        id: 'weekday',
+        label: 'Weekday Desk Cycle',
+        timesMt: ['5:15 AM', '7:15 AM', '2:15 PM', '5:15 PM'],
+        description: 'Mon-Fri: early pre-market, open prep, post-close reconciliation, after-hours catalysts',
       },
       {
         id: 'intraday',
         label: 'Intraday Pipeline',
-        timesMt: ['7:45 AM', '10:45 AM', '1:45 PM'],
-        description: 'Scan → alpha → execution guard cycle',
+        timesMt: ['7:45 AM', '8:45 AM', '9:45 AM', '10:45 AM', '11:45 AM', '12:45 PM', '1:45 PM'],
+        description: 'Mon-Fri hourly: ORB through power-hour / 0DTE flatten',
       },
       {
-        id: 'crypto',
-        label: 'Evening Crypto Mark',
-        timesMt: ['8:00 PM'],
-        description: 'A.P.O.L.L.O 24/7 spot crypto mark & scan window',
+        id: 'overnight',
+        label: '24/7 Crypto + 24h Market',
+        timesMt: ['8:00 PM', '10:00 PM', '12:00 AM', '3:00 AM'],
+        description: 'Nightly: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle',
+      },
+      {
+        id: 'weekend',
+        label: 'Weekend Crypto',
+        timesMt: ['6:00 AM', '9:00 AM', '12:00 PM', '3:00 PM', '6:00 PM'],
+        description: 'Sat-Sun every 3 hours: 24/7 spot crypto',
       },
     ],
     positions,
-    watchlist: [
-      {
-        symbol: 'SHOP',
-        kind: 'equity',
-        thesis: 'Continuation watch',
-        trigger: '> $162.47',
-        status: 'watch',
-      },
-      {
-        symbol: 'SFIX',
-        kind: 'equity',
-        thesis: 'Spread-gated entry',
-        trigger: 'Bid/ask ≤ $0.05',
-        status: 'watch',
-      },
-      {
-        symbol: 'AVGO',
-        kind: 'equity',
-        thesis: 'RVOL momentum',
-        trigger: '> 2× RVOL',
-        status: 'active',
-      },
-      { symbol: 'BCH-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $192.30', status: 'watch' },
-      { symbol: 'LINK-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $7.275', status: 'watch' },
-      { symbol: 'AVAX-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O breakout watch', trigger: '> $5.700', status: 'watch' },
-      { symbol: 'LTC-USD', kind: 'crypto', thesis: 'A.P.O.L.L.O pullback-high break', trigger: '> $39.12', status: 'watch' },
-    ],
+    watchlist: loadWatchlist(),
     riskPolicy: {
       version: 'v0.3',
       capitalBand: '< $25k',

@@ -1,0 +1,1000 @@
+[... earlier output omitted: 387 lines, 11076 characters dropped from the start ...]
+      "marks_unrealized_usd": 0.0,
+      "marks_total_usd": 0.0,
+      "book_rows": 0,
+      "attributed_rows": 0,
+      "unknown_batches": [],
+      "ok": true
+    },
+    "tier_table": [
+      {
+        "tier": "HALT",
+        "label": "HALT",
+        "multiplier": 0.0,
+        "rl1_risk_usd": 0.0,
+        "rlx_risk_usd": 0.0,
+        "open_risk_budget_usd": 0.0,
+        "max_concurrent_positions": 0,
+        "slot_priority": 5
+      },
+      {
+        "tier": "TIER_0",
+        "label": "Tier 0 - Probation / Cooldown",
+        "multiplier": 0.5,
+        "rl1_risk_usd": 8.0,
+        "rlx_risk_usd": 3.0,
+        "open_risk_budget_usd": 16.0,
+        "max_concurrent_positions": 1,
+        "slot_priority": 4
+      },
+      {
+        "tier": "TIER_1",
+        "label": "Tier 1 - Standard",
+        "multiplier": 1.0,
+        "rl1_risk_usd": 16.0,
+        "rlx_risk_usd": 6.0,
+        "open_risk_budget_usd": 32.0,
+        "max_concurrent_positions": 2,
+        "slot_priority": 3
+      },
+      {
+        "tier": "TIER_2",
+        "label": "Tier 2 - Proven",
+        "multiplier": 1.25,
+        "rl1_risk_usd": 20.0,
+        "rlx_risk_usd": 7.5,
+        "open_risk_budget_usd": 40.0,
+        "max_concurrent_positions": 3,
+        "slot_priority": 2
+      },
+      {
+        "tier": "TIER_3",
+        "label": "Tier 3 - Elite",
+        "multiplier": 1.5,
+        "rl1_risk_usd": 24.0,
+        "rlx_risk_usd": 9.0,
+        "open_risk_budget_usd": 48.0,
+        "max_concurrent_positions": 4,
+        "slot_priority": 1
+      }
+    ],
+    "desk_score_weights": {
+      "net_expectancy": 0.35,
+      "profit_factor": 0.25,
+      "consistency_drawdown": 0.25,
+      "execution_discipline": 0.15
+    }
+  },
+  "breakdowns": {
+    "by_sleeve": [],
+    "by_asset_class": [],
+    "by_side": [],
+    "by_exit": []
+  },
+  "open_positions": [],
+  "watchlist": [
+    {
+      "id": "SIG-20261211-001",
+      "symbol": "SHOP",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": null,
+      "metrics": {
+        "move_pct": 10.43,
+        "rvol": 11.38,
+        "spread_pct": null
+      },
+      "levels": {
+        "continuation_trigger_above": 162.47
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "V.I.S.I.O.N's cleanest continuation watch for Monday's open: act only above 162.47 after fresh quote/spread/catalyst re-check (earnings/8-K status not yet verified).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-002",
+      "symbol": "SFIX",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": null,
+        "rvol": null,
+        "spread_pct": null
+      },
+      "levels": {},
+      "news_tag": "UNKNOWN",
+      "notes": "Secondary watch; spread-gated (fails/blocked on spread at scan time). Paper trade PT-015 on SFIX already closed (TP1) on 2026-12-11, so no open-symbol conflict, but a fresh spread pass is required.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-003",
+      "symbol": "AVGO",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": null,
+        "rvol": null,
+        "spread_pct": null
+      },
+      "levels": {},
+      "news_tag": "UNKNOWN",
+      "notes": "Secondary watch; needs RVOL > 2x to meet the RL-1 screen. Do not propose below that.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-004",
+      "symbol": "BCH-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": null,
+        "rvol": null,
+        "spread_pct": null
+      },
+      "levels": {},
+      "news_tag": "UNKNOWN",
+      "notes": "No clean long-only spot breakout at scan time; on V.I.S.I.O.N's RL-X watch. Robinhood spot crypto is long-only; price floor $1.00 and spread <= 0.50% apply.",
+      "ttl_utc": "2026-12-12T23:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-005",
+      "symbol": "COMP-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": null,
+        "rvol": null,
+        "spread_pct": null
+      },
+      "levels": {},
+      "news_tag": "UNKNOWN",
+      "notes": "No clean long-only spot breakout at scan time; on V.I.S.I.O.N's RL-X watch. Robinhood spot crypto is long-only; price floor $1.00 and spread <= 0.50% apply.",
+      "ttl_utc": "2026-12-12T23:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-006",
+      "symbol": "LTC-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": null,
+        "rvol": null,
+        "spread_pct": null
+      },
+      "levels": {},
+      "news_tag": "UNKNOWN",
+      "notes": "No clean long-only spot breakout at scan time; on V.I.S.I.O.N's RL-X watch. Robinhood spot crypto is long-only; price floor $1.00 and spread <= 0.50% apply.",
+      "ttl_utc": "2026-12-12T23:00:00Z",
+      "source_bot": "V.I.S.I.O.N"
+    },
+    {
+      "id": "SIG-20261211-007",
+      "symbol": "MU",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": 6.58,
+        "rvol": null,
+        "spread_pct": 0.096
+      },
+      "levels": {
+        "ref_close_20261211": 756.45,
+        "ah_mid": 760.8,
+        "ah_high": 764.78
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "HM-EXT Monday pre-market gap-continuation watch. Fri reg +6.6% on 43.5M sh, semis sector rally (SOXL +11.6%, COHR +6.9%, AVGO +8.7%); no MU 8-K in last 10d, so catalyst unverified. AH flat (+0.6%), live spread 9.6 bps. Needs Mon pre-mkt gap >=5% w/ catalyst + 2x pace + fresh spread re-check. ORCL reports Mon 12/14 after close (AI-sympathy event risk; no momentum entries in 24h before ORCL own print).",
+      "ttl_utc": "2026-12-14T14:30:00Z",
+      "source_bot": "H.E.R.M.E.S"
+    },
+    {
+      "id": "SIG-20261211-008",
+      "symbol": "GME",
+      "asset_class": "stock",
+      "direction_bias": "short",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": -17.52,
+        "rvol": null,
+        "spread_pct": 0.191
+      },
+      "levels": {
+        "ref_close_20261211": 20.81,
+        "ah_high": 21.1,
+        "ah_low": 20.77
+      },
+      "news_tag": "WATCH",
+      "notes": "HM-EXT. Offering overhang CONFIRMED by filings: 424B5 prospectus + 8-K filed 2026-12-10 (SEC index; text not readable via tool); Rule 425 business-combination filings also present. Policy WATCH (3.02-type), not BLOCK. Fri reg -17.5%, AH flat. Mon pre-mkt only if short_selling_tradability=tradable (not checked: tradability tool needs a brokerage account number), fresh spread <=50 bps and offering terms/pricing read first.",
+      "ttl_utc": "2026-12-14T14:30:00Z",
+      "source_bot": "H.E.R.M.E.S"
+    },
+    {
+      "id": "SIG-20261211-009",
+      "symbol": "RH",
+      "asset_class": "stock",
+      "direction_bias": "short",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": null,
+      "metrics": {
+        "move_pct": -22.73,
+        "rvol": null,
+        "spread_pct": 0.093
+      },
+      "levels": {
+        "ref_close_20261211": 64.36,
+        "ah_high": 64.5,
+        "ah_low": 64
+      },
+      "news_tag": "WATCH",
+      "notes": "HM-EXT post-earnings drift (2nd day). Q3 reported 2026-12-10 pm: EPS -0.16 vs est 0.67; Fri reg -22.7%. 8-K/A filed 2026-12-11. AH volume thin (~36k sh), no print in last 15 min, quote stale at scan (~16 min): fails extended liquidity gates tonight. Mon pre-mkt: re-quote, require shortable + spread <=50 bps + prints.",
+      "ttl_utc": "2026-12-14T14:30:00Z",
+      "source_bot": "H.E.R.M.E.S"
+    },
+    {
+      "id": "SIG-20261211-010",
+      "symbol": "UAL",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-X",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": 10.83,
+        "rvol": null,
+        "spread_pct": 0.274
+      },
+      "levels": {
+        "ref_close_20261211": 113.21
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "HM-EXT secondary. Airline sector move Fri (UAL +10.8%, DAL +6.8%, JETS +7.2%); no catalyst identified (last UAL 8-K 2026-12-04). Gap with no hard catalyst = fade-class only per playbook 3.2; AH quote stale (>6 min) at scan. Re-check Mon pre-mkt.",
+      "ttl_utc": "2026-12-14T14:30:00Z",
+      "source_bot": "H.E.R.M.E.S"
+    },
+    {
+      "id": "SIG-20261211-011",
+      "symbol": "AVGO",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "primary",
+      "metrics": {
+        "move_pct": 8.69,
+        "rvol": 1.92,
+        "spread_pct": 0.231,
+        "ah_mid_move_pct": 8.62,
+        "bid": 350.08,
+        "ask": 350.89,
+        "mid": 350.485,
+        "last_reg": 350.705,
+        "last_ext": 350.55,
+        "prev_close": 322.66,
+        "quote_utc": "2026-12-11T23:50:11Z"
+      },
+      "levels": {
+        "prev_close": 322.66,
+        "reg_close": 350.705,
+        "ext_last": 350.55,
+        "continuation_trigger_above": 350.71,
+        "invalidation_below": 336.68
+      },
+      "news_tag": "WATCH",
+      "notes": "F.R.I.D.A.Y: FQ4 beat + raised AI guidance (8-K 2.02/8.01 filed 2026-12-09; Yahoo headlines 2026-12-11). Gate=WATCH (earnings 8-K, not a BLOCK item). Liquid mega-cap, spread ~0.23% ext-hours. Invalidation = full 50% retrace of the gap (heuristic from quotes; intraday HOD/LOD not pulled). Act only after Mon open re-quote/spread/RVOL re-check (RVOL ~1.9x all-session). RVOL here = day volume / 30-day avg daily volume (all sessions) via preview_scan expression; not directly comparable to V.I.S.I.O.N's RL-1 RVOL>2x screen (reads <2x on this definition, so it may FAIL RL-1).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-012",
+      "symbol": "MU",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "primary",
+      "metrics": {
+        "move_pct": 6.58,
+        "rvol": 1.17,
+        "spread_pct": 0.096,
+        "ah_mid_move_pct": 7.2,
+        "bid": 760.5,
+        "ask": 761.23,
+        "mid": 760.865,
+        "last_reg": 756.45,
+        "last_ext": 760.7586,
+        "prev_close": 709.77,
+        "quote_utc": "2026-12-11T23:50:00Z"
+      },
+      "levels": {
+        "prev_close": 709.77,
+        "reg_close": 756.45,
+        "ext_last": 760.7586,
+        "continuation_trigger_above": 760.76,
+        "invalidation_below": 733.11
+      },
+      "news_tag": "WATCH",
+      "notes": "F.R.I.D.A.Y: Semis/memory leadership (Samsung reportedly +~20% Q4 DRAM contract prices). MU reports FQ1 Thu 2026-12-17 after close (EPS est 38.20, company-verified) -> event risk inside any swing hold; intraday-only or size down. Spread ~0.10% ext-hours, best of the group. Gate=WATCH (heavy news flow). RVOL here = day volume / 30-day avg daily volume (all sessions) via preview_scan expression; not directly comparable to V.I.S.I.O.N's RL-1 RVOL>2x screen (reads <2x on this definition, so it may FAIL RL-1).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-013",
+      "symbol": "UAL",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": 10.83,
+        "rvol": 1.86,
+        "spread_pct": 0.274,
+        "ah_mid_move_pct": 10.96,
+        "bid": 113.19,
+        "ask": 113.5,
+        "mid": 113.345,
+        "last_reg": 113.21,
+        "last_ext": 113.4669,
+        "prev_close": 102.15,
+        "quote_utc": "2026-12-11T23:43:46Z"
+      },
+      "levels": {
+        "prev_close": 102.15,
+        "reg_close": 113.21,
+        "ext_last": 113.4669,
+        "continuation_trigger_above": 113.47,
+        "invalidation_below": 107.68
+      },
+      "news_tag": "WATCH",
+      "notes": "F.R.I.D.A.Y: Airlines +7-11% (UAL/DAL/LUV/ALK/LTM) as oil hit a ~4-month low (XLE -4.8% today). Macro-oil driven; oil reversal is the invalidator. Gate=WATCH (heavy news flow, no 8-K). Spread ~0.27% ext-hours. RVOL here = day volume / 30-day avg daily volume (all sessions) via preview_scan expression; not directly comparable to V.I.S.I.O.N's RL-1 RVOL>2x screen.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-014",
+      "symbol": "SHOP",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": 10.43,
+        "rvol": 10.2,
+        "spread_pct": 0.322,
+        "ah_mid_move_pct": 10.56,
+        "bid": 161.38,
+        "ask": 161.9,
+        "mid": 161.64,
+        "last_reg": 161.45,
+        "last_ext": 161.44,
+        "prev_close": 146.2,
+        "quote_utc": "2026-12-11T23:49:30Z"
+      },
+      "levels": {
+        "prev_close": 146.2,
+        "reg_close": 161.45,
+        "ext_last": 161.44,
+        "continuation_trigger_above": 161.45,
+        "invalidation_below": 153.82
+      },
+      "news_tag": "WATCH",
+      "notes": "F.R.I.D.A.Y refresh of SIG-20261211-001 (V.I.S.I.O.N). Catalyst identified: JPMorgan top 2027 pick + holiday sales momentum (Yahoo/Fool 2026-12-11); no 8-K. RVOL ~10x all-session, ext-hours spread ~0.32%. Gate=WATCH (heavy news flow). V.I.S.I.O.N trigger 162.47 remains the cleaner level. RVOL here = day volume / 30-day avg daily volume (all sessions) via preview_scan expression; not directly comparable to V.I.S.I.O.N's RL-1 RVOL>2x screen.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-015",
+      "symbol": "META",
+      "asset_class": "stock",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": 5.9,
+        "rvol": 1.31,
+        "spread_pct": 0.077,
+        "ah_mid_move_pct": 5.96,
+        "bid": 687.77,
+        "ask": 688.3,
+        "mid": 688.035,
+        "last_reg": 687.67,
+        "last_ext": 688.2,
+        "prev_close": 649.34,
+        "quote_utc": "2026-12-11T23:50:03Z"
+      },
+      "levels": {
+        "prev_close": 649.34,
+        "reg_close": 687.67,
+        "ext_last": 688.2,
+        "continuation_trigger_above": 688.2,
+        "invalidation_below": 668.51
+      },
+      "news_tag": "WATCH",
+      "notes": "F.R.I.D.A.Y: +5.9% on same JPMorgan 'top 2027 pick' note (2027 = 'peak burn'). Tightest spread of the set (~0.08%). Gate=WATCH (heavy news flow). Lower RVOL (~1.3x) = less confirmation. RVOL here = day volume / 30-day avg daily volume (all sessions) via preview_scan expression; not directly comparable to V.I.S.I.O.N's RL-1 RVOL>2x screen (reads <2x on this definition, so it may FAIL RL-1).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-016",
+      "symbol": "SMH",
+      "asset_class": "etf",
+      "direction_bias": "long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "secondary",
+      "metrics": {
+        "move_pct": 3.29,
+        "rvol": null,
+        "spread_pct": 0.318,
+        "ah_mid_move_pct": 3.5,
+        "bid": 427.29,
+        "ask": 428.65,
+        "mid": 427.97,
+        "last_reg": 427.08,
+        "last_ext": 428.38,
+        "prev_close": 413.49,
+        "quote_utc": "2026-12-11T23:49:49Z"
+      },
+      "levels": {
+        "prev_close": 413.49,
+        "reg_close": 427.08,
+        "ext_last": 428.38,
+        "continuation_trigger_above": 428.38,
+        "invalidation_below": 420.29
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "F.R.I.D.A.Y: Regime proxy for the AI/semis leg (SMH +3.3% reg, AVGO/MU/ASML/AMAT/KLAC/LSCC leading). Prefer ETF for liquidity where single-name spreads are wide. ETF news gate not applicable (UNKNOWN). Ext-hours spread ~0.32%.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-017",
+      "symbol": "XLE",
+      "asset_class": "etf",
+      "direction_bias": "avoid_long",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "regime_flag",
+      "metrics": {
+        "move_pct": -4.79,
+        "rvol": null,
+        "spread_pct": 0.491,
+        "ah_mid_move_pct": -4.51,
+        "bid": 58.86,
+        "ask": 59.15,
+        "mid": 59.005,
+        "last_reg": 58.83,
+        "last_ext": 59.07,
+        "prev_close": 61.79,
+        "quote_utc": "2026-12-11T23:50:01Z"
+      },
+      "levels": {
+        "prev_close": 61.79,
+        "reg_close": 58.83,
+        "ext_last": 59.07
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "F.R.I.D.A.Y regime flag (not a trade): energy broke down -4.8% (CVX -5.6%; EOG, APA, HAL, SLB, OVV, CVE all roughly -5 to -9%) on oil at ~4-month low. Do NOT chase energy longs; airlines are the inverse beneficiary. No short implied.",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-018",
+      "symbol": "ORCL",
+      "asset_class": "stock",
+      "direction_bias": "neutral_event",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "catalyst",
+      "metrics": {
+        "move_pct": 0.42,
+        "rvol": null,
+        "spread_pct": 0.245,
+        "ah_mid_move_pct": 1.22,
+        "bid": 97.82,
+        "ask": 98.06,
+        "mid": 97.94,
+        "last_reg": 97.17,
+        "last_ext": 97.7,
+        "prev_close": 96.76,
+        "quote_utc": "2026-12-11T23:50:38Z"
+      },
+      "levels": {
+        "prev_close": 96.76,
+        "reg_close": 97.17,
+        "ext_last": 97.7,
+        "earnings": "2026-12-14 after close (verified)"
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "F.R.I.D.A.Y catalyst watch: ORCL FQ2 EPS est 1.82 reports Mon 2026-12-14 AFTER close (company-verified) - the key AI-infra read-through next week. No entry before print; direction bias is a placeholder. Monday-session TTL covers only pre-print; re-scan Tue premarket. News gate not run on this symbol (UNKNOWN).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    },
+    {
+      "id": "SIG-20261211-019",
+      "symbol": "NKE",
+      "asset_class": "stock",
+      "direction_bias": "neutral_event",
+      "status": "watch",
+      "profile_hint": "RL-1",
+      "priority": "catalyst",
+      "metrics": {
+        "move_pct": 0.21,
+        "rvol": null,
+        "spread_pct": 0.117,
+        "ah_mid_move_pct": 0.47,
+        "bid": 34.23,
+        "ask": 34.27,
+        "mid": 34.25,
+        "last_reg": 34.16,
+        "last_ext": 34.2382,
+        "prev_close": 34.09,
+        "quote_utc": "2026-12-11T23:48:53Z"
+      },
+      "levels": {
+        "prev_close": 34.09,
+        "reg_close": 34.16,
+        "ext_last": 34.2382,
+        "earnings": "2026-12-17 after close (verified)"
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "F.R.I.D.A.Y catalyst watch: NKE FQ2 EPS est 0.37 reports Thu 2026-12-17 AFTER close (verified). Calendar item only; no setup. Event-risk only. News gate not run on this symbol (UNKNOWN).",
+      "ttl_utc": "2026-12-14T21:00:00Z",
+      "source_bot": "F.R.I.D.A.Y"
+    }
+  ],
+  "closed_trades": [],
+  "pipeline": [
+    {
+      "stage": 1,
+      "name": "Scan",
+      "owner": "F.R.I.D.A.Y + E.D.I.T.H",
+      "metrics": {
+        "owner": "F.R.I.D.A.Y + E.D.I.T.H",
+        "signals_total": 19,
+        "watch": 19,
+        "actionable": 0,
+        "ttl_expired_unmarked": 0
+      },
+      "health": "OK"
+    },
+    {
+      "stage": 2,
+      "name": "Setup",
+      "owner": "V.I.S.I.O.N / A.T.H.E.N.A / A.P.O.L.L.O / H.E.R.M.E.S / P.L.A.T.O",
+      "metrics": {
+        "owner": "V.I.S.I.O.N / A.T.H.E.N.A / P.L.A.T.O",
+        "pending_in": 0,
+        "proposals_total": 0
+      },
+      "health": "OK"
+    },
+    {
+      "stage": 3,
+      "name": "Execution Guard",
+      "owner": "M.E.R.C.U.R.Y",
+      "metrics": {
+        "owner": "M.E.R.C.U.R.Y",
+        "pending_in": 0,
+        "proposal_checks": 0,
+        "position_monitors": 0,
+        "pass": 0,
+        "fail": 0
+      },
+      "health": "OK"
+    },
+    {
+      "stage": 4,
+      "name": "Risk",
+      "owner": "V.E.R.O.N.I.C.A",
+      "metrics": {
+        "owner": "V.E.R.O.N.I.C.A",
+        "pending_in": 0,
+        "rulings": 0,
+        "approve": 0,
+        "veto": 0,
+        "pending_policy_rulings": 0,
+        "additional_open_items": 0
+      },
+      "health": "OK"
+    },
+    {
+      "stage": 5,
+      "name": "Execution / Ledger",
+      "owner": "H.O.M.E.R",
+      "metrics": {
+        "owner": "H.O.M.E.R",
+        "pending_in": 0,
+        "log_entries": 0
+      },
+      "health": "OK"
+    },
+    {
+      "stage": 6,
+      "name": "Review / Leaderboard",
+      "owner": "K.A.R.E.N + J.A.R.V.I.S",
+      "metrics": {
+        "owner": "K.A.R.E.N + J.A.R.V.I.S",
+        "leaderboard_rev": 4,
+        "reconciled": true,
+        "tier_counts": {
+          "TIER_3": 0,
+          "TIER_2": 0,
+          "TIER_1": 5,
+          "TIER_0": 0,
+          "HALT": 0
+        },
+        "red_team_audits_required": []
+      },
+      "health": "OK"
+    }
+  ],
+  "tripwires": {
+    "tier1_daily_loss": {
+      "limit_usd": -100.0,
+      "mt_day_realized_plus_unrealized_usd": 0.0,
+      "yellow_at_usd": -75.0,
+      "state": "OK"
+    },
+    "tier2_rolling_5d": {
+      "limit_usd": -250.0,
+      "approx_window_pnl_usd": 0,
+      "note": "book restarted clean at the 2026-12-11 reset, so the whole book is inside the 5-day window",
+      "state": "OK"
+    },
+    "tier3_drawdown": {
+      "limit_usd": -500.0,
+      "realized_curve_max_drawdown_usd": 0.0,
+      "state": "OK"
+    },
+    "open_risk": {
+      "cap_usd": 100.0,
+      "asset_class_cap_usd": 75.0,
+      "open_risk_usd": 0,
+      "state": "OK"
+    }
+  },
+  "escalations": [],
+  "wake_jarvis": false,
+  "risk": {
+    "policy_rulings": [
+      {
+        "id": "RISK-RULING-INTRA-01A",
+        "status": "APPROVED_WITH_CHANGES",
+        "ruled_by": "V.E.R.O.N.I.C.A",
+        "ruled_utc": "2026-12-11T23:02:53Z",
+        "topic": "Options spread cap carve-out",
+        "resolves": [
+          "R-001"
+        ],
+        "summary": "Limit orders only. Single-leg hard block > 5.0% of mid (target <= 3.0%); > $0.05 if mid < $3.00, > $0.03 if mid < $0.50. Vertical debit spreads: each leg passes + combined leg spreads <= 10.0% of net debit and <= $0.10, min net debit $0.15. Round-trip cost <= 20% of TP1 distance, net TP1 R:R >= 0.90.",
+        "codified_in": "risk_policy.md#1.1",
+        "ref": "research/risk_ruling_intraday_v1.md#1"
+      },
+      {
+        "id": "RISK-RULING-INTRA-01B",
+        "status": "APPROVED_WITH_CHANGES",
+        "ruled_by": "V.E.R.O.N.I.C.A",
+        "ruled_utc": "2026-12-11T23:02:53Z",
+        "topic": "Options stop-band exemption and A.T.H.E.N.A gates",
+        "resolves": [
+          "R-002",
+          "R-003"
+        ],
+        "summary": "Stop anchored to underlying; size = floor(Risk_Cap / (Full_Premium + Est_Costs)), <1 contract = NOT-EXECUTABLE-SMALL-ACCOUNT. Underlying >= $5 & >= 1M ADV; OI >= 500 (>= 1,000 weeklies/0DTE), vol >= 100, quote size >= 10; |delta| >= 0.20, <= 20% OTM. Losing 0DTE out by 14:00 ET; ALL 0DTE flat by 15:00 ET; other RL-1 options flat by 15:55 ET. PA-### and VI-ORB/VI-VWAP/VI-HOD IDs approved.",
+        "codified_in": "risk_policy.md#1.1",
+        "ref": "research/risk_ruling_intraday_v1.md#2"
+      },
+      {
+        "id": "RISK-RULING-INTRA-01C",
+        "status": "APPROVED",
+        "ruled_by": "V.E.R.O.N.I.C.A",
+        "ruled_utc": "2026-12-11T23:02:53Z",
+        "topic": "Small-capital (<$25k) live rules",
+        "resolves": [
+          "R-004"
+        ],
+        "summary": "Cash account (T+1, settled cash only, 3-4 daily slots) recommended default; limited margin capped at 3 day trades / 5 rolling days (soft <= 2); % scaling of all caps to E_live; micro tier $500-$2,000 at <= 1.00% ($10 max); min live capital $1,000 options / $500 equities. Dormant until live promotion.",
+        "codified_in": "risk_policy.md#9.1",
+        "ref": "research/risk_ruling_intraday_v1.md#3"
+      },
+      {
+        "id": "RISK-POLICY-V0.3-REWARDS",
+        "status": "ADOPTED",
+        "ruled_by": "J.A.R.V.I.S (owner-authorized, William 2026-12-11)",
+        "ruled_utc": "2026-12-11T23:17:04Z",
+        "topic": "Bot risk & reward allocation tiers",
+        "resolves": [],
+        "summary": "4 tiers + HALT (0.00x/0.50x/1.00x/1.25x/1.50x), Tier 1 base $16 RL-1 / $6 RL-X (tightening), Desk Score, capital-slot priority. Tightening-only; binding now. V.E.R.O.N.I.C.A countersign requested.",
+        "risk_countersign": "requested",
+        "codified_in": "risk_policy.md#10",
+        "ref": "ops/bot_rewards_policy.md"
+      }
+    ],
+    "pending_policy_rulings": [],
+    "owner_decisions_open": [
+      {
+        "id": "OD-001",
+        "topic": "Live account type (cash vs limited margin) and starting equity E_live",
+        "owner": "William",
+        "note": "Only needed at live promotion (risk_policy.md \u00a79 gate 5). Not a policy ruling."
+      }
+    ],
+    "hard_caps": {
+      "rl1_risk_usd": 25.0,
+      "rlx_risk_usd": 10.0,
+      "max_open_risk_usd": 100.0,
+      "asset_class_open_risk_usd": 75.0,
+      "daily_loss_halt_usd": -100.0,
+      "rolling_5d_cut_usd": -250.0,
+      "max_dd_halt_usd": -500.0
+    }
+  },
+  "roster": [
+    {
+      "name": "J.A.R.V.I.S",
+      "role": "Desk manager / orchestrator & owner liaison; runs ops/pipeline_status.py, manager loop (ops/manager_loop.md), coaching/promotion/hire-fire, dashboard & web terminal sync, decides GO/WATCH/NO-TRADE",
+      "stage": 6,
+      "agent_id": "c0fe826d-b2bc-4075-a40e-9134e799c1b0",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "ops/automation_flow.md",
+        "ops/pipeline_status.py",
+        "ops/build_leaderboard.py",
+        "ops/bot_rewards_policy.md",
+        "ops/bot_leaderboard.json",
+        "ops/dashboard_data.json",
+        "ops/manager_loop.md"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": "2026-12-11T23:53:54Z"
+    },
+    {
+      "name": "F.R.I.D.A.Y",
+      "role": "Full-market scanner & news/catalyst candidates (Robinhood plugin screeners, read-only)",
+      "stage": 1,
+      "agent_id": "98fd3240-d12e-4fdf-b5dc-f85164529b08",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "scans/2026-12-11-startup-scan.md"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": "2026-12-11T23:52:38Z"
+    },
+    {
+      "name": "E.D.I.T.H",
+      "role": "Full-market catalyst / flow scanner & earnings-calendar watch (Robinhood plugin, read-only)",
+      "stage": 1,
+      "agent_id": "95da191a-983f-4255-ad2b-f3c112cf5169",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": null
+    },
+    {
+      "name": "V.I.S.I.O.N",
+      "role": "Intraday momentum & opening-range trader (RL-1/RL-X, full-market, long crypto only)",
+      "stage": 2,
+      "agent_id": "019423a3-7751-48e3-88c6-2d9008cd51f6",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "VI-ORB",
+        "VI-VWAP",
+        "VI-HOD"
+      ],
+      "artifacts": [
+        "research/vision_intraday_playbook.md"
+      ],
+      "tier": "TIER_1",
+      "pnl_total_usd": 0,
+      "last_seen_utc": null
+    },
+    {
+      "name": "A.T.H.E.N.A",
+      "role": "Intraday options & catalyst specialist (defined-risk, small-account)",
+      "stage": 2,
+      "agent_id": "702fd817-7da2-4bc9-8862-c8d65a2b287f",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "PA"
+      ],
+      "artifacts": [
+        "research/athena_options_playbook.md"
+      ],
+      "tier": "TIER_1",
+      "pnl_total_usd": 0,
+      "last_seen_utc": null
+    },
+    {
+      "name": "P.L.A.T.O",
+      "role": "Track A swing / quant research alpha bot (shadow-only strategy pre-reg, validation harness; stats review for coaching)",
+      "stage": 2,
+      "agent_id": "76839faa-8440-4a36-91aa-8035857c471a",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "PL"
+      ],
+      "artifacts": [
+        "research/strategy_prereg_v1.md",
+        "research/validation_spec.md"
+      ],
+      "tier": "TIER_1",
+      "pnl_total_usd": 0,
+      "last_seen_utc": null
+    },
+    {
+      "name": "M.E.R.C.U.R.Y",
+      "role": "Intraday tape, spread & exit monitor (execution guard)",
+      "stage": 3,
+      "agent_id": "33c0acee-85a6-4b25-8641-59c22107e74b",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "research/mercury_execution_guard.md"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": null
+    },
+    {
+      "name": "V.E.R.O.N.I.C.A",
+      "role": "Risk manager (binding veto), owns risk_policy.md; countersigns tier promotions/HALT clearance",
+      "stage": 4,
+      "agent_id": "6ca1b467-ddb3-4c29-a876-f7f37d949824",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "risk_policy.md",
+        "research/risk_ruling_intraday_v1.md",
+        "research/risk_ruling_prereg_v1.md"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": null
+    },
+    {
+      "name": "H.O.M.E.R",
+      "role": "Paper ledger & marks (owns paper-trade-book.csv, live-marks.json)",
+      "stage": 5,
+      "agent_id": "15d27846-bea4-4337-a8b7-af7f2a7152d1",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "paper-trade-book.csv",
+        "live-marks.json"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": "2026-12-12T00:08:48Z"
+    },
+    {
+      "name": "K.A.R.E.N",
+      "role": "Red Team & reviewer/librarian (anomaly/drift audits; mandatory Tier 0 audits and HALT clearance with V.E.R.O.N.I.C.A)",
+      "stage": 6,
+      "agent_id": "8a8b1170-667f-4500-b1f4-b103ad3db328",
+      "status": "active",
+      "alpha_bot": false,
+      "batch_tags": null,
+      "artifacts": [
+        "research/red_team_clearance_prereg_v1.1.md"
+      ],
+      "tier": null,
+      "pnl_total_usd": null,
+      "last_seen_utc": null
+    },
+    {
+      "name": "A.P.O.L.L.O",
+      "role": "24/7 spot crypto trader (every Robinhood-listed coin, long-only; momentum/breakout with BTC-regime filter)",
+      "stage": 2,
+      "agent_id": "11a6634e-00a6-4eaf-a5c5-23c17655dcd5",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "AP",
+        "AP-CRYPTO"
+      ],
+      "artifacts": [
+        "research/apollo_crypto_playbook.md",
+        "ops/new_bot_mandates.md"
+      ],
+      "tier": "TIER_1",
+      "pnl_total_usd": 0,
+      "last_seen_utc": "2026-12-12T00:09:20Z"
+    },
+    {
+      "name": "H.E.R.M.E.S",
+      "role": "Extended-hours & 24h market trader (pre-market, after-hours, Robinhood 24-hour equities/ETFs; RL-X only, limit orders)",
+      "stage": 2,
+      "agent_id": "300e6c1e-b32a-4298-938b-69bcc42e766d",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "HM-EXT"
+      ],
+      "artifacts": [
+        "research/hermes_extended_playbook.md",
+        "ops/new_bot_mandates.md"
+      ],
+      "tier": "TIER_1",
+      "pnl_total_usd": 0,
+      "last_seen_utc": "2026-12-11T23:50:48Z"
+    }
+  ],
+  "schedule": {
+    "timezone": "America/Denver (MST, UTC-7)",
+    "routine": "J.A.R.V.I.S Intraday Day-Trading Pipeline, weekdays",
+    "runs_mt": [
+      {
+        "time": "07:45",
+        "et": "09:45",
+        "purpose": "post-open ORB scan"
+      },
+      {
+        "time": "10:45",
+        "et": "12:45",
+        "purpose": "midday guard / risk check"
+      },
+      {
+        "time": "13:45",
+        "et": "15:45",
+        "purpose": "power-hour flatten check"
+      }
+    ],
+    "session_mt": {
+      "premarket": "02:00-07:30",
+      "regular": "07:30-14:00",
+      "after_hours": "14:00-18:00",
+      "rl1_entry_cutoff": "13:00",
+      "losing_0dte_exit": "12:00",
+      "all_0dte_flat": "13:00",
+      "rl1_flatten": "13:55"
+    },
+    "next_regular_session": "Mon 2026-12-14 07:30 MST",
+    "upcoming": []
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "queue": "desk_heartbeat",
+  "updated_utc": "2026-12-12T00:09:20Z",
+  "updated_by": "A.P.O.L.L.O",
+  "rev": 10,
+  "mode": "PAPER_ONLY",
+  "stage": 6,
+  "bot_count": 12,
+  "desk": "UNIVERSAL-Agent-Trader",
+  "dashboard_page": "https://cursor.com/canvas/store-559d98cb-cbbf-4c44-a57d-79b9baea4e91/65997533-ed10-416e-8532-40f0a32578bc",
+  "note": "All 12 bots active with recorded agent_id and playbook path. last_seen_utc is null until each bot stamps its own row after a run (bots update only their own row). Artifact/playbook paths are relative to /workspace/jarvis-desk and verified by pipeline_status.py. alpha_bot=true rows are scored in ops/bot_leaderboard.json. Manager SOP: ops/manager_loop.md.",
+  "bots": [
+    {
+      "name": "J.A.R.V.I.S",
+      "role": "Desk manager / orchestrator & owner liaison; runs ops/pipeline_status.py, manager loop (ops/manager_loop.md), coaching/promotion/hire-fire, dashboard & web terminal sync, decides GO/WATCH/NO-TRADE",
+      "stage": 6,
+      "agent_id": "c0fe826d-b2bc-4075-a40e-9134e799c1b0",
+      "latest_artifacts": [
+        "ops/automation_flow.md",
+        "ops/pipeline_status.py",
+        "ops/build_leaderboard.py",
+        "ops/bot_rewards_policy.md",
+        "ops/bot_leaderboard.json",
+        "ops/dashboard_data.json",
+        "ops/manager_loop.md"
+      ],
+      "output_queue": "ops/ (all queues; seeded files)",
+      "last_seen_utc": "2026-12-11T23:53:54Z",
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "ops/manager_loop.md",
+      "last_note": "Post-startup-test audit & flock helper installed"
+    },
+    {
+      "name": "F.R.I.D.A.Y",
+      "role": "Full-market scanner & news/catalyst candidates (Robinhood plugin screeners, read-only)",
+      "stage": 1,
+      "agent_id": "98fd3240-d12e-4fdf-b5dc-f85164529b08",
+      "latest_artifacts": [
+        "scans/2026-12-11-startup-scan.md"
+      ],
+      "output_queue": "ops/signals_queue.json",
+      "last_seen_utc": "2026-12-11T23:52:38Z",
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "ops/automation_flow.md"
+    },
+    {
+      "name": "E.D.I.T.H",
+      "role": "Full-market catalyst / flow scanner & earnings-calendar watch (Robinhood plugin, read-only)",
+      "stage": 1,
+      "agent_id": "95da191a-983f-4255-ad2b-f3c112cf5169",
+      "latest_artifacts": [],
+      "output_queue": "ops/signals_queue.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "ops/automation_flow.md"
+    },
+    {
+      "name": "V.I.S.I.O.N",
+      "role": "Intraday momentum & opening-range trader (RL-1/RL-X, full-market, long crypto only)",
+      "stage": 2,
+      "agent_id": "019423a3-7751-48e3-88c6-2d9008cd51f6",
+      "latest_artifacts": [
+        "research/vision_intraday_playbook.md"
+      ],
+      "output_queue": "ops/proposals_queue.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": true,
+      "batch_tags": [
+        "VI-ORB",
+        "VI-VWAP",
+        "VI-HOD"
+      ],
+      "playbook": "research/vision_intraday_playbook.md"
+    },
+    {
+      "name": "A.T.H.E.N.A",
+      "role": "Intraday options & catalyst specialist (defined-risk, small-account)",
+      "stage": 2,
+      "agent_id": "702fd817-7da2-4bc9-8862-c8d65a2b287f",
+      "latest_artifacts": [
+        "research/athena_options_playbook.md"
+      ],
+      "output_queue": "ops/proposals_queue.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": true,
+      "batch_tags": [
+        "PA"
+      ],
+      "playbook": "research/athena_options_playbook.md"
+    },
+    {
+      "name": "P.L.A.T.O",
+      "role": "Track A swing / quant research alpha bot (shadow-only strategy pre-reg, validation harness; stats review for coaching)",
+      "stage": 2,
+      "agent_id": "76839faa-8440-4a36-91aa-8035857c471a",
+      "latest_artifacts": [
+        "research/strategy_prereg_v1.md",
+        "research/validation_spec.md"
+      ],
+      "output_queue": "ops/proposals_queue.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": true,
+      "batch_tags": [
+        "PL"
+      ],
+      "playbook": "research/strategy_prereg_v1.md"
+    },
+    {
+      "name": "M.E.R.C.U.R.Y",
+      "role": "Intraday tape, spread & exit monitor (execution guard)",
+      "stage": 3,
+      "agent_id": "33c0acee-85a6-4b25-8641-59c22107e74b",
+      "latest_artifacts": [
+        "research/mercury_execution_guard.md"
+      ],
+      "output_queue": "ops/guard_checks.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "research/mercury_execution_guard.md"
+    },
+    {
+      "name": "V.E.R.O.N.I.C.A",
+      "role": "Risk manager (binding veto), owns risk_policy.md; countersigns tier promotions/HALT clearance",
+      "stage": 4,
+      "agent_id": "6ca1b467-ddb3-4c29-a876-f7f37d949824",
+      "latest_artifacts": [
+        "risk_policy.md",
+        "research/risk_ruling_intraday_v1.md",
+        "research/risk_ruling_prereg_v1.md"
+      ],
+      "output_queue": "ops/risk_rulings.json",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "risk_policy.md"
+    },
+    {
+      "name": "H.O.M.E.R",
+      "role": "Paper ledger & marks (owns paper-trade-book.csv, live-marks.json)",
+      "stage": 5,
+      "agent_id": "15d27846-bea4-4337-a8b7-af7f2a7152d1",
+      "latest_artifacts": [
+        "paper-trade-book.csv",
+        "live-marks.json"
+      ],
+      "output_queue": "ops/execution_log.json",
+      "last_seen_utc": "2026-12-12T00:08:48Z",
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "ops/automation_flow.md",
+      "last_note": "live-marks.json refreshed (read-only Robinhood quotes); paper only"
+    },
+    {
+      "name": "K.A.R.E.N",
+      "role": "Red Team & reviewer/librarian (anomaly/drift audits; mandatory Tier 0 audits and HALT clearance with V.E.R.O.N.I.C.A)",
+      "stage": 6,
+      "agent_id": "8a8b1170-667f-4500-b1f4-b103ad3db328",
+      "latest_artifacts": [
+        "research/red_team_clearance_prereg_v1.1.md"
+      ],
+      "output_queue": "findings via J.A.R.V.I.S / execution_log review",
+      "last_seen_utc": null,
+      "status": "active",
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "alpha_bot": false,
+      "playbook": "research/red_team_clearance_prereg_v1.1.md"
+    },
+    {
+      "name": "A.P.O.L.L.O",
+      "role": "24/7 spot crypto trader (every Robinhood-listed coin, long-only; momentum/breakout with BTC-regime filter)",
+      "stage": 2,
+      "agent_id": "11a6634e-00a6-4eaf-a5c5-23c17655dcd5",
+      "latest_artifacts": [
+        "research/apollo_crypto_playbook.md",
+        "ops/new_bot_mandates.md"
+      ],
+      "output_queue": "ops/proposals_queue.json",
+      "last_seen_utc": "2026-12-12T00:09:20Z",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "AP",
+        "AP-CRYPTO"
+      ],
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "playbook": "research/apollo_crypto_playbook.md",
+      "last_note": "scan 17:1x MST: no A+ setup, 0 proposals"
+    },
+    {
+      "name": "H.E.R.M.E.S",
+      "role": "Extended-hours & 24h market trader (pre-market, after-hours, Robinhood 24-hour equities/ETFs; RL-X only, limit orders)",
+      "stage": 2,
+      "agent_id": "300e6c1e-b32a-4298-938b-69bcc42e766d",
+      "latest_artifacts": [
+        "research/hermes_extended_playbook.md",
+        "ops/new_bot_mandates.md"
+      ],
+      "output_queue": "ops/proposals_queue.json",
+      "last_seen_utc": "2026-12-11T23:50:48Z",
+      "status": "active",
+      "alpha_bot": true,
+      "batch_tags": [
+        "HM-EXT"
+      ],
+      "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
+      "playbook": "research/hermes_extended_playbook.md"
+    }
+  ],
+  "manager_sop": "ops/manager_loop.md"
+}

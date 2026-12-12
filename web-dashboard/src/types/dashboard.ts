@@ -143,6 +143,7 @@ export interface DashboardData {
 }
 
 export type TabId =
+  | 'live'
   | 'command'
   | 'bots'
   | 'pipeline'

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "queue": "guard_checks",
+  "updated_utc": "2026-12-11T23:33:43Z",
+  "updated_by": "J.A.R.V.I.S",
+  "rev": 3,
+  "mode": "PAPER_ONLY",
+  "stage": 3,
+  "writers": [
+    "M.E.R.C.U.R.Y"
+  ],
+  "consumers": [
+    "V.E.R.O.N.I.C.A",
+    "H.O.M.E.R",
+    "J.A.R.V.I.S"
+  ],
+  "spread_caps_bps": {
+    "RL_1": 80,
+    "RL_X": 50,
+    "crypto_spot": 50,
+    "option_single_leg_pct_of_mid_bps": 500,
+    "option_single_leg_target_bps": 300,
+    "option_abs_cap_usd_if_mid_lt_3": 0.05,
+    "option_abs_cap_usd_if_mid_lt_0_50": 0.03,
+    "vertical_combined_pct_of_net_debit_bps": 1000,
+    "vertical_combined_abs_usd": 0.1,
+    "vertical_min_net_debit_usd": 0.15,
+    "option_min_oi": 500,
+    "option_min_oi_weekly_0dte": 1000,
+    "source": "risk_policy.md v0.2 \u00a71.1 (RISK-RULING-INTRA-01A/B); mercury_execution_guard.md v1.1"
+  },
+  "note": "Reset 2026-12-11T23:33:43Z: legacy open-position monitors (PC-001/PC-002/PC-003) removed with the P&L reset; history in archive/legacy-pre-reset-20261211/.",
+  "items": [],
+  "position_monitors": [],
+  "proposal_checks": []
+}
