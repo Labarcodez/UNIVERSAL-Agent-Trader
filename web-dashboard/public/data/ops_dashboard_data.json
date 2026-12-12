@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-12T01:08:19Z",
-  "generated_mt": "2026-12-11 18:08 MST",
+  "generated_utc": "2026-12-12T01:12:35Z",
+  "generated_mt": "2026-12-11 18:12 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,12 +11,14 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 6
+    "leaderboard_rev": 7
   },
   "validation": {
     "valid": true,
     "errors": [],
-    "warnings": []
+    "warnings": [
+      "bot_leaderboard.json was stale vs paper-trade-book.csv/live-marks.json; rebuilt (rev 7)"
+    ]
   },
   "kpis": {
     "reference_equity_usd": 10000.0,
@@ -1187,7 +1189,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 6,
+        "leaderboard_rev": 7,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1486,7 +1488,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-12T00:09:20Z"
+      "last_seen_utc": "2026-12-12T01:12:35Z"
     },
     {
       "name": "H.E.R.M.E.S",
