@@ -13,6 +13,12 @@ DESK = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import trade_engine as TE  # noqa: E402
 import edge_analytics as EA  # noqa: E402
+import pipeline_status as PS  # noqa: E402
+import sync_live_dashboard as SYNC  # noqa: E402
+import datetime as dt  # noqa: E402
+
+# Deterministic desk clock for session-window checks: Mon 2026-12-14 11:00 ET / 09:00 MST (RL-1 regular session open).
+FIXED_NOW_ISO = "2026-12-14T16:00:00Z"
 
 LIVE_FILES = [os.path.join(DESK, "paper-trade-book.csv"), os.path.join(HERE, "execution_log.json"),
               os.path.join(HERE, "bot_leaderboard.json"), os.path.join(DESK, "live-marks.json")]
@@ -69,6 +75,8 @@ class Sandbox:
 
     def cli(self, *args):
         cmd = [sys.executable, os.path.join(HERE, "trade_engine.py")] + list(args)
+        if args[0] == "size-check" and "--now-utc" not in args:
+            cmd += ["--now-utc", FIXED_NOW_ISO]
         if args[0] in ("size-check", "open-paper", "close-paper", "check-stops"):
             cmd += ["--book-csv", self.book, "--leaderboard-json", self.lb, "--exec-log-json", self.log]
         if args[0] == "check-stops":
@@ -86,7 +94,8 @@ def chk(tiers=None, rows=None, **kw):
              asset_class="equity", strategy_tag="VI-ORB")
     t.update(kw)
     return TE.size_check(t["bot"], t["symbol"], t["side"], t["entry"], t["stop"], t["tp1"], t["spread_bps"],
-                         t["asset_class"], t["strategy_tag"], rows or [], leaderboard(tiers), t.get("profile"), t.get("shortable", False))
+                         t["asset_class"], t["strategy_tag"], rows or [], leaderboard(tiers), t.get("profile"), t.get("shortable", False),
+                         now=t.get("now", TE.parse_ts(FIXED_NOW_ISO)))
 
 
 AVAX = dict(bot="A.P.O.L.L.O", symbol="AVAX-USD", side="long", entry=5.70, stop=5.60, tp1=5.95, spread_bps=3.7,
@@ -317,6 +326,317 @@ class T5EndToEnd(unittest.TestCase):
             self.assertEqual(ea["coaching_flags"], [])
             self.assertEqual(set(ea["slices"]["bot"]), set(EA.BOTS))
             self.assertEqual(set(ea["slices"]["session_window"]), set(EA.SESSIONS))
+
+
+def mkrow(**kw):
+    base = dict(id="X-001", batch="VI-ORB", asset_class="stock", symbol="AAA", side="long", status="closed",
+                opened_utc="2026-12-10T15:00:00Z", closed_utc="", entry="100", mark_or_exit="100", qty="1", pnl_usd="0",
+                r="0", reason="open | tag=VI-ORB | bot=V.I.S.I.O.N | profile=RL-1 | stop=99.0 | tp1=103.0 | risk_usd=1.00",
+                pnl_pct="0", cum_pnl_usd="", seq="")
+    base.update(kw)
+    return base
+
+
+def T(iso):
+    return TE.parse_ts(iso)
+
+
+class T5bEngineRegressions(unittest.TestCase):
+    """One regression test per bug fixed in the 2026-12-11 gap audit (trade_engine.py)."""
+
+    def test_non_finite_inputs_are_vetoed_not_passed(self):
+        # BUG: NaN/inf sailed through every '<' comparison and could PASS.
+        for kw in (dict(entry=float("nan")), dict(tp1=float("inf")), dict(stop=float("nan")), dict(spread_bps=float("nan"))):
+            out = chk(**kw)
+            self.assertEqual(out["decision"], "VETO", kw)
+            self.assertTrue(any("finite" in r for r in out["reasons"]))
+
+    def test_rl1_entry_cutoff_and_weekend(self):
+        # GAP: risk_policy.md 5.3 - RL-1 enters no new trades after 15:00 ET.
+        self.assertEqual(chk(now=T("2026-12-14T20:00:00Z"))["decision"], "PASS")                  # 15:00:00 ET still allowed
+        late = chk(now=T("2026-12-14T20:01:00Z"))                                                 # 15:01 ET
+        self.assertEqual(late["decision"], "VETO"); self.assertTrue(any("cutoff" in r for r in late["reasons"]))
+        wk = chk(now=T("2026-12-12T16:00:00Z"))                                                   # Saturday
+        self.assertEqual(wk["decision"], "VETO"); self.assertTrue(any("weekends" in r for r in wk["reasons"]))
+        # RL-X (24/7 crypto, H.E.R.M.E.S extended) is exempt from the regular-session window
+        self.assertEqual(chk(now=T("2026-12-12T16:00:00Z"), **AVAX)["decision"], "PASS")
+        hm = chk(now=T("2026-12-14T23:30:00Z"), bot="H.E.R.M.E.S", strategy_tag="HM-EXT")
+        self.assertEqual((hm["decision"], hm["profile"]), ("PASS", "RL-X"))
+
+    def test_tier1_daily_loss_halts_new_entries(self):
+        # GAP: size-check enforced no daily-loss tripwire (risk_policy.md section 4).
+        rows = [mkrow(id="VI-001", pnl_usd="-60.00", closed_utc="2026-12-14T15:00:00Z", seq="1", batch="VI-ORB"),
+                mkrow(id="VI-002", symbol="BBB", pnl_usd="-45.00", closed_utc="2026-12-14T15:30:00Z", seq="2", batch="VI-ORB")]
+        out = chk(rows=rows)
+        self.assertEqual(out["decision"], "VETO"); self.assertTrue(any("Tier 1" in r for r in out["reasons"]))
+        self.assertTrue(out["tripwires"]["tier1_halt"])
+        # the same losses booked on the previous MT day do not halt today
+        prev = [dict(r, closed_utc="2026-12-13T15:00:00Z") for r in rows]
+        self.assertEqual(chk(rows=prev)["decision"], "PASS")
+        # a close stamped after the evaluation clock is not history yet
+        fut = [dict(r, closed_utc="2026-12-14T23:00:00Z") for r in rows]
+        self.assertEqual(chk(rows=fut)["decision"], "PASS")
+        # unrealized loss on an open position counts toward the day
+        opn = [mkrow(id="VI-009", symbol="CCC", status="open", pnl_usd="-100.00", batch="VI-VWAP", reason="open | tag=VI-VWAP | stop=99 | risk_usd=0.50")]
+        self.assertEqual(chk(rows=opn)["decision"], "VETO")
+
+    def test_tier3_drawdown_halts_desk(self):
+        rows = [mkrow(id="VI-001", pnl_usd="100.00", closed_utc="2026-11-01T15:00:00Z", seq="1"),
+                mkrow(id="VI-002", symbol="BBB", pnl_usd="-650.00", closed_utc="2026-11-02T15:00:00Z", seq="2")]
+        out = chk(rows=rows)
+        self.assertEqual(out["decision"], "VETO"); self.assertTrue(any("Tier 3" in r for r in out["reasons"]))
+        self.assertEqual(out["tripwires"]["drawdown_usd"], -650.0)
+
+    def test_tier2_rolling_loss_halves_risk(self):
+        rows = [mkrow(id="VI-001", pnl_usd="-130.00", closed_utc="2026-12-10T15:00:00Z", seq="1"),
+                mkrow(id="VI-002", symbol="BBB", pnl_usd="-130.00", closed_utc="2026-12-11T15:00:00Z", seq="2")]
+        out = chk(rows=rows)
+        self.assertEqual(out["decision"], "PASS")
+        self.assertTrue(out["tripwires"]["tier2_cut"])
+        self.assertEqual(out["allowed_risk_usd"], 8.0)            # RL-1 Tier 1 base $16 halved
+        self.assertTrue(any("Tier 2" in n for n in out["notes"]))
+
+    def test_duplicate_symbol_is_canonical(self):
+        # BUG: BTC / BTC-USD / BTCUSD and an option vs its underlying evaded the one-position-per-underlying rule.
+        meta = "open | tag=AP-CRYPTO | stop=5 | risk_usd=5.00"
+        book = [mkrow(id="AP-001", batch="AP-CRYPTO", asset_class="crypto", symbol="BTC-USD", status="open", reason=meta)]
+        for sym in ("BTC", "BTC-USD", "BTCUSD", "BTC/USD"):
+            out = chk(rows=book, **dict(AVAX, symbol=sym))
+            self.assertTrue(any("duplicate" in r for r in out["reasons"]), sym)
+        self.assertFalse(any("duplicate" in r for r in chk(rows=book, **AVAX)["reasons"]))   # AVAX is a different asset
+        opt = [mkrow(id="PA-001", batch="PA", asset_class="option", symbol="SPY 261218C00600000", status="open",
+                     reason="open | tag=PA | stop=1 | risk_usd=5.00")]
+        out = chk(rows=opt, symbol="SPY")
+        self.assertTrue(any("duplicate" in r for r in out["reasons"]))
+
+    def test_invalid_inputs_fail_cleanly_and_leave_book_untouched(self):
+        with tempfile.TemporaryDirectory() as d:
+            sb = Sandbox(d)
+            args = ["open-paper", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long", "--entry", "5.70", "--stop", "5.60",
+                    "--tp1", "5.95", "--spread-bps", "3.7", "--asset-class", "crypto", "--strategy-tag", "AP-CRYPTO", "--proposal-id", "PR-T"]
+            code, out = sb.cli(*args, "--opened-utc", "not-a-time")        # BUG: AttributeError traceback (no JSON, exit 1 via crash)
+            self.assertEqual(code, 1); self.assertIn("ISO-8601", out["error"]); self.assertEqual(sb.rows(), [])
+            code, out = sb.cli(*args, "--opened-utc", "2026-12-14T16:00:00Z")
+            self.assertEqual(code, 0, out)
+            before = sha(sb.book)
+            for bad in ("0", "-1", "nan", "inf"):
+                code, out = sb.cli("close-paper", "--trade-id", "AP-001", "--exit-price", bad, "--exit-reason", "MANUAL")
+                self.assertEqual(code, 1, bad); self.assertIn("exit-price", out["error"])
+            code, out = sb.cli("close-paper", "--trade-id", "AP-001", "--exit-price", "5.8", "--exit-reason", "MANUAL",
+                               "--closed-utc", "2026-12-14T15:00:00Z")      # before it opened
+            self.assertEqual(code, 1); self.assertIn("before opened_utc", out["error"])
+            code, out = sb.cli("close-paper", "--trade-id", "AP-001", "--exit-price", "5.8", "--exit-reason", "MANUAL", "--closed-utc", "bogus")
+            self.assertEqual(code, 1)
+            self.assertEqual(sha(sb.book), before)
+
+    def test_execution_log_collision_never_desyncs_book(self):
+        # BUG: book was written first; a duplicate execution_log id then raised AFTER the fill, leaving book != log.
+        with tempfile.TemporaryDirectory() as d:
+            sb = Sandbox(d)
+            log = jload(sb.log)
+            log["items"].append({"id": "EX-AP-001-ENTRY", "event": "entry", "proposal_id": "OLD", "trade_id": "AP-001", "logged_utc": "2026-12-01T00:00:00Z"})
+            jdump(log, sb.log)
+            args = ["open-paper", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long", "--entry", "5.70", "--stop", "5.60",
+                    "--tp1", "5.95", "--spread-bps", "3.7", "--asset-class", "crypto", "--strategy-tag", "AP-CRYPTO", "--proposal-id", "PR-T",
+                    "--opened-utc", "2026-12-14T16:00:00Z"]
+            code, out = sb.cli(*args)
+            self.assertEqual(code, 1); self.assertIn("execution_log already has", out["error"]); self.assertEqual(sb.rows(), [])
+            # same for close: log already has the EXIT id -> row stays open
+            log["items"] = []
+            jdump(log, sb.log)
+            self.assertEqual(sb.cli(*args)[0], 0)
+            log = jload(sb.log); log["items"].append({"id": "EX-AP-001-EXIT", "event": "exit", "proposal_id": "OLD", "trade_id": "AP-001", "logged_utc": "2026-12-14T16:30:00Z"})
+            jdump(log, sb.log)
+            code, out = sb.cli("close-paper", "--trade-id", "AP-001", "--exit-price", "5.9", "--exit-reason", "MANUAL", "--closed-utc", "2026-12-14T17:00:00Z")
+            self.assertEqual(code, 1); self.assertEqual(sb.rows()[0]["status"], "open")
+
+    def test_short_equity_round_trip_math(self):
+        with tempfile.TemporaryDirectory() as d:
+            sb = Sandbox(d)
+            base = ["--bot", "V.I.S.I.O.N", "--symbol", "AMD", "--side", "short", "--entry", "100", "--stop", "101", "--tp1", "98",
+                    "--spread-bps", "4", "--asset-class", "equity", "--strategy-tag", "VI-ORB"]
+            code, out = sb.cli("open-paper", *base, "--proposal-id", "PR-S", "--opened-utc", FIXED_NOW_ISO)
+            self.assertEqual((code, out["size_check"]["reasons"]), (2, ["equity short requires venue-confirmed shortable: true (pass --shortable)"]))
+            code, out = sb.cli("open-paper", *base, "--shortable", "--proposal-id", "PR-S", "--opened-utc", FIXED_NOW_ISO)
+            self.assertEqual(code, 0, out)
+            row = sb.rows()[0]
+            self.assertEqual((row["side"], float(row["entry"])), ("short", 99.95))           # sells 5 bps below the reference
+            qty = float(row["qty"])
+            code, out = sb.cli("close-paper", "--trade-id", "VI-001", "--exit-price", "98", "--exit-reason", "TP1", "--closed-utc", "2026-12-14T17:00:00Z")
+            self.assertEqual(code, 0, out)
+            self.assertEqual(out["pnl_usd"], round((99.95 - 98 * 1.0005) * qty, 2))         # buys back 5 bps ABOVE the reference
+            self.assertGreater(out["pnl_usd"], 0)
+            code, out = sb.cli("open-paper", *base, "--shortable", "--proposal-id", "PR-S2", "--opened-utc", FIXED_NOW_ISO)
+            code, out = sb.cli("close-paper", "--trade-id", "VI-002", "--exit-price", "101", "--exit-reason", "STOP", "--closed-utc", "2026-12-14T17:30:00Z")
+            self.assertLess(out["pnl_usd"], 0)
+            self.assertAlmostEqual(out["r"], out["pnl_usd"] / float(TE.parse_meta(sb.rows()[1]["reason"].split("exit_ref")[0] + sb.rows()[1]["reason"].split("exit_ref=101.0 |")[-1])["risk_usd"]), places=2)
+
+    def test_check_stops_exact_boundaries_and_integrity_flags(self):
+        now = T("2026-12-14T18:00:00Z")                                   # 13:00 ET
+        def marks(bid, ask, age=60, sym="AAA"):
+            return {"as_of_utc": TE.iso(now - dt.timedelta(seconds=age)), "open_positions": [],
+                    "reference_quotes": {"equity_etf": [{"symbol": sym, "bid": str(bid), "ask": str(ask)}], "crypto": []}}
+        def flags(row, m, at=now):
+            return TE.check_stops([row], m, at)["positions"][0]
+        long_ = mkrow(id="VI-001", status="open", opened_utc="2026-12-14T15:00:00Z")
+        self.assertEqual(flags(long_, marks(99.0, 99.1))["flags"], ["STOP_BREACH"])          # exactly at the stop = breached
+        self.assertEqual(flags(long_, marks(99.01, 99.1))["action"], "HOLD")
+        self.assertEqual(flags(long_, marks(103.0, 103.1))["flags"], ["TP1_HIT"])            # exactly at TP1 = hit
+        self.assertEqual(flags(long_, marks(102.99, 103.1))["action"], "HOLD")
+        short = mkrow(id="VI-002", symbol="AAA", side="short", status="open", opened_utc="2026-12-14T15:00:00Z",
+                      reason="open | tag=VI-ORB | bot=V.I.S.I.O.N | profile=RL-1 | stop=101.0 | tp1=98.0 | risk_usd=1.00")
+        self.assertEqual(flags(short, marks(100.9, 101.0))["flags"], ["STOP_BREACH"])         # shorts exit on the ASK
+        self.assertEqual(flags(short, marks(97.9, 98.0))["flags"], ["TP1_HIT"])
+        self.assertEqual(flags(short, marks(100.9, 100.99))["action"], "HOLD")
+        # zero / negative quote is a feed fault, not a price (BUG: 0 would read as a stop breach / TP1)
+        self.assertEqual(flags(long_, marks(0, 0))["flags"], ["NO_MARK"])
+        # GAP: an open position without a protective stop is an integrity breaker
+        nostop = mkrow(id="VI-003", status="open", opened_utc="2026-12-14T15:00:00Z", reason="open | tag=VI-ORB | profile=RL-1 | tp1=103")
+        p = flags(nostop, marks(100, 100.1))
+        self.assertIn("NO_STOP", p["flags"]); self.assertTrue(p["action"].startswith("P0 INTEGRITY"))
+        # GAP: stale marks (> one missed hourly cycle) must not be trusted for stops
+        res = TE.check_stops([long_], marks(100, 100.1, age=2 * 3600), now)
+        self.assertIn("STALE_MARKS", res["positions"][0]["flags"]); self.assertTrue(res["marks_stale"]); self.assertTrue(res["action_required"])
+        self.assertFalse(TE.check_stops([long_], marks(100, 100.1, age=600), now)["marks_stale"])
+        self.assertFalse(TE.check_stops([], marks(100, 100.1, age=7200), now)["marks_stale"])   # nothing open: nothing to protect
+
+    def test_check_stops_eod_flatten_rl1_only(self):
+        # GAP: RL-1 intraday positions must be flat by 15:55 ET (13:55 MST) / may not be held past their session.
+        rl1 = mkrow(id="VI-001", status="open", opened_utc="2026-12-14T15:00:00Z")
+        def run(row, iso):
+            n = T(iso)
+            m = {"as_of_utc": TE.iso(n), "open_positions": [], "reference_quotes": {"equity_etf": [{"symbol": row["symbol"], "bid": "100", "ask": "100.1"}], "crypto": []}}
+            return TE.check_stops([row], m, n)["positions"][0]
+        self.assertEqual(run(rl1, "2026-12-14T20:54:00Z")["flags"], [])                      # 15:54 ET
+        p = run(rl1, "2026-12-14T20:55:00Z")                                                 # 15:55 ET
+        self.assertEqual((p["flags"], p["action"]), (["EOD_FLATTEN"], "CLOSE EOD_FLATTEN"))
+        self.assertEqual(run(rl1, "2026-12-15T15:00:00Z")["flags"], ["EOD_FLATTEN"])         # held overnight
+        rlx = mkrow(id="HM-001", batch="HM-EXT", status="open", opened_utc="2026-12-14T15:00:00Z",
+                    reason="open | tag=HM-EXT | profile=RL-X | stop=99.0 | tp1=103.0 | risk_usd=1.00")
+        self.assertEqual(run(rlx, "2026-12-15T15:00:00Z")["flags"], [])
+        crypto = mkrow(id="AP-001", batch="AP-CRYPTO", asset_class="crypto", symbol="AVAX-USD", status="open", opened_utc="2026-12-14T15:00:00Z",
+                       reason="open | tag=AP-CRYPTO | profile=RL-X | stop=99.0 | tp1=103.0 | risk_usd=1.00")
+        n = T("2026-12-14T21:00:00Z")
+        m = {"as_of_utc": TE.iso(n), "open_positions": [], "reference_quotes": {"crypto": [{"symbol": "AVAX-USD", "bid": "100", "ask": "100.1"}], "equity_etf": []}}
+        self.assertEqual(TE.check_stops([crypto], m, n)["positions"][0]["flags"], [])
+
+
+class T5cOpsRegressions(unittest.TestCase):
+    """edge_analytics / bus_write / pipeline_status / sync_live_dashboard / jarvis_gate regressions."""
+
+    def test_edge_analytics_edge_cases(self):
+        one_win = [mkrow(id="VI-001", pnl_usd="12.00", r="1.2", seq="1", closed_utc="2026-12-14T16:00:00Z")]
+        m = EA.metrics(one_win)
+        self.assertEqual((m["closed"], m["profit_factor"], m["pf_note"], m["payoff_ratio"], m["win_rate_pct"]), (1, None, "no losses yet", None, 100.0))
+        one_loss = EA.metrics([mkrow(id="VI-001", pnl_usd="-8.00", r="-0.8", seq="1")])
+        self.assertEqual((one_loss["profit_factor"], one_loss["losses"], one_loss["expectancy_r"]), (0.0, 1, -0.8))
+        be = EA.metrics([mkrow(id="VI-001", pnl_usd="0.00", r="0", seq="1")])
+        self.assertEqual((be["breakeven"], be["wins"], be["losses"], be["profit_factor"], be["pf_note"]), (1, 0, 0, None, "no wins or losses"))
+        zero = EA.metrics([])
+        self.assertEqual((zero["closed"], zero["expectancy_usd"], zero["profit_factor"], zero["best_trade"], zero["max_drawdown_usd"]), (0, 0.0, None, None, 0.0))
+        with tempfile.TemporaryDirectory() as d:                         # published JSON must not leak box-local absolute paths
+            sb = Sandbox(d); outp = os.path.join(d, "ea.json")
+            self.assertEqual(EA.main(["--book-csv", sb.book, "--leaderboard-json", sb.lb, "--out", outp]), 0)
+            self.assertEqual(jload(outp)["sources"]["paper-trade-book.csv"], "paper-trade-book.csv")
+
+    def test_bus_write_unknown_bot_is_an_error_not_a_fake_heartbeat(self):
+        with tempfile.TemporaryDirectory() as d:
+            hb = {"queue": "desk_heartbeat", "rev": 5, "updated_utc": "2026-12-11T00:00:00Z", "bots": [{"name": "J.A.R.V.I.S", "last_seen_utc": None, "status": "active"}]}
+            jdump(hb, os.path.join(d, "desk_heartbeat.json"))
+            env = dict(os.environ, JARVIS_OPS_DIR=d)
+            before = sha(os.path.join(d, "desk_heartbeat.json"))
+            p = subprocess.run([sys.executable, os.path.join(HERE, "bus_write.py"), "heartbeat", "NOPE"], capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 1); self.assertIn("unknown bot", p.stderr)
+            self.assertEqual(sha(os.path.join(d, "desk_heartbeat.json")), before)      # rev / updated_by untouched
+            p = subprocess.run([sys.executable, os.path.join(HERE, "bus_write.py"), "heartbeat", "J.A.R.V.I.S", "ok"], capture_output=True, text=True, env=env)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            got = jload(os.path.join(d, "desk_heartbeat.json"))
+            self.assertEqual((got["rev"], got["bots"][0]["last_note"]), (6, "ok")); self.assertTrue(got["bots"][0]["last_seen_utc"])
+
+    def _signals(self, items):
+        PS.errors.clear(); PS.warnings.clear()
+        PS.validate_signals(items)
+        return list(PS.errors), list(PS.warnings)
+
+    def test_signal_validation_catches_malformed_and_crypto_shorts(self):
+        base = dict(id="S1", created_utc="2026-12-11T23:00:00Z", ttl_utc="2026-12-12T23:00:00Z", source_bot="A.P.O.L.L.O", symbol="BTC-USD",
+                    asset_class="crypto", status="watch", direction_bias="long")
+        errs, warns = self._signals([base]); self.assertEqual((errs, warns), ([], []))
+        errs, _ = self._signals([dict(base, direction_bias="short")]); self.assertTrue(any("crypto short" in e for e in errs))
+        errs, _ = self._signals([dict(base, side="short")]); self.assertTrue(any("crypto short" in e for e in errs))
+        errs, _ = self._signals([dict(base, ttl_utc="garbage")]); self.assertTrue(any("ttl_utc is not ISO" in e for e in errs))
+        errs, _ = self._signals([dict(base, ttl_utc="2026-12-11T22:00:00Z")]); self.assertTrue(any("after created_utc" in e for e in errs))
+        errs, _ = self._signals([dict(base, asset_class="forex")]); self.assertTrue(any("asset_class" in e for e in errs))
+        errs, _ = self._signals([dict(base, symbol=" ")]); self.assertTrue(any("empty symbol" in e for e in errs))
+        _, warns = self._signals([base, dict(base, id="S2")]); self.assertTrue(any("duplicate live signals" in w for w in warns))
+        _, warns = self._signals([base, dict(base, id="S2", source_bot="H.E.R.M.E.S")]); self.assertEqual(warns, [])   # two bots may watch one name
+        errs, _ = self._signals([dict(base, asset_class="stock", symbol="TSLA", direction_bias="short")]); self.assertEqual(errs, [])  # equity shorts are legal watches
+
+    def test_schedule_is_true_24_7_and_dst_aware(self):
+        now = dt.datetime(2026, 12, 12, 1, 3, tzinfo=dt.timezone.utc)                  # Fri 6:03 PM MST
+        runs = PS.next_runs(now, 3)
+        self.assertEqual([r["at_utc"] for r in runs], ["2026-12-12T02:00:00Z", "2026-12-12T03:00:00Z", "2026-12-12T04:00:00Z"])
+        self.assertEqual(runs[0]["routine"], "overnight"); self.assertTrue(runs[0]["at_mt"].endswith("MST"))
+        for start in (now, dt.datetime(2027, 1, 20, 12, 0, tzinfo=dt.timezone.utc), dt.datetime(2027, 7, 1, 12, 0, tzinfo=dt.timezone.utc)):
+            self.assertEqual(PS.schedule_gaps(start), [], start)                      # never more than 75 minutes between desk cycles
+        mdt = PS.next_runs(dt.datetime(2027, 7, 1, 12, 0, tzinfo=dt.timezone.utc), 1)[0]
+        self.assertTrue(mdt["at_mt"].endswith("MDT"))                                  # summer wall-clock label flips to MDT
+        crons = {r["id"]: r["cron"] for r in PS.ROUTINES}
+        self.assertEqual(crons, {"overnight": "0 0-4,18-23 * * *", "weekday": "15 5,6,7,14,15,16,17 * * 1-5",
+                                 "intraday": "45 7-13 * * 1-5", "weekend": "0 5-17 * * 0,6"})
+
+    def test_next_regular_session_is_computed_not_hardcoded(self):
+        utc = dt.timezone.utc
+        # BUG: pipeline_status published the literal 'Mon 2026-12-14 07:30 MST' forever.
+        self.assertEqual(PS.next_regular_session(dt.datetime(2026, 12, 12, 1, 0, tzinfo=utc)), "Mon 2026-12-14 07:30 MST")   # Fri evening
+        self.assertEqual(PS.next_regular_session(dt.datetime(2026, 12, 14, 15, 0, tzinfo=utc)), "open now (closes 14:00 MT / 16:00 ET)")
+        self.assertEqual(PS.next_regular_session(dt.datetime(2026, 12, 15, 11, 0, tzinfo=utc)), "Tue 2026-12-15 07:30 MST")   # before the open
+        self.assertEqual(PS.next_regular_session(dt.datetime(2026, 12, 25, 1, 0, tzinfo=utc)), "Mon 2026-12-28 07:30 MST")   # Fri 12/25 holiday
+
+    def test_marks_info_tolerates_null_stop_distance(self):
+        # BUG: min(key=dist_to_stop_pct) raised TypeError on None, crashing pipeline_status for every consumer.
+        with tempfile.TemporaryDirectory() as d:
+            jdump({"as_of_utc": "2026-12-14T16:00:00Z", "open_positions": [{"id": "A", "symbol": "X", "risk_usd": None, "dist_to_stop_pct": None},
+                                                                         {"id": "B", "symbol": "Y", "risk_usd": "3.5", "dist_to_stop_pct": 0.8}]},
+                  os.path.join(d, "live-marks.json"))
+            old = PS.DESK
+            PS.DESK = d; PS.errors.clear()
+            try:
+                info = PS.marks_info({"available": False})
+            finally:
+                PS.DESK = old
+            self.assertEqual((info["open_risk_usd"], info["nearest_stop"]["id"]), (3.5, "B"))
+            PS.errors.clear()
+
+    def test_sync_contract_rejects_feeds_the_dashboard_cannot_render(self):
+        good_sig = {"items": [{"id": "S", "symbol": "X", "asset_class": "stock", "source_bot": "V", "status": "watch", "ttl_utc": "2026-12-12T00:00:00Z"}], "updated_utc": "x"}
+        self.assertEqual(SYNC.contract_errors("signals_queue.json", good_sig), [])
+        bad = json.loads(json.dumps(good_sig)); del bad["items"][0]["ttl_utc"]
+        self.assertTrue(any("ttl_utc" in e for e in SYNC.contract_errors("signals_queue.json", bad)))
+        self.assertTrue(SYNC.contract_errors("live-marks.json", {"as_of_utc": "x", "reference_quotes": []}))
+        lb = {"updated_utc": "x", "bots": [{"name": "B", "closed": 0, "open": 0, "win_rate_pct": 0, "total_pnl_usd": 0, "realized_pnl_usd": 0,
+                                           "unrealized_pnl_usd": 0, "profit_factor": "n/a", "tier_label": "t", "risk_multiplier": 1, "desk_score": 50}]}
+        self.assertTrue(any("profit_factor" in e for e in SYNC.contract_errors("bot_leaderboard.json", lb)))
+        for src, dst in SYNC.JSON_FEEDS:                                               # every live feed currently satisfies the contract
+            path = os.path.join(DESK, src)
+            if os.path.exists(path):
+                self.assertEqual(SYNC.contract_errors(dst, jload(path)), [], dst)
+
+    def test_gate_catches_crypto_shorts_low_net_rr_cost_drag_and_nan(self):
+        sys.path.insert(0, HERE)
+        import jarvis_gate as G
+        G.selftest()
+        good = {"id": "T", "symbol": "SOL-USD", "side": "long", "entry": 50, "stop": 48.5, "tp1": 53, "qty": 10, "bid": 49.9, "ask": 50.1,
+                "asset_class": "crypto"}
+        self.assertEqual(G.check_ticket(good, {}, [], set())[0], "PASS")
+        v, why, _ = G.check_ticket(dict(good, side="short", stop=51.5, tp1=47), {}, [], set())
+        self.assertTrue(v == "BLOCK" and any("crypto short" in w for w in why), why)
+        v, why, _ = G.check_ticket(dict(good, tp1=51.8), {}, [], set())             # ~1.2R gross
+        self.assertTrue(v == "BLOCK" and any("net post-cost" in w for w in why), why)
+        v, why, _ = G.check_ticket(dict(good, bid=48.6, ask=51.4), {"max_spread_pct": 10}, [], set())   # ~570 bps spread
+        self.assertTrue(v == "BLOCK" and any("cost drag" in w for w in why), why)
+        for bad in (float("nan"), float("inf")):
+            self.assertEqual(G.check_ticket(dict(good, qty=bad), {}, [], set())[0], "BLOCK")
 
 
 class T6LiveFilesUntouched(unittest.TestCase):

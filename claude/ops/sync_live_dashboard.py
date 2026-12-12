@@ -39,6 +39,9 @@ LOCK = os.path.join(HERE, ".sync_live_dashboard.lock")
 
 CSV_SRC = (os.path.join(DESK, "paper-trade-book.csv"), "claude/paper-trade-book.csv")
 DATA_DIR = "web-dashboard/public/data"
+OPS_MIRROR_DIR = "claude/ops"          # python engine + policy docs are mirrored here so the repo carries the desk code
+OPS_MIRROR_EXCLUDE = {"jarvis_gate.py"}  # the gate lives at claude/jarvis_gate.py (see GATE_SRC)
+GATE_SRC = (os.path.join(HERE, "jarvis_gate.py"), "claude/jarvis_gate.py")
 JSON_FEEDS = [  # (source relative to DESK, destination file name in public/data)
     ("live-marks.json", "live-marks.json"),
     ("ops/dashboard_data.json", "ops_dashboard_data.json"),
@@ -49,8 +52,48 @@ JSON_FEEDS = [  # (source relative to DESK, destination file name in public/data
     ("ops/desk_heartbeat.json", "desk_heartbeat.json"),
     ("ops/bot_leaderboard.json", "bot_leaderboard.json"),
     ("ops/execution_log.json", "execution_log.json"),
+    ("ops/edge_analytics.json", "edge_analytics.json"),
 ]
-MANAGED = ["claude/paper-trade-book.csv", DATA_DIR, "web-dashboard/src/data/dashboard_data.json"]
+STAMPED = {"ops_dashboard_data.json", "edge_analytics.json"}   # volatile generated_* stamps must not cause a commit per run
+MANAGED = ["claude/paper-trade-book.csv", "claude/jarvis_gate.py", OPS_MIRROR_DIR, DATA_DIR, "web-dashboard/src/data/dashboard_data.json"]
+
+# Minimal contract with the React app (web-dashboard/src/types/live.ts): a feed that breaks it is refused, not published.
+CONTRACT = {
+    "live-marks.json": {"top": ["as_of_utc"], "type": {"reference_quotes": dict}},
+    "signals_queue.json": {"top": ["items", "updated_utc"], "items": ["id", "symbol", "asset_class", "source_bot", "status", "ttl_utc"]},
+    "proposals_queue.json": {"top": ["items"], "items": []},
+    "guard_checks.json": {"top": ["items"], "items": []},
+    "risk_rulings.json": {"top": ["items"], "items": []},
+    "execution_log.json": {"top": ["items"], "items": []},
+    "desk_heartbeat.json": {"top": ["bots", "updated_utc"], "list": "bots", "items": ["name", "role", "stage", "status", "last_seen_utc"]},
+    "bot_leaderboard.json": {"top": ["bots", "updated_utc"], "list": "bots",
+                             "items": ["name", "closed", "open", "win_rate_pct", "total_pnl_usd", "realized_pnl_usd", "unrealized_pnl_usd", "profit_factor", "tier_label", "risk_multiplier", "desk_score"]},
+    "ops_dashboard_data.json": {"top": ["generated_utc", "pipeline", "validation"], "list": "pipeline", "items": ["stage", "name", "health", "metrics"]},
+    "edge_analytics.json": {"top": ["generated_utc", "overall", "slices", "coaching_flags"], "items": []},
+}
+
+
+def contract_errors(name, doc):
+    c = CONTRACT.get(name)
+    if not c:
+        return []
+    bad = []
+    for k in c.get("top", []):
+        if k not in doc:
+            bad.append("%s: missing top-level key '%s'" % (name, k))
+    for k, t in c.get("type", {}).items():
+        if not isinstance(doc.get(k), t):
+            bad.append("%s: '%s' must be %s" % (name, k, t.__name__))
+    lst = doc.get(c.get("list", "items")) or []
+    for i, it in enumerate(lst):
+        for k in c.get("items", []):
+            if not isinstance(it, dict) or k not in it:
+                bad.append("%s: %s[%d] (%s) missing '%s'" % (name, c.get("list", "items"), i, (it or {}).get("id", (it or {}).get("name")) if isinstance(it, dict) else "?", k))
+    if name == "bot_leaderboard.json":
+        for b in lst:
+            if isinstance(b, dict) and not isinstance(b.get("profit_factor", 0.0), (int, float, type(None))):
+                bad.append("%s: %s profit_factor must be numeric or null" % (name, b.get("name")))
+    return bad
 
 
 def say(msg):
@@ -128,6 +171,12 @@ def main():
             sys.stderr.write(r.stdout + r.stderr)
             say("validation failed; not syncing (use --force to override)")
             return 1
+        # analytics are derived from the book + leaderboard, so refresh them every sync (never publish a stale file)
+        e = run([sys.executable, os.path.join(HERE, "edge_analytics.py")], check=False)
+        say("edge_analytics.py exit %d" % e.returncode)
+        if e.returncode != 0 and not args.force:
+            sys.stderr.write(e.stdout + e.stderr)
+            return 1
 
     # 2. repo checkout
     if not os.path.isdir(os.path.join(REPO, ".git")):
@@ -142,10 +191,28 @@ def main():
     git("checkout", "-q", "main")
     git("reset", "--hard", "-q", "origin/main")
 
+    # 3a. contract check BEFORE touching the checkout: refuse to publish a feed the dashboard cannot render
+    problems = []
+    for src_rel, dst_name in JSON_FEEDS:
+        src = os.path.join(DESK, src_rel)
+        if os.path.exists(src):
+            problems += contract_errors(dst_name, json.load(open(src)))
+    if problems and not args.force:
+        sys.stderr.write("\n".join("  CONTRACT " + p for p in problems) + "\n")
+        say("feed/schema contract violated (%d problem(s)); not syncing (use --force to override)" % len(problems))
+        return 1
+
     # 3. copy data
     changed = []
     if copy_if_changed(CSV_SRC[0], os.path.join(REPO, CSV_SRC[1])):
         changed.append(CSV_SRC[1])
+    if copy_if_changed(GATE_SRC[0], os.path.join(REPO, GATE_SRC[1])):
+        changed.append(GATE_SRC[1])
+    for fn in sorted(os.listdir(HERE)):
+        if fn in OPS_MIRROR_EXCLUDE or not (fn.endswith(".py") or fn.endswith(".md")):
+            continue
+        if copy_if_changed(os.path.join(HERE, fn), os.path.join(REPO, OPS_MIRROR_DIR, fn)):
+            changed.append(OPS_MIRROR_DIR + "/" + fn)
     manifest = {"files": {}}
     for src_rel, dst_name in JSON_FEEDS:
         src = os.path.join(DESK, src_rel)
@@ -154,13 +221,19 @@ def main():
             continue
         json.load(open(src))  # must be valid JSON
         dst = os.path.join(REPO, DATA_DIR, dst_name)
-        if dst_name == "ops_dashboard_data.json" and os.path.exists(dst) and same_ignoring_stamps(src, dst):
+        if dst_name in STAMPED and os.path.exists(dst) and same_ignoring_stamps(src, dst):
             pass  # only the volatile generated_* stamps differ; avoid a commit per run
         else:
             copy_if_changed(src, dst)
         manifest["files"][dst_name] = sha256(dst)
     marks = json.load(open(os.path.join(DESK, "live-marks.json")))
     manifest["data_as_of_utc"] = marks.get("as_of_utc")
+    try:  # a manifest stamped from an unparsable/stale as_of would make the dashboard's freshness badges lie
+        t0 = dt.datetime.fromisoformat(str(marks.get("as_of_utc")).replace("Z", "+00:00"))
+        if (dt.datetime.now(dt.timezone.utc) - t0).total_seconds() > 6 * 3600:
+            say("WARNING: live-marks.json as_of_utc %s is more than 6h old; publishing anyway (dashboard will show it stale)" % marks.get("as_of_utc"))
+    except ValueError:
+        say("WARNING: live-marks.json as_of_utc %r is not ISO-8601" % marks.get("as_of_utc"))
     manifest["source"] = "jarvis-desk/ops/sync_live_dashboard.py"
     mpath = os.path.join(REPO, DATA_DIR, "manifest.json")
     with open(mpath, "w") as f:

@@ -3,7 +3,7 @@
 import fcntl, json, os, sys
 from datetime import datetime, timezone
 
-OPS_DIR = "/workspace/jarvis-desk/ops"
+OPS_DIR = os.environ.get("JARVIS_OPS_DIR") or os.path.dirname(os.path.abspath(__file__))
 
 def stamp_heartbeat(bot_name: str, status: str = "active", note: str = ""):
     path = os.path.join(OPS_DIR, "desk_heartbeat.json")
@@ -13,6 +13,7 @@ def stamp_heartbeat(bot_name: str, status: str = "active", note: str = ""):
         with open(path) as f:
             d = json.load(f)
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        found = False
         for b in d.get("bots", []):
             if b.get("bot") == bot_name or b.get("name") == bot_name:
                 b["last_seen_utc"] = now
@@ -20,7 +21,11 @@ def stamp_heartbeat(bot_name: str, status: str = "active", note: str = ""):
                     b["status"] = status
                 if note:
                     b["last_note"] = note
+                found = True
                 break
+        if not found:
+            # never bump rev / updated_by for a bot that has no row: that would fake a heartbeat
+            raise KeyError("unknown bot %r (heartbeat rows: %s)" % (bot_name, ", ".join(str(b.get("name")) for b in d.get("bots", []))))
         d["rev"] = int(d.get("rev", 0)) + 1
         d["updated_utc"] = now
         d["updated_by"] = bot_name
@@ -33,7 +38,11 @@ def stamp_heartbeat(bot_name: str, status: str = "active", note: str = ""):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "heartbeat":
-        rev = stamp_heartbeat(sys.argv[2], note=" ".join(sys.argv[3:]))
+        try:
+            rev = stamp_heartbeat(sys.argv[2], note=" ".join(sys.argv[3:]))
+        except KeyError as e:
+            print("bus_write.py: " + str(e.args[0]), file=sys.stderr)
+            sys.exit(1)
         print(f"Heartbeat stamped for {sys.argv[2]} (rev {rev})")
     else:
         print("Usage: bus_write.py heartbeat <BOT_NAME> [note]")

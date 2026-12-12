@@ -27,6 +27,7 @@ class PaperTradingEngine:
         from jarvis.gate_client import _gate
 
         base = dict(_gate.DEFAULT_POLICY)
+        base["desk_gates"] = False  # legacy pre-reset engine: plain risk_policy.md checks (desk net-R:R/cost-drag gates are opt-in)
         base.update(policy or {})
         self.policy = base
         self.snapshot_path = snapshot_path or Path("state/dashboard_snapshot.json")

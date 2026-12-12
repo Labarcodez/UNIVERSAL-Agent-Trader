@@ -180,7 +180,7 @@ def compute(book_csv, leaderboard_json):
     return {
         "schema_version": "1.0", "queue": "edge_analytics", "generated_utc": dt.datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_by": "ops/edge_analytics.py", "mode": "PAPER_ONLY",
-        "sources": {"paper-trade-book.csv": os.path.abspath(book_csv), "bot_leaderboard.json": os.path.abspath(leaderboard_json),
+        "sources": {"paper-trade-book.csv": os.path.basename(book_csv), "bot_leaderboard.json": os.path.basename(leaderboard_json),
                     "leaderboard_rev": lb.get("rev")},
         "rules": {"min_sample_for_flag": MIN_FLAG_SAMPLE, "flag_if": "expectancy < 0 or profit_factor < 1.0",
                   "high_if": "expectancy_r <= -0.25 or profit_factor < 0.75", "session_clock": "America/New_York on opened_utc"},

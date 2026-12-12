@@ -25,6 +25,7 @@ trader-skill pack (github.com/jakeschincariol/trader-skill); this file is a sepa
 """
 import datetime as dt
 import json
+import math
 import os
 import re
 import sys
@@ -58,6 +59,11 @@ DEFAULT_POLICY = {
     "max_open_risk_by_asset_class_pct": {"stock": 1.0, "crypto": 0.5},
     "max_open_risk_by_sector_pct": {},
     "max_correlated_group_risk_pct": 0.35,
+    # --- desk gates (ops/trade_engine.py parity; deliberate tightenings of risk_policy.md section 1) ---
+    "desk_gates": True,            # False restores the plain risk_policy.md v0.3 section 1 checks only
+    "min_net_rr_tp1": 1.5,         # net post-cost R:R to TP1: (reward - cost) / (risk + cost)
+    "max_cost_drag_pct": 20.0,     # round-trip cost as % of risk per unit
+    "crypto_long_only": True,      # Robinhood spot crypto cannot be shorted
 }
 SYMBOL_STOCK = re.compile(r"^[A-Z]{1,5}([.\-][A-Z]{1,2})?$")
 SYMBOL_CRYPTO = re.compile(r"^[A-Z0-9]{2,15}-(USD|USDT|EUR|GBP)$")
@@ -77,10 +83,12 @@ WATCH_ITEMS = {"2.02": "earnings results", "5.02": "officer/director change", "1
 
 
 def _f(x):
+    """float(x), or None for missing / unparsable / non-finite (NaN and inf must never reach a risk comparison)."""
     try:
-        return float(x)
+        v = float(x)
     except (TypeError, ValueError):
         return None
+    return v if math.isfinite(v) else None
 
 
 def symbol_kind(sym: str) -> str | None:
@@ -155,6 +163,8 @@ def check_ticket(t, policy, open_trades, seen_syms):
         why.append("format: asset_class %r does not match symbol %s" % (asset_class, sym))
     if side not in ("long", "short"):
         why.append("format: side must be long or short")
+    if p.get("crypto_long_only", True) and side == "short" and (kind == "crypto" or asset_class == "crypto"):
+        why.append("crypto short HARD VETO: Robinhood spot crypto is long-only")
     if None in (entry, stop, tp1, qty) or any(v is not None and v <= 0 for v in (entry, stop, tp1, qty)):
         why.append("format: entry, stop, tp1 and qty must all be positive numbers")
         return "BLOCK", why, warn
@@ -196,6 +206,18 @@ def check_ticket(t, policy, open_trades, seen_syms):
         why.append("quote: bid and ask required (set require_bid_ask false to allow missing quotes)")
     else:
         warn.append("no valid bid/ask supplied: spread not checked")
+    if p.get("desk_gates", True):
+        spread_bps = ((ask - bid) / ((ask + bid) / 2) * 1e4) if has_quote else 0.0
+        rt_bps = spread_bps + 2 * slip_bps + 2 * fee_bps
+        cost = entry * rt_bps / 1e4
+        rpu = abs(entry - stop)
+        drag = 100 * cost / rpu if rpu > 0 else float("inf")
+        net_rr = (abs(tp1 - entry) - cost) / (rpu + cost) if (rpu + cost) > 0 else float("-inf")
+        if drag > float(p["max_cost_drag_pct"]):
+            why.append("cost: round-trip cost drag %.1f%% of risk exceeds %.0f%% cap (%.1f bps round trip)" %
+                       (drag, float(p["max_cost_drag_pct"]), rt_bps))
+        if net_rr < float(p["min_net_rr_tp1"]):
+            why.append("reward: net post-cost tp1 R:R %.2f below desk minimum %.2f" % (net_rr, float(p["min_net_rr_tp1"])))
     if side == "short" and kind == "stock" and t.get("shortable") is not True:
         why.append("short: shortable not confirmed true (get_equity_tradability)")
     if p["block_leveraged_etf"] and LEVERAGED.search(str(t.get("name", ""))):
@@ -402,7 +424,7 @@ def selftest():
         "require_bid_ask": True,
     }
     good = {"id": "T1", "symbol": "ABCD", "name": "ABC Corp", "side": "long", "entry": 20.0, "stop": 19.7,
-            "tp1": 20.3, "tp2": 20.6, "qty": 83.0, "bid": 19.99, "ask": 20.01, "time_et": "11:00"}
+            "tp1": 20.6, "tp2": 20.9, "qty": 83.0, "bid": 19.99, "ask": 20.01, "time_et": "11:00"}
     bad_short = dict(good, id="T2", symbol="WXYZ", side="short", entry=20, stop=19, tp1=21, shortable=None)
     lev = dict(good, id="T3", symbol="NVDL", name="GraniteShares 2x Long NVDA Daily ETF")
     dup = dict(good, id="T4")
@@ -431,12 +453,24 @@ def selftest():
            b"<link>u</link></item></channel></rss>")
     assert len(parse_headlines(rss, since)) == 1
     assert symbol_kind("SOL-USD") == "crypto" and symbol_kind("NVDA") == "stock"
-    crypto = dict(good, id="C1", symbol="SOL-USD", asset_class="crypto", entry=50, stop=48.5, tp1=51.5,
-                  tp2=53.0, qty=10, bid=49.9, ask=50.1)
+    crypto = dict(good, id="C1", symbol="SOL-USD", asset_class="crypto", entry=50, stop=48.5, tp1=53.0,
+                  tp2=54.5, qty=10, bid=49.9, ask=50.1)
     assert run_risk([crypto], pol, [])[0]["verdict"] == "PASS"
     br = run_risk([good], {**pol, "portfolio": {"day_pnl_usd": -150, "current_equity": 9850, "peak_equity": 10000}},
                   [])[0]
     assert br["verdict"] == "BLOCK" and any("circuit" in x for x in br["reasons"])
+    # desk gates: crypto short veto, sub-1.5 net R:R, >20% cost drag, non-finite inputs
+    cshort = dict(crypto, id="CS", side="short", stop=51.5, tp1=47.0)
+    r = run_risk([cshort], pol, [])[0]
+    assert r["verdict"] == "BLOCK" and any("crypto short" in x for x in r["reasons"]), r
+    low_rr = dict(good, id="LR", symbol="LOWR", tp1=20.35, tp2=20.5)   # 1.17R gross, <1.5 net
+    r = run_risk([low_rr], pol, [])[0]
+    assert r["verdict"] == "BLOCK" and any("net post-cost" in x for x in r["reasons"]), r
+    wide = dict(good, id="WD", symbol="WIDE", bid=19.70, ask=20.30)    # 300 bps spread: drag >> 20%
+    r = run_risk([wide], {**pol, "max_spread_pct": 5.0}, [])[0]
+    assert r["verdict"] == "BLOCK" and any("cost drag" in x for x in r["reasons"]), r
+    nan_qty = dict(good, id="NQTY", symbol="NANQ", qty=float("nan"))
+    assert run_risk([nan_qty], pol, [])[0]["verdict"] == "BLOCK"
     no_quote = dict(good, id="NQ", bid=None, ask=None)
     assert run_risk([no_quote], {**pol, "require_bid_ask": True}, [])[0]["verdict"] == "BLOCK"
     print("selftest OK")

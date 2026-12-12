@@ -22,11 +22,17 @@ Hard VETOs (any one blocks):
   $0.05/$0.03 absolute when mid < $3/$0.50) | stop outside 0.50%-3.00% band (equity/crypto) | price < $1.00 |
   tier HALT (0.00x) | unknown bot or strategy tag not in the bot's batches | desk/asset-class/bot open-risk
   headroom exhausted | desk (12) / RL-X (6) / bot-tier concurrent position cap | duplicate open symbol |
-  options contracts < 1 (NOT-EXECUTABLE-SMALL-ACCOUNT).
+  options contracts < 1 (NOT-EXECUTABLE-SMALL-ACCOUNT) | non-finite inputs |
+  risk_policy.md section 4 tripwires: Tier 1 daily loss <= -$100 (MT day realized + unrealized) and Tier 3 drawdown
+  <= -$500 HALT all new entries; Tier 2 rolling-5d <= -$250 halves risk and caps desk open risk at $50 |
+  RL-1 (regular-session) entries after 15:00 ET or on weekends (risk_policy.md section 5.3).
+check-stops flags: STOP_BREACH | TP1_HIT | TIME_STOP (crypto 24h) | EOD_FLATTEN (RL-1 equity/option at/after 15:55 ET
+  or held past its entry session) | NO_MARK | NO_STOP (position without a protective stop = integrity breaker) |
+  STALE_MARKS (live-marks.json older than one missed hourly cycle).
 The 1.50 net-R:R and 25 bps equity-spread desk gates are deliberate tightenings of risk_policy.md section 1
 (0.90 / 0.80%-0.50%), allowed any time under section 8.
 """
-import argparse, csv, fcntl, io, json, os, re, subprocess, sys, datetime as dt
+import argparse, csv, fcntl, io, json, math, os, re, subprocess, sys, datetime as dt
 from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +42,13 @@ DEFAULT_LEADERBOARD = os.path.join(HERE, "bot_leaderboard.json")
 DEFAULT_EXEC_LOG = os.path.join(HERE, "execution_log.json")
 DEFAULT_MARKS = os.path.join(DESK, "live-marks.json")
 UTC = dt.timezone.utc
+try:
+    from zoneinfo import ZoneInfo
+    MT = ZoneInfo("America/Denver")
+    ET = ZoneInfo("America/New_York")
+except Exception:  # pragma: no cover
+    MT = dt.timezone(dt.timedelta(hours=-7))
+    ET = dt.timezone(dt.timedelta(hours=-5))
 
 BOOK_HEADER = ["id", "batch", "asset_class", "symbol", "side", "status", "opened_utc", "closed_utc", "entry",
                "mark_or_exit", "qty", "pnl_usd", "r", "reason", "pnl_pct", "cum_pnl_usd", "seq"]
@@ -60,6 +73,14 @@ SPREAD_CAP_BPS = {"crypto": 50.0, "equity": 25.0, "option": 500.0}
 STOP_BAND_PCT = (0.50, 3.00)
 MIN_PRICE = 1.00
 CRYPTO_TIME_STOP_HOURS = 24.0
+# risk_policy.md section 4 tripwires (realized + unrealized, $10k reference equity)
+TIER1_DAILY_LOSS_USD = -100.0
+TIER2_ROLLING_LOSS_USD = -250.0
+TIER2_OPEN_RISK_CAP_USD = 50.0
+TIER3_DRAWDOWN_USD = -500.0
+RL1_ENTRY_CUTOFF_ET_MIN = 15 * 60          # no new RL-1 trades after 15:00 ET
+RL1_FLATTEN_ET_MIN = 15 * 60 + 55          # RL-1 intraday positions flat by 15:55 ET (13:55 MST)
+STALE_MARKS_SECONDS = 3600                 # one missed hourly desk cycle: stops can no longer be trusted
 OPTION_MULTIPLIER = 100.0
 
 ALPHA = {"V.I.S.I.O.N": ["VI-ORB", "VI-VWAP", "VI-HOD"], "A.T.H.E.N.A": ["PA"], "A.P.O.L.L.O": ["AP", "AP-CRYPTO"],
@@ -105,6 +126,23 @@ def fnum(v, default=0.0):
         return float(v) if v not in (None, "") else default
     except (TypeError, ValueError):
         return default
+
+
+def canon_symbol(sym, asset_class=""):
+    """Duplicate-position key: BTC / BTC-USD / BTC/USD / BTCUSD are one crypto underlying; an option's key is its
+    underlying (first token of 'SPY 261218C00600000'); equities are the plain upper-case ticker."""
+    s = (sym or "").strip().upper()
+    ac = CLASS_FROM_BOOK.get((asset_class or "").lower(), (asset_class or "").lower())
+    if ac == "crypto" or re.search(r"[-/](USD|USDT|USDC)$", s):
+        s = re.sub(r"[-/ ]?(USDT|USDC|USD)$", "", s) if len(s) > 3 else s
+    elif ac == "option":
+        s = s.split()[0] if s.split() else s
+    return s
+
+
+def to_et_minutes(t):
+    e = t.astimezone(ET)
+    return e, e.hour * 60 + e.minute + e.second / 60.0
 
 
 def r2(x): return round(x + 0.0, 2)
@@ -190,12 +228,51 @@ def resolve_batch(bot, tag):
     return batch
 
 
+# ------------------------------------------------------------------ desk tripwires (risk_policy.md section 4)
+def desk_tripwires(book_rows, now):
+    """Tier 1 daily loss / Tier 2 rolling-5d / Tier 3 drawdown from the book (mirrors pipeline_status.py)."""
+    today = now.astimezone(MT).date()
+    cutoff = now - dt.timedelta(days=7)          # 5 trading days ~ 7 calendar days (same window as build_leaderboard.py)
+    closed = [r for r in book_rows if r.get("status") == "closed"]
+    opens = [r for r in book_rows if r.get("status") == "open"]
+    unreal = sum(fnum(r.get("pnl_usd")) for r in opens)
+    day_real = window_real = 0.0
+    for r in closed:
+        c = r.get("closed_utc") or ""
+        t = parse_ts(c)
+        if t is None:
+            continue
+        p = fnum(r.get("pnl_usd"))
+        if t > now:
+            continue                                 # a close stamped after the evaluation clock is not yet history
+        if len(c) > 10 and t.astimezone(MT).date() == today:   # date-only stamps are ambiguous: excluded from the day sum
+            day_real += p
+        if t >= cutoff:
+            window_real += p
+    cum = peak = mdd = 0.0
+    for r in sorted((r for r in closed), key=lambda r: fnum(r.get("seq"))):
+        cum += fnum(r.get("pnl_usd")); peak = max(peak, cum); mdd = min(mdd, cum - peak)
+    if opens:
+        cum += unreal; peak = max(peak, cum); mdd = min(mdd, cum - peak)
+    day_total = round(day_real + unreal, 2)
+    window_total = round(window_real + unreal, 2)
+    return {"day_pnl_usd": day_total, "rolling_5d_pnl_usd": window_total, "drawdown_usd": round(mdd, 2),
+            "tier1_halt": day_total <= TIER1_DAILY_LOSS_USD, "tier2_cut": window_total <= TIER2_ROLLING_LOSS_USD,
+            "tier3_halt": mdd <= TIER3_DRAWDOWN_USD}
+
+
 # ------------------------------------------------------------------ size-check
 def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, strategy_tag,
-               book_rows=None, leaderboard=None, profile=None, shortable=False):
+               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None):
     reasons, notes = [], []
     side = (side or "").lower(); asset_class = (asset_class or "").lower(); symbol = (symbol or "").upper()
     entry, stop, tp1, spread_bps = float(entry), float(stop), float(tp1), float(spread_bps)
+    now = now or now_utc()
+    if not all(math.isfinite(x) for x in (entry, stop, tp1, spread_bps)):
+        # NaN/inf would sail through every '<' comparison below and PASS: refuse up front
+        return {"decision": "VETO", "reasons": ["entry/stop/tp1/spread_bps must be finite numbers"], "notes": [],
+                "bot": bot, "symbol": symbol, "side": side, "asset_class": asset_class, "strategy_tag": strategy_tag,
+                "qty": 0.0, "risk_usd": 0.0, "allowed_risk_usd": 0.0, "mode": "PAPER_ONLY"}
     book_rows = book_rows or []
     leaderboard = leaderboard or {}
 
@@ -242,6 +319,25 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         reasons.append("short option HARD VETO: defined-risk long premium only (risk_policy.md section 1.1)")
     if asset_class == "equity" and side == "short" and not shortable:
         reasons.append("equity short requires venue-confirmed shortable: true (pass --shortable)")
+
+    # --- regular-session entry window (risk_policy.md section 1 / 5.3: RL-1 enters no new trades after 15:00 ET)
+    if profile == "RL-1" and asset_class in ("equity", "option"):
+        et_now, et_min = to_et_minutes(now)
+        if et_now.weekday() >= 5:
+            reasons.append("RL-1 is regular-session only: US equity market is closed on weekends (%s ET)" % et_now.strftime("%a %H:%M"))
+        elif et_min > RL1_ENTRY_CUTOFF_ET_MIN:
+            reasons.append("RL-1 entry cutoff: %s ET is after 15:00 ET (no new regular-session trades)" % et_now.strftime("%H:%M"))
+
+    # --- desk tripwires (risk_policy.md section 4)
+    trip = desk_tripwires(book_rows, now)
+    if trip["tier1_halt"]:
+        reasons.append("Tier 1 daily-loss HALT: MT-day P&L $%.2f <= -$100.00; no new entries until the next session" % trip["day_pnl_usd"])
+    if trip["tier3_halt"]:
+        reasons.append("Tier 3 FULL DESK HALT: drawdown $%.2f <= -$500.00; needs Risk Manager + William sign-off" % trip["drawdown_usd"])
+    desk_cap = DESK_MAX_OPEN_RISK
+    if trip["tier2_cut"]:
+        desk_cap = TIER2_OPEN_RISK_CAP_USD
+        notes.append("Tier 2 rolling-5d loss $%.2f <= -$250.00: risk halved and desk open-risk capped at $50" % trip["rolling_5d_pnl_usd"])
 
     # --- geometry
     mult_unit = OPTION_MULTIPLIER if asset_class == "option" else 1.0
@@ -293,6 +389,8 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     # --- risk budget & exposure headroom
     base_key = "options" if asset_class == "option" else profile
     allowed = min(BASE[base_key] * mult, HARD_CAP[profile])
+    if trip["tier2_cut"]:
+        allowed *= 0.5
     tier_allowed = allowed
     opens = [r for r in book_rows if r.get("status") == "open"]
     desk_open = sum(row_risk_usd(r) for r in opens)
@@ -301,7 +399,7 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     bot_opens = [r for r in opens if r.get("batch") in bot_batches]
     bot_open = sum(row_risk_usd(r) for r in bot_opens)
     rlx_opens = [r for r in opens if parse_meta(r.get("reason")).get("profile") == "RL-X"]
-    heads = {"desk": DESK_MAX_OPEN_RISK - desk_open, "asset_class": ASSET_CLASS_MAX_OPEN_RISK - class_open,
+    heads = {"desk": desk_cap - desk_open, "asset_class": ASSET_CLASS_MAX_OPEN_RISK - class_open,
              "bot_tier_budget": bot_open_budget - bot_open}
     head = min(heads.values())
     if allowed > 0 and head < allowed:
@@ -316,7 +414,8 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         reasons.append("RL-X concurrent cap %d reached" % RLX_MAX_CONCURRENT)
     if lb is not None and tier in TIER_MULT and len(bot_opens) >= bot_max_pos:
         reasons.append("%s %s concurrent cap %d reached (%d open)" % (bot, tier, bot_max_pos, len(bot_opens)))
-    if any(r.get("symbol", "").upper() == symbol for r in opens):
+    key = canon_symbol(symbol, asset_class)
+    if any(canon_symbol(r.get("symbol", ""), r.get("asset_class", "")) == key for r in opens):
         reasons.append("duplicate symbol: %s already open (max 1 per underlying)" % symbol)
 
     # --- quantity
@@ -361,6 +460,7 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         "cost_drag_pct": fin(cost_drag_pct, 2),
         "net_rr_tp1": fin(net_rr, 3),
         "open_risk_usd": {"desk": round(desk_open, 2), "asset_class": round(class_open, 2), "bot": round(bot_open, 2)},
+        "tripwires": trip,
         "policy": "risk_policy.md v0.3 + ops/bot_rewards_policy.md v1.0.1 (desk gates: net R:R >= 1.50, cost drag <= 20%)",
         "mode": "PAPER_ONLY",
     }
@@ -386,6 +486,13 @@ def append_exec_log(path, item, actor):
         return d["rev"]
 
 
+def exec_log_has(path, item_id):
+    if not os.path.exists(path):
+        return False
+    with locked(path):
+        return any(i.get("id") == item_id for i in load_json(path).get("items", []))
+
+
 def next_trade_id(rows, bot):
     pref = ID_PREFIX.get(bot, "PT") + "-"
     n = 0
@@ -402,16 +509,20 @@ def open_paper(args):
     book, lbp, logp = args.book_csv, args.leaderboard_json, args.exec_log_json
     leaderboard = load_json(lbp)
     opened = parse_ts(args.opened_utc) if args.opened_utc else now_utc()
+    if opened is None:
+        raise EngineError("--opened-utc %r is not an ISO-8601 timestamp" % args.opened_utc)
     with locked(book):
         rows = read_book(book)
         chk = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable)
+                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened)
         if chk["decision"] != "PASS":
             return 2, {"action": "open-paper", "result": "REFUSED", "size_check": chk}
         long_ = chk["side"] == "long"
         slip = SLIPPAGE_BPS_PER_SIDE / 1e4
         fill = round(chk["entry"] * (1 + slip if long_ else 1 - slip), 8)
         tid = next_trade_id(rows, args.bot)
+        if exec_log_has(logp, "EX-%s-ENTRY" % tid):   # refuse BEFORE touching the book so book and log cannot diverge
+            raise EngineError("execution_log already has EX-%s-ENTRY (id collision with a previous book); refusing to open" % tid)
         meta = ["open", "tag=" + args.strategy_tag, "bot=" + args.bot, "profile=" + chk["profile"],
                 "stop=%s" % repr(chk["stop"]), "tp1=%s" % repr(chk["tp1"]), "risk_usd=%.2f" % chk["risk_usd"],
                 "ref_entry=%s" % repr(chk["entry"]), "spread_bps=%s" % repr(chk["spread_bps"]),
@@ -422,6 +533,7 @@ def open_paper(args):
                "side": chk["side"], "status": "open", "opened_utc": iso(opened), "closed_utc": "", "entry": "%.8g" % fill,
                "mark_or_exit": "%.8g" % fill, "qty": "%.4f" % chk["qty"] if chk["asset_class"] != "option" else "%d" % chk["qty"],
                "pnl_usd": "0.0", "r": "0.0", "reason": " | ".join(meta), "pnl_pct": "0.0", "cum_pnl_usd": "", "seq": ""}
+        original_rows = [dict(r) for r in rows]
         rows.append(row)
         write_book(book, rows)
     item = {"id": "EX-%s-ENTRY" % tid, "logged_utc": iso(opened), "proposal_id": args.proposal_id, "trade_id": tid,
@@ -430,7 +542,12 @@ def open_paper(args):
             "ref_price": chk["entry"], "fill_price": fill, "slippage_bps": SLIPPAGE_BPS_PER_SIDE, "stop": chk["stop"],
             "tp1": chk["tp1"], "risk_usd": chk["risk_usd"], "tier": chk["tier"], "risk_multiplier": chk["risk_multiplier"],
             "logged_by": "ops/trade_engine.py"}
-    rev = append_exec_log(logp, item, args.bot + " via trade_engine.py")
+    try:
+        rev = append_exec_log(logp, item, args.bot + " via trade_engine.py")
+    except Exception:
+        with locked(book):          # roll the book back: a fill with no execution_log entry would break reconciliation
+            write_book(book, original_rows)
+        raise
     return 0, {"action": "open-paper", "result": "OPENED", "trade_id": tid, "row": row, "execution_log_rev": rev,
                "size_check": chk,
                "next": "H.O.M.E.R must refresh live-marks.json (open_summary/open_positions) before pipeline_status.py reconciles"}
@@ -442,6 +559,10 @@ def close_paper(args):
     if reason_key not in EXIT_LABEL:
         raise EngineError("--exit-reason must be one of %s" % ", ".join(EXIT_LABEL))
     closed_t = parse_ts(args.closed_utc) if args.closed_utc else now_utc()
+    if closed_t is None:
+        raise EngineError("--closed-utc %r is not an ISO-8601 timestamp" % args.closed_utc)
+    if not math.isfinite(args.exit_price) or args.exit_price <= 0:
+        raise EngineError("--exit-price must be a finite number > 0 (got %r)" % args.exit_price)
     with locked(book):
         rows = read_book(book)
         row = next((r for r in rows if r["id"] == args.trade_id), None)
@@ -450,6 +571,12 @@ def close_paper(args):
         if row["status"] != "open":
             raise EngineError("trade %s is %s, not open" % (args.trade_id, row["status"]))
         meta = parse_meta(row["reason"])
+        opened_t = parse_ts(row.get("opened_utc"))
+        if opened_t is not None and closed_t < opened_t:
+            raise EngineError("closed_utc %s is before opened_utc %s" % (iso(closed_t), row["opened_utc"]))
+        if exec_log_has(logp, "EX-%s-EXIT" % args.trade_id):
+            raise EngineError("execution_log already has EX-%s-EXIT; refusing to close" % args.trade_id)
+        original_rows = [dict(r) for r in rows]
         long_ = row["side"] == "long"
         slip = SLIPPAGE_BPS_PER_SIDE / 1e4
         exit_ref = float(args.exit_price)
@@ -475,7 +602,12 @@ def close_paper(args):
             "side": row["side"], "exit_reason": reason_key, "ref_price": exit_ref, "fill_price": round(exit_fill, 8),
             "slippage_bps": SLIPPAGE_BPS_PER_SIDE, "qty": qty, "pnl_usd": round(pnl, 2), "r": round(rmult, 3),
             "logged_by": "ops/trade_engine.py"}
-    rev = append_exec_log(logp, item, str(meta.get("bot")) + " via trade_engine.py")
+    try:
+        rev = append_exec_log(logp, item, str(meta.get("bot")) + " via trade_engine.py")
+    except Exception:
+        with locked(book):
+            write_book(book, original_rows)
+        raise
     out = {"action": "close-paper", "result": "CLOSED", "trade_id": args.trade_id, "row": row, "pnl_usd": round(pnl, 2),
            "r": round(rmult, 3), "execution_log_rev": rev}
     if args.run_pipeline:
@@ -505,6 +637,9 @@ def quote_for(marks, row):
 
 def check_stops(book_rows, marks, now=None):
     now = now or now_utc()
+    mt0 = parse_ts(marks.get("as_of_utc"))
+    marks_age = int((now - mt0).total_seconds()) if mt0 else None
+    marks_stale = marks_age is None or marks_age > STALE_MARKS_SECONDS
     out = []
     for row in (r for r in book_rows if r["status"] == "open"):
         meta = parse_meta(row["reason"])
@@ -513,6 +648,8 @@ def check_stops(book_rows, marks, now=None):
         mark, src = quote_for(marks, row)
         long_ = row["side"] == "long"
         flags = []
+        if mark is not None and mark <= 0:
+            mark = None            # a zero/negative quote is a feed fault, not a price
         if mark is None:
             flags.append("NO_MARK")
         else:
@@ -520,22 +657,31 @@ def check_stops(book_rows, marks, now=None):
                 flags.append("STOP_BREACH")
             if tp1 is not None and ((long_ and mark >= tp1) or (not long_ and mark <= tp1)):
                 flags.append("TP1_HIT")
+        if stop is None or stop <= 0:
+            flags.append("NO_STOP")        # risk_policy.md section 4 integrity breaker: no confirmed protective stop
+        if marks_stale:
+            flags.append("STALE_MARKS")
         ts = parse_ts(meta.get("time_stop_utc"))
         opened = parse_ts(row["opened_utc"])
+        if row["asset_class"] in ("stock", "option", "equity", "etf") and meta.get("profile", "RL-1") == "RL-1" and opened is not None:
+            n_et, n_min = to_et_minutes(now)
+            o_et = opened.astimezone(ET)
+            if o_et.date() < n_et.date() or (n_et.weekday() < 5 and n_min >= RL1_FLATTEN_ET_MIN):
+                flags.append("EOD_FLATTEN")
         if row["asset_class"] == "crypto":
             if ts is None and opened is not None:
                 ts = opened + dt.timedelta(hours=CRYPTO_TIME_STOP_HOURS)
             if ts is not None and now >= ts:
                 flags.append("TIME_STOP")
         action = ("CLOSE STOP" if "STOP_BREACH" in flags else "CLOSE TP1" if "TP1_HIT" in flags else
-                  "CLOSE TIME_STOP" if "TIME_STOP" in flags else "P0 INTEGRITY: re-quote / halt entries" if "NO_MARK" in flags else "HOLD")
+                  "CLOSE TIME_STOP" if "TIME_STOP" in flags else "CLOSE EOD_FLATTEN" if "EOD_FLATTEN" in flags else
+                  "P0 INTEGRITY: re-quote / halt entries" if ({"NO_MARK", "NO_STOP", "STALE_MARKS"} & set(flags)) else "HOLD")
         out.append({"id": row["id"], "symbol": row["symbol"], "side": row["side"], "asset_class": row["asset_class"],
                     "entry": fnum(row["entry"]), "stop": stop, "tp1": tp1, "mark": mark, "mark_source": src,
                     "time_stop_utc": iso(ts) if ts else None, "flags": flags, "action": action,
                     "dist_to_stop_pct": round(100 * ((mark - stop) if long_ else (stop - mark)) / mark, 3) if (mark and stop is not None) else None})
-    mt = parse_ts(marks.get("as_of_utc"))
     return {"checked_utc": iso(now), "marks_as_of_utc": marks.get("as_of_utc"),
-            "marks_age_seconds": int((now - mt).total_seconds()) if mt else None,
+            "marks_age_seconds": marks_age, "marks_stale": bool(out) and marks_stale,
             "open_positions": len(out), "alerts": [p for p in out if p["flags"]], "positions": out,
             "action_required": any(p["flags"] for p in out), "mode": "PAPER_ONLY"}
 
@@ -559,6 +705,7 @@ def build_parser():
         p.add_argument("--strategy-tag", required=True)
         p.add_argument("--profile", choices=["RL-1", "RL-X"], default=None, help="default: RL-X for crypto/HM-EXT, else RL-1")
         p.add_argument("--shortable", action="store_true", help="venue-confirmed shortable (equity shorts only)")
+        p.add_argument("--now-utc", default=None, help="clock override for session-window/tripwire checks (tests); open-paper uses --opened-utc")
 
     p = sub.add_parser("size-check"); ticket(p); common(p)
     p = sub.add_parser("open-paper"); ticket(p); common(p)
@@ -578,8 +725,11 @@ def main(argv=None):
     try:
         if args.cmd == "size-check":
             rows = read_book(args.book_csv) if os.path.exists(args.book_csv) else []
+            clock = parse_ts(args.now_utc) if args.now_utc else None
+            if args.now_utc and clock is None:
+                raise EngineError("--now-utc %r is not an ISO-8601 timestamp" % args.now_utc)
             out = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable)
+                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock)
             code = 0 if out["decision"] == "PASS" else 2
         elif args.cmd == "open-paper":
             code, out = open_paper(args)

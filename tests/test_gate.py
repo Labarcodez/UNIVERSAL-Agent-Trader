@@ -23,7 +23,7 @@ def _good_ticket(**overrides):
         "side": "long",
         "entry": 20.0,
         "stop": 19.7,
-        "tp1": 20.3,
+        "tp1": 20.6,
         "qty": 83.0,
         "bid": 19.99,
         "ask": 20.01,
@@ -36,7 +36,7 @@ def _good_ticket(**overrides):
 
 def test_crypto_symbol_validates():
     assert gate.symbol_kind("BTC-USD") == "crypto"
-    t = _good_ticket(symbol="SOL-USD", asset_class="crypto", entry=50, stop=48.5, tp1=51.5, qty=10)
+    t = _good_ticket(symbol="SOL-USD", asset_class="crypto", entry=50, stop=48.5, tp1=53.0, qty=10)
     v, why, _ = gate.check_ticket(t, {}, [], set())
     assert v == "PASS", why
 
@@ -64,3 +64,30 @@ def test_correlated_group_cap():
 
 def test_selftest_runs():
     gate.selftest()
+
+
+def test_crypto_short_hard_veto():
+    t = _good_ticket(symbol="SOL-USD", asset_class="crypto", side="short", entry=50, stop=51.5, tp1=47.0, qty=10)
+    v, why, _ = gate.check_ticket(t, {}, [], set())
+    assert v == "BLOCK" and any("crypto short" in r for r in why)
+
+
+def test_net_rr_below_desk_minimum_blocks():
+    t = _good_ticket(tp1=20.35, qty=80)  # ~1.17R gross -> below 1.5 net
+    v, why, _ = gate.check_ticket(t, {}, [], set())
+    assert v == "BLOCK" and any("net post-cost" in r for r in why)
+    v2, _, _ = gate.check_ticket(t, {"desk_gates": False}, [], set())
+    assert v2 == "PASS"  # plain risk_policy.md v0.3 minimum is 0.90
+
+
+def test_cost_drag_over_20pct_blocks():
+    t = _good_ticket(bid=19.70, ask=20.30)  # 300 bps spread vs 1.5% stop
+    v, why, _ = gate.check_ticket(t, {"max_spread_pct": 5.0}, [], set())
+    assert v == "BLOCK" and any("cost drag" in r for r in why)
+
+
+def test_non_finite_inputs_block():
+    for bad in (float("nan"), float("inf")):
+        t = _good_ticket(qty=bad)
+        v, why, _ = gate.check_ticket(t, {}, [], set())
+        assert v == "BLOCK" and any("format" in r for r in why)
