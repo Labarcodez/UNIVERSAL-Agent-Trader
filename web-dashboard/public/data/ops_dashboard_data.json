@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-12T07:17:15Z",
-  "generated_mt": "2026-12-12 00:17 MST",
+  "generated_utc": "2026-12-12T08:17:07Z",
+  "generated_mt": "2026-12-12 01:17 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,7 +11,7 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 13
+    "leaderboard_rev": 14
   },
   "validation": {
     "valid": true,
@@ -1189,7 +1189,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 13,
+        "leaderboard_rev": 14,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1324,7 +1324,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-12T07:17:13Z"
+      "last_seen_utc": "2026-12-12T08:16:46Z"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -1488,7 +1488,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-12T07:17:13Z"
+      "last_seen_utc": "2026-12-12T08:16:46Z"
     },
     {
       "name": "H.E.R.M.E.S",
@@ -1540,12 +1540,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-12T08:00:00Z",
-        "at_mt": "Sat 2026-12-12 01:00 MST",
-        "routine": "overnight",
-        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
-      },
-      {
         "at_utc": "2026-12-12T09:00:00Z",
         "at_mt": "Sat 2026-12-12 02:00 MST",
         "routine": "overnight",
@@ -1572,6 +1566,12 @@
       {
         "at_utc": "2026-12-12T13:00:00Z",
         "at_mt": "Sat 2026-12-12 06:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-12T14:00:00Z",
+        "at_mt": "Sat 2026-12-12 07:00 MST",
         "routine": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle"
       }
