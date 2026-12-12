@@ -5,7 +5,7 @@ import { GlassCard } from './GlassCard';
 
 export function LeaderboardMini({ board }: { board: Leaderboard | null }) {
   const bots = [...(board?.bots ?? [])].sort(
-    (a, b) => (b.desk_score ?? 0) - (a.desk_score ?? 0) || b.total_pnl_usd - a.total_pnl_usd,
+    (a, b) => (b.desk_score ?? 0) - (a.desk_score ?? 0) || (b.total_pnl_usd ?? 0) - (a.total_pnl_usd ?? 0),
   );
   return (
     <GlassCard
@@ -36,8 +36,8 @@ export function LeaderboardMini({ board }: { board: Leaderboard | null }) {
                 <td className="px-2 py-2 text-slate-300">{b.tier_label ?? '—'}</td>
                 <td className="tabular-nums px-2 py-2 text-right">{b.closed}</td>
                 <td className="tabular-nums px-2 py-2 text-right">{b.open}</td>
-                <td className="tabular-nums px-2 py-2 text-right">{b.win_rate_pct.toFixed(1)}</td>
-                <td className="tabular-nums px-2 py-2 text-right text-slate-200">{formatSignedUsd(b.total_pnl_usd)}</td>
+                <td className="tabular-nums px-2 py-2 text-right">{Number(b.win_rate_pct ?? 0).toFixed(1)}</td>
+                <td className="tabular-nums px-2 py-2 text-right text-slate-200">{formatSignedUsd(Number(b.total_pnl_usd ?? 0))}</td>
                 <td className="tabular-nums px-2 py-2 text-right">{(b.risk_multiplier ?? 1).toFixed(2)}</td>
               </tr>
             ))}

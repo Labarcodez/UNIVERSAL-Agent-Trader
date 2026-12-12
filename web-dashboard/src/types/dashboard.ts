@@ -76,7 +76,8 @@ export interface Position {
   stop: number;
   tp1: number;
   openedUtc: string;
-  timeStopUtc: string;
+  /** null when the position has no time stop (equities/options flatten by session rules, not a 24h clock) */
+  timeStopUtc: string | null;
   note: string;
 }
 
@@ -104,6 +105,7 @@ export interface TradeRow {
   r: number;
   reason: string;
   win: boolean;
+  result?: 'win' | 'loss' | 'flat';
 }
 
 export interface DashboardData {
@@ -124,6 +126,11 @@ export interface DashboardData {
     label: string;
     timesMt: string[];
     description: string;
+    /** cron-style days the routine runs (0 = Sunday), America/Denver calendar days */
+    days?: number[];
+    cron?: string;
+    /** compact human summary, e.g. "Hourly 6:00 PM – 4:00 AM MT, every day" */
+    window?: string;
   }[];
   positions: Position[];
   watchlist: WatchItem[];
@@ -137,8 +144,9 @@ export interface DashboardData {
     tier: number;
     label: string;
     multiplier: number;
-    minScore: number;
+    minScore?: number;
     minTrades: number;
+    criteria?: string;
   }[];
 }
 

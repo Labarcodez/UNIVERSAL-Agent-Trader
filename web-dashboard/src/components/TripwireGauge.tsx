@@ -8,7 +8,9 @@ interface GaugeProps {
 export function TripwireGauge({ label, current, limit, unit }: GaugeProps) {
   const absLimit = Math.abs(limit);
   const absCurrent = Math.abs(current);
-  const fill = absLimit > 0 ? Math.min(100, (absCurrent / absLimit) * 100) : 0;
+  // A loss limit (negative) only fills on losses: +1.5% of profit must not light up the -1.0% daily-halt gauge.
+  const used = limit < 0 ? Math.max(0, -current) : Math.max(0, current);
+  const fill = absLimit > 0 && Number.isFinite(used) ? Math.min(100, (used / absLimit) * 100) : 0;
   const hot = fill >= 80;
   const tone = hot ? 'var(--color-amber)' : 'var(--color-cyan)';
 

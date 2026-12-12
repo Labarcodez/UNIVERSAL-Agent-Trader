@@ -27,7 +27,7 @@ export function TradeTapeView({ data }: { data: DashboardData }) {
     return data.trades.filter((t) => {
       if (batch !== 'all' && t.batch !== batch) return false;
       if (wl === 'win' && !t.win) return false;
-      if (wl === 'loss' && t.win) return false;
+      if (wl === 'loss' && t.pnlUsd >= 0) return false;
       if (query) {
         const q = query.toLowerCase();
         if (

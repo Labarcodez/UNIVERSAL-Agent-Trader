@@ -52,7 +52,9 @@ export function KpiStrip({ kpis }: { kpis: DashboardKpis }) {
         </span>
       </Kpi>
       <Kpi label="Profit Factor">
-        <span className="tabular-nums">{kpis.profitFactor.toFixed(2)}</span>
+        <span className="tabular-nums">
+          {kpis.wins + kpis.losses === 0 ? '—' : kpis.profitFactor >= 99 ? '∞' : kpis.profitFactor.toFixed(2)}
+        </span>
       </Kpi>
       <Kpi label="Open Positions">
         <span className="tabular-nums text-[var(--color-cyan)]">

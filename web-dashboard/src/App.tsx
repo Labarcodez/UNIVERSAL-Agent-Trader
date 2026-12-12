@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CommandBar } from './components/CommandBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { TickerStrip } from './components/TickerStrip';
 import { useDashboardData } from './hooks/useDashboardData';
 import { useLiveFeeds, useNow } from './hooks/useLiveFeeds';
@@ -38,14 +39,16 @@ export default function App() {
         {loading && (
           <p className="mb-3 text-xs text-slate-500">Syncing dashboard data…</p>
         )}
-        {tab === 'live' && (
-          <LiveDeskView data={data} feeds={feeds} errors={errors} now={now} />
-        )}
-        {tab === 'command' && <CommandCenter data={data} />}
-        {tab === 'bots' && <BotArena data={data} />}
-        {tab === 'pipeline' && <PipelineView data={data} />}
-        {tab === 'positions' && <PositionsView data={data} />}
-        {tab === 'tape' && <TradeTapeView data={data} />}
+        <ErrorBoundary key={tab} label={tab + ' view'}>
+          {tab === 'live' && (
+            <LiveDeskView data={data} feeds={feeds} errors={errors} now={now} />
+          )}
+          {tab === 'command' && <CommandCenter data={data} />}
+          {tab === 'bots' && <BotArena data={data} />}
+          {tab === 'pipeline' && <PipelineView data={data} />}
+          {tab === 'positions' && <PositionsView data={data} />}
+          {tab === 'tape' && <TradeTapeView data={data} />}
+        </ErrorBoundary>
       </main>
 
       <footer className="border-t border-slate-800/80 px-4 py-4 text-center text-[10px] text-slate-600">

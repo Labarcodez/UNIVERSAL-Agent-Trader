@@ -5,6 +5,10 @@ export interface ScheduleItem {
   label: string;
   timesMt: string[];
   description: string;
+  /** Days of week (0 = Sun) the routine runs, America/Denver calendar days. Falls back to the id-based table. */
+  days?: number[];
+  cron?: string;
+  window?: string;
 }
 
 export interface CycleSlot {
@@ -13,7 +17,7 @@ export interface CycleSlot {
   at: number; // epoch ms
 }
 
-/** Days of week (0 = Sun) each routine runs, in America/Denver local calendar days. */
+/** Fallback days (0 = Sun) per routine id when the data omits days; America/Denver local calendar days. */
 const DAYS: Record<string, number[]> = {
   weekday: [1, 2, 3, 4, 5],
   intraday: [1, 2, 3, 4, 5],
@@ -60,6 +64,9 @@ export function denverWallToEpoch(y: number, mo: number, d: number, h: number, m
     const shown = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi);
     guess += naive - shown;
   }
+  // Fall-back hour (e.g. 1:00 AM on the first Sunday of November) happens twice: cron fires on the first (DST) pass.
+  const earlier = denverParts(guess - 3600_000);
+  if (Date.UTC(earlier.y, earlier.mo - 1, earlier.d, earlier.h, earlier.mi) === naive) guess -= 3600_000;
   return guess;
 }
 
@@ -67,16 +74,22 @@ export function denverWallToEpoch(y: number, mo: number, d: number, h: number, m
 export function upcomingCycles(schedule: ScheduleItem[], now: number, count = 4): CycleSlot[] {
   const today = denverParts(now);
   const out: CycleSlot[] = [];
+  const seen = new Set<string>();
   for (let off = 0; off <= 8; off++) {
     const cal = new Date(Date.UTC(today.y, today.mo - 1, today.d + off));
     const dow = cal.getUTCDay();
     for (const s of schedule) {
-      if (!(DAYS[s.id] ?? [0, 1, 2, 3, 4, 5, 6]).includes(dow)) continue;
+      if (!(s.days ?? DAYS[s.id] ?? [0, 1, 2, 3, 4, 5, 6]).includes(dow)) continue;
       for (const t of s.timesMt) {
         const tm = parseTime(t);
         if (!tm) continue;
         const at = denverWallToEpoch(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), tm.h, tm.m);
-        if (at > now) out.push({ id: s.id, label: s.label, at });
+        // a wall time inside the spring-forward gap (e.g. 2:00 AM) resolves to the next real hour: never list it twice
+        const key = s.id + '|' + at;
+        if (at > now && !seen.has(key)) {
+          seen.add(key);
+          out.push({ id: s.id, label: s.label, at });
+        }
       }
     }
   }

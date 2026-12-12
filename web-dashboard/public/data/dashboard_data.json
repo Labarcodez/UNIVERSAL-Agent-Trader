@@ -1,6 +1,6 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-12T00:27:55Z",
+    "snapshotUtc": "2026-12-12T00:45:23Z",
     "csvSource": "claude/paper-trade-book.csv",
     "closedTradeCount": 0,
     "openTradeCount": 0,
@@ -39,7 +39,7 @@
       },
       {
         "id": "current",
-        "closedUtc": "2026-12-12T00:27:55Z",
+        "closedUtc": "2026-12-12T00:45:23Z",
         "symbol": "NOW",
         "batch": "—",
         "pnlUsd": 0,
@@ -278,19 +278,69 @@
   ],
   "schedule": [
     {
+      "id": "overnight",
+      "label": "Overnight & Evening 24/7 Crypto + 24h Market",
+      "cron": "0 0-4,18-23 * * *",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "window": "Hourly 6:00 PM – 4:00 AM MT, every day",
+      "timesMt": [
+        "12:00 AM",
+        "1:00 AM",
+        "2:00 AM",
+        "3:00 AM",
+        "4:00 AM",
+        "6:00 PM",
+        "7:00 PM",
+        "8:00 PM",
+        "9:00 PM",
+        "10:00 PM",
+        "11:00 PM"
+      ],
+      "description": "Every night: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle"
+    },
+    {
       "id": "weekday",
-      "label": "Weekday Desk Cycle",
+      "label": "Weekday Trading Desk Cycle",
+      "cron": "15 5,6,7,14,15,16,17 * * 1-5",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "window": "Mon–Fri :15 past 5–7 AM and 2–5 PM MT",
       "timesMt": [
         "5:15 AM",
+        "6:15 AM",
         "7:15 AM",
         "2:15 PM",
+        "3:15 PM",
+        "4:15 PM",
         "5:15 PM"
       ],
-      "description": "Mon-Fri: early pre-market, open prep, post-close reconciliation, after-hours catalysts"
+      "description": "Mon-Fri pre-market (5:15, 6:15, 7:15 AM) and post-close / after-hours (2:15–5:15 PM) reconciliation"
     },
     {
       "id": "intraday",
-      "label": "Intraday Pipeline",
+      "label": "Intraday Day-Trading Pipeline",
+      "cron": "45 7-13 * * 1-5",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "window": "Mon–Fri hourly :45, 7:45 AM – 1:45 PM MT",
       "timesMt": [
         "7:45 AM",
         "8:45 AM",
@@ -303,27 +353,30 @@
       "description": "Mon-Fri hourly: ORB through power-hour / 0DTE flatten"
     },
     {
-      "id": "overnight",
-      "label": "24/7 Crypto + 24h Market",
-      "timesMt": [
-        "8:00 PM",
-        "10:00 PM",
-        "12:00 AM",
-        "3:00 AM"
-      ],
-      "description": "Nightly: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle"
-    },
-    {
       "id": "weekend",
-      "label": "Weekend Crypto",
-      "timesMt": [
-        "6:00 AM",
-        "9:00 AM",
-        "12:00 PM",
-        "3:00 PM",
-        "6:00 PM"
+      "label": "Weekend 24/7 Crypto Trading Cycle",
+      "cron": "0 5-17 * * 0,6",
+      "days": [
+        0,
+        6
       ],
-      "description": "Sat-Sun every 3 hours: 24/7 spot crypto"
+      "window": "Sat–Sun hourly, 5:00 AM – 5:00 PM MT",
+      "timesMt": [
+        "5:00 AM",
+        "6:00 AM",
+        "7:00 AM",
+        "8:00 AM",
+        "9:00 AM",
+        "10:00 AM",
+        "11:00 AM",
+        "12:00 PM",
+        "1:00 PM",
+        "2:00 PM",
+        "3:00 PM",
+        "4:00 PM",
+        "5:00 PM"
+      ],
+      "description": "Sat-Sun hourly: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets"
     }
   ],
   "positions": [],
@@ -525,29 +578,33 @@
       "tier": 3,
       "label": "Elite",
       "multiplier": 1.5,
-      "minScore": 75,
-      "minTrades": 5
+      "minScore": 0,
+      "minTrades": 20,
+      "criteria": "20+ closed · PF ≥ 1.5 · avg R > 0.25 · DD < 2.5% of sleeve · clean last 10"
     },
     {
       "tier": 2,
       "label": "Proven",
       "multiplier": 1.25,
-      "minScore": 60,
-      "minTrades": 1
+      "minScore": 0,
+      "minTrades": 10,
+      "criteria": "10+ closed · PF ≥ 1.25 · avg R > 0.10 · DD < 3.0% of sleeve"
     },
     {
       "tier": 1,
       "label": "Standard",
       "multiplier": 1,
-      "minScore": 40,
-      "minTrades": 0
+      "minScore": 0,
+      "minTrades": 0,
+      "criteria": "Default · new / small sample or neutral performance"
     },
     {
       "tier": 0,
       "label": "Probation",
       "multiplier": 0.5,
       "minScore": 0,
-      "minTrades": 0
+      "minTrades": 0,
+      "criteria": "5 straight losses · PF < 0.75 (8+ trades) · 5d DD ≤ −2% · any rule violation · HALT at −3.5% sleeve DD"
     }
   ]
 }

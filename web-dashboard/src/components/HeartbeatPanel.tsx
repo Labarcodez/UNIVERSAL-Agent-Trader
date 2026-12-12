@@ -87,7 +87,7 @@ export function HeartbeatPanel({ feeds, now }: { feeds: LiveFeeds; now: number }
                   Stage {b.stage}{b.alpha_bot ? ' · Alpha' : ''}
                 </span>
               </div>
-              <p className="mt-1 line-clamp-2 text-[11px] text-slate-400">{b.role.split(';')[0]}</p>
+              <p className="mt-1 line-clamp-2 text-[11px] text-slate-400">{(b.role ?? '').split(';')[0]}</p>
               <p className="mt-2 text-[11px] text-slate-300">
                 <span className="capitalize">{b.status}</span> ·{' '}
                 {b.last_seen_utc ? (

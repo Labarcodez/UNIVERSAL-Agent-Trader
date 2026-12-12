@@ -3,7 +3,7 @@
   "queue": "signals_queue",
   "updated_utc": "2026-12-12T00:27:55Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 5,
+  "rev": 6,
   "mode": "PAPER_ONLY",
   "stage": 1,
   "writers": [
@@ -19,7 +19,10 @@
   "consumers": [
     "V.I.S.I.O.N",
     "A.T.H.E.N.A",
-    "P.L.A.T.O"
+    "A.P.O.L.L.O",
+    "H.E.R.M.E.S",
+    "P.L.A.T.O",
+    "E.D.I.T.H"
   ],
   "note": "Seeded once from V.I.S.I.O.N's 2026-12-11 read-only scan. All items are status=watch: not actionable until the owning bot re-quotes at the next regular session (Mon 2026-12-14) and flips them to actionable. No trades implied.",
   "items": [

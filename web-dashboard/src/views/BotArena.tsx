@@ -107,8 +107,8 @@ export function BotArena({ data }: { data: DashboardData }) {
                 {rule.multiplier.toFixed(2)}x
               </p>
               <p className="mt-2 text-slate-500">
-                Score ≥ {rule.minScore}
-                {rule.minTrades > 0 ? ` · ${rule.minTrades}+ closed trades` : ''}
+                {rule.criteria ??
+                  ('Score ≥ ' + String(rule.minScore ?? 0) + (rule.minTrades > 0 ? ' · ' + rule.minTrades + '+ closed trades' : ''))}
               </p>
             </div>
           ))}

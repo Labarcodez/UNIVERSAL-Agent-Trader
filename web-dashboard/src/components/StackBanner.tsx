@@ -59,7 +59,7 @@ export function StackBanner({ now, schedule }: { now: number; schedule: Dashboar
           {schedule.map((s) => (
             <span key={s.id}>
               <span className="font-medium text-slate-200">{s.label}:</span>{' '}
-              <span className="tabular-nums">{s.timesMt.join(' · ')}</span> MT
+              <span className="tabular-nums">{s.window ?? s.timesMt.join(' · ') + ' MT'}</span>
             </span>
           ))}
         </div>

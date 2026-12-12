@@ -3,7 +3,7 @@
   "queue": "guard_checks",
   "updated_utc": "2026-12-11T23:33:43Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 3,
+  "rev": 4,
   "mode": "PAPER_ONLY",
   "stage": 3,
   "writers": [
@@ -12,6 +12,7 @@
   "consumers": [
     "V.E.R.O.N.I.C.A",
     "H.O.M.E.R",
+    "K.A.R.E.N",
     "J.A.R.V.I.S"
   ],
   "spread_caps_bps": {

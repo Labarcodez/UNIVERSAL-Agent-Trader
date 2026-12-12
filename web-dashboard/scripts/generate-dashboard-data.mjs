@@ -56,6 +56,89 @@ function round2(n) {
   return Math.round(n * 100) / 100;
 }
 
+function round8(n) {
+  return Math.round(n * 1e8) / 1e8;
+}
+
+/** Open-row metadata lives in the reason column: 'open | tag=VI-ORB | stop=.. | tp1=.. | risk_usd=..'. */
+function parseMeta(reason) {
+  const meta = {};
+  for (const part of String(reason || '').split('|')) {
+    const i = part.indexOf('=');
+    if (i > 0) meta[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  return meta;
+}
+
+function mtDay(ms) {
+  return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+}
+
+function readOptionalJson(name) {
+  try {
+    return JSON.parse(readFileSync(join(OUT_DIR, name), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+const hourLabel = (h, m) => String(h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM');
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+/**
+ * The four live desk routines (CRON_TZ=America/Denver). Mirrors ops/pipeline_status.py ROUTINES and the
+ * cron triggers; days use cron numbering (0 = Sun). Times are Mountain wall-clock, so DST (MST/MDT) is automatic.
+ */
+const ROUTINES = [
+  {
+    id: 'overnight',
+    label: 'Overnight & Evening 24/7 Crypto + 24h Market',
+    cron: '0 0-4,18-23 * * *',
+    days: [0, 1, 2, 3, 4, 5, 6],
+    minute: 0,
+    hours: [...range(0, 4), ...range(18, 23)],
+    window: 'Hourly 6:00 PM – 4:00 AM MT, every day',
+    description: 'Every night: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle',
+  },
+  {
+    id: 'weekday',
+    label: 'Weekday Trading Desk Cycle',
+    cron: '15 5,6,7,14,15,16,17 * * 1-5',
+    days: [1, 2, 3, 4, 5],
+    minute: 15,
+    hours: [5, 6, 7, 14, 15, 16, 17],
+    window: 'Mon–Fri :15 past 5–7 AM and 2–5 PM MT',
+    description: 'Mon-Fri pre-market (5:15, 6:15, 7:15 AM) and post-close / after-hours (2:15–5:15 PM) reconciliation',
+  },
+  {
+    id: 'intraday',
+    label: 'Intraday Day-Trading Pipeline',
+    cron: '45 7-13 * * 1-5',
+    days: [1, 2, 3, 4, 5],
+    minute: 45,
+    hours: range(7, 13),
+    window: 'Mon–Fri hourly :45, 7:45 AM – 1:45 PM MT',
+    description: 'Mon-Fri hourly: ORB through power-hour / 0DTE flatten',
+  },
+  {
+    id: 'weekend',
+    label: 'Weekend 24/7 Crypto Trading Cycle',
+    cron: '0 5-17 * * 0,6',
+    days: [0, 6],
+    minute: 0,
+    hours: range(5, 17),
+    window: 'Sat–Sun hourly, 5:00 AM – 5:00 PM MT',
+    description: 'Sat-Sun hourly: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets',
+  },
+];
+
+const TIER_RULES = [
+  { tier: 3, label: 'Elite', multiplier: 1.5, minScore: 0, minTrades: 20, criteria: '20+ closed · PF ≥ 1.5 · avg R > 0.25 · DD < 2.5% of sleeve · clean last 10' },
+  { tier: 2, label: 'Proven', multiplier: 1.25, minScore: 0, minTrades: 10, criteria: '10+ closed · PF ≥ 1.25 · avg R > 0.10 · DD < 3.0% of sleeve' },
+  { tier: 1, label: 'Standard', multiplier: 1.0, minScore: 0, minTrades: 0, criteria: 'Default · new / small sample or neutral performance' },
+  { tier: 0, label: 'Probation', multiplier: 0.5, minScore: 0, minTrades: 0, criteria: '5 straight losses · PF < 0.75 (8+ trades) · 5d DD ≤ −2% · any rule violation · HALT at −3.5% sleeve DD' },
+];
+
 function closeSortKey(row) {
   return row.closed_utc || row.closed || row.opened_utc || '';
 }
@@ -172,6 +255,7 @@ function loadWatchlist() {
 }
 
 function main() {
+  const leaderboard = readOptionalJson('bot_leaderboard.json');
   const csv = readFileSync(CSV_PATH, 'utf8');
   const rows = parseCsv(csv);
   const closed = rows.filter((r) => r.status === 'closed');
@@ -197,17 +281,18 @@ function main() {
     if (pnl > 0) {
       wins += 1;
       grossWin += pnl;
-    } else {
+    } else if (pnl < 0) {
       losses += 1;
       grossLoss += Math.abs(pnl);
-    }
+    } // pnl === 0 is a scratch: neither a win nor a loss (matches ops/pipeline_status.py)
   }
   const winRate = closed.length ? round2((wins / closed.length) * 100) : 0;
   const profitFactor =
     grossLoss > 0 ? round2(grossWin / grossLoss) : grossWin > 0 ? 99 : 0;
 
-  const sortedClosed = [...closed].sort((a, b) =>
-    closeSortKey(a).localeCompare(closeSortKey(b)),
+  // ledger order: seq (the ledger's own cumulative ordering) first, close time as the tiebreak
+  const sortedClosed = [...closed].sort(
+    (a, b) => num(a.seq) - num(b.seq) || closeSortKey(a).localeCompare(closeSortKey(b)),
   );
 
   let cum = 0;
@@ -259,9 +344,11 @@ function main() {
 
   const openRiskUsd = round2(
     open.reduce((s, r) => {
-      const entry = num(r.entry);
-      const qty = num(r.qty);
-      return s + entry * qty * 0.03;
+      const meta = parseMeta(r.reason);
+      if (meta.risk_usd !== undefined) return s + num(meta.risk_usd);
+      const stop = num(meta.stop);
+      if (stop > 0) return s + Math.abs(num(r.entry) - stop) * num(r.qty) * (r.asset_class === 'option' ? 100 : 1);
+      return s + num(r.entry) * num(r.qty) * 0.03; // legacy rows without stop metadata
     }, 0),
   );
 
@@ -281,7 +368,7 @@ function main() {
       if (pnl > 0) {
         winsB += 1;
         gw += pnl;
-      } else {
+      } else if (pnl < 0) {
         lossesB += 1;
         gl += Math.abs(pnl);
       }
@@ -298,6 +385,30 @@ function main() {
       profitFactor: gl > 0 ? round2(Math.min(gw / gl, 99)) : gw > 0 ? 99 : 0,
       expectancyR: n ? round2(sumR / n) : 0,
     };
+    const lbBot = (leaderboard?.bots || []).find((b) => b.name === def.name);
+    if (lbBot) {
+      // bot_leaderboard.json (ops/build_leaderboard.py, bot_rewards_policy.md) is the single source of truth for tier,
+      // multiplier and desk score; the local formula below only exists as an offline fallback.
+      const key = String(lbBot.tier || 'TIER_1');
+      const tierNum = key === 'HALT' ? 0 : Number(key.replace('TIER_', ''));
+      const mult = Number(lbBot.risk_multiplier ?? 1);
+      return {
+        ...def,
+        realized: round2(num(lbBot.realized_pnl_usd)),
+        unrealized: round2(num(lbBot.unrealized_pnl_usd)),
+        closedTrades: num(lbBot.closed),
+        wins: num(lbBot.wins),
+        losses: num(lbBot.losses),
+        winRate: num(lbBot.win_rate_pct),
+        profitFactor: lbBot.profit_factor == null ? (num(lbBot.wins) > 0 ? 99 : 0) : Math.min(num(lbBot.profit_factor), 99),
+        expectancyR: round2(num(lbBot.avg_r)),
+        totalPnl: round2(num(lbBot.total_pnl_usd)),
+        deskScore: Math.round(num(lbBot.desk_score)),
+        tier: Number.isFinite(tierNum) ? tierNum : 1,
+        tierLabel: key === 'HALT' ? 'HALT · no new entries' : String(lbBot.tier_label || key).replace(' - ', ' · '),
+        rrMultiplier: mult,
+      };
+    }
     const score = deskScore(m);
     const tier = tierFromScore(score, n);
     return {
@@ -315,12 +426,14 @@ function main() {
     const entry = num(r.entry);
     const mark = num(r.mark_or_exit);
     const isShort = r.side === 'short';
-    const stopPct = 0.03;
-    const stop = isShort ? entry * (1 + stopPct) : entry * (1 - stopPct);
-    const tp1 = isShort ? entry * (1 - stopPct) : entry * (1 + stopPct);
+    const meta = parseMeta(r.reason);
+    // real protective levels come from the ledger row; the +-3% fallback only exists for legacy rows without metadata
+    const stop = num(meta.stop) > 0 ? num(meta.stop) : isShort ? entry * 1.03 : entry * 0.97;
+    const tp1 = num(meta.tp1) > 0 ? num(meta.tp1) : isShort ? entry * 0.97 : entry * 1.03;
     const opened = r.opened_utc;
     const openedMs = Date.parse(opened.endsWith('Z') ? opened : `${opened}Z`);
-    const timeStopMs = openedMs + 24 * 60 * 60 * 1000;
+    const metaTs = meta.time_stop_utc ? Date.parse(meta.time_stop_utc) : NaN;
+    const timeStopMs = Number.isFinite(metaTs) ? metaTs : r.asset_class === 'crypto' ? openedMs + 24 * 60 * 60 * 1000 : NaN;
     return {
       id: r.id,
       batch: r.batch,
@@ -331,10 +444,10 @@ function main() {
       qty: num(r.qty),
       unrealizedPnl: round2(num(r.pnl_usd)),
       pnlPct: round2(num(r.pnl_pct)),
-      stop: round2(stop),
-      tp1: round2(tp1),
+      stop: round8(stop),
+      tp1: round8(tp1),
       openedUtc: opened,
-      timeStopUtc: new Date(timeStopMs).toISOString(),
+      timeStopUtc: Number.isFinite(timeStopMs) ? new Date(timeStopMs).toISOString() : null,
       note: r.reason,
     };
   });
@@ -355,6 +468,7 @@ function main() {
     r: round2(num(r.r)),
     reason: r.reason,
     win: num(r.pnl_usd) > 0,
+    result: num(r.pnl_usd) > 0 ? 'win' : num(r.pnl_usd) < 0 ? 'loss' : 'flat',
   }));
 
   const batchPnl = {};
@@ -365,6 +479,20 @@ function main() {
   }
 
   const snapshotUtc = asOfUtc();
+  const nowMs = Date.now();
+  const today = mtDay(nowMs);
+  let dayPnl = unrealized;
+  let windowPnl = unrealized;
+  for (const r of closed) {
+    const ms = Date.parse(String(r.closed_utc || r.closed || ''));
+    if (!Number.isFinite(ms) || ms > nowMs) continue;
+    const pnl = num(r.pnl_usd);
+    if (String(r.closed_utc || '').length > 10 && mtDay(ms) === today) dayPnl += pnl;
+    if (nowMs - ms <= 7 * 24 * 3600 * 1000) windowPnl += pnl;
+  }
+  dayPnl = round2(dayPnl);
+  windowPnl = round2(windowPnl);
+  const currentDrawdown = Math.min(0, paperEquity - peak);
 
   const payload = {
     meta: {
@@ -400,11 +528,12 @@ function main() {
       curve: equityCurve,
     },
     tripwires: {
-      dailyHalt: { limitPct: -1.0, currentPct: round2((totalPnl / STARTING_EQUITY) * 100) },
-      fiveDay: { limitPct: -2.5, currentPct: round2((totalPnl / STARTING_EQUITY) * 100) },
+      // risk_policy.md section 4: Tier 1 = MT-day realized + unrealized, Tier 2 = rolling 5 trading days, Tier 3 = peak-to-trough
+      dailyHalt: { limitPct: -1.0, currentPct: round2((dayPnl / STARTING_EQUITY) * 100) },
+      fiveDay: { limitPct: -2.5, currentPct: round2((windowPnl / STARTING_EQUITY) * 100) },
       peakToTrough: {
         limitPct: -5.0,
-        currentPct: round2((maxDrawdown / STARTING_EQUITY) * 100),
+        currentPct: round2((Math.min(maxDrawdown, currentDrawdown) / STARTING_EQUITY) * 100),
       },
       openRisk: { limitUsd: 100, currentUsd: openRiskUsd },
     },
@@ -428,32 +557,15 @@ function main() {
       { stage: 5, label: 'Paper Book', agents: ['H.O.M.E.R'] },
       { stage: 6, label: 'Red Team & Command', agents: ['K.A.R.E.N', 'J.A.R.V.I.S'] },
     ],
-    schedule: [
-      {
-        id: 'weekday',
-        label: 'Weekday Desk Cycle',
-        timesMt: ['5:15 AM', '7:15 AM', '2:15 PM', '5:15 PM'],
-        description: 'Mon-Fri: early pre-market, open prep, post-close reconciliation, after-hours catalysts',
-      },
-      {
-        id: 'intraday',
-        label: 'Intraday Pipeline',
-        timesMt: ['7:45 AM', '8:45 AM', '9:45 AM', '10:45 AM', '11:45 AM', '12:45 PM', '1:45 PM'],
-        description: 'Mon-Fri hourly: ORB through power-hour / 0DTE flatten',
-      },
-      {
-        id: 'overnight',
-        label: '24/7 Crypto + 24h Market',
-        timesMt: ['8:00 PM', '10:00 PM', '12:00 AM', '3:00 AM'],
-        description: 'Nightly: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle',
-      },
-      {
-        id: 'weekend',
-        label: 'Weekend Crypto',
-        timesMt: ['6:00 AM', '9:00 AM', '12:00 PM', '3:00 PM', '6:00 PM'],
-        description: 'Sat-Sun every 3 hours: 24/7 spot crypto',
-      },
-    ],
+    schedule: ROUTINES.map((r) => ({
+      id: r.id,
+      label: r.label,
+      cron: r.cron,
+      days: r.days,
+      window: r.window,
+      timesMt: r.hours.map((h) => hourLabel(h, r.minute)),
+      description: r.description,
+    })),
     positions,
     watchlist: loadWatchlist(),
     riskPolicy: {
@@ -472,12 +584,7 @@ function main() {
       pnlByBatch: Object.entries(batchPnl).map(([batch, pnlUsd]) => ({ batch, pnlUsd })),
       pnlBySymbol: Object.entries(symbolPnl).map(([symbol, pnlUsd]) => ({ symbol, pnlUsd })),
     },
-    tierRules: [
-      { tier: 3, label: 'Elite', multiplier: 1.5, minScore: 75, minTrades: 5 },
-      { tier: 2, label: 'Proven', multiplier: 1.25, minScore: 60, minTrades: 1 },
-      { tier: 1, label: 'Standard', multiplier: 1.0, minScore: 40, minTrades: 0 },
-      { tier: 0, label: 'Probation', multiplier: 0.5, minScore: 0, minTrades: 0 },
-    ],
+    tierRules: TIER_RULES,
   };
 
   const json = JSON.stringify(payload, null, 2);

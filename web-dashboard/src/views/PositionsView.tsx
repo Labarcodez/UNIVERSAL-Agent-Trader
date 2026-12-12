@@ -79,7 +79,12 @@ function PositionCard({ position: p }: { position: Position }) {
 
   useEffect(() => {
     function tick() {
-      const ms = new Date(p.timeStopUtc).getTime() - Date.now();
+      const target = p.timeStopUtc ? new Date(p.timeStopUtc).getTime() : NaN;
+      if (!Number.isFinite(target)) {
+        setRemaining('Session rules (no 24h clock)');
+        return;
+      }
+      const ms = target - Date.now();
       if (ms <= 0) {
         setRemaining('Time stop due');
         return;
@@ -93,11 +98,12 @@ function PositionCard({ position: p }: { position: Position }) {
     return () => window.clearInterval(id);
   }, [p.timeStopUtc]);
 
-  const range = Math.abs(p.stop - p.tp1);
+  // progress = how far the mark has travelled from entry toward TP1 (works for longs and shorts)
+  const toTp1 = p.entry - p.tp1;
   const progress =
-    range > 0
-      ? Math.min(100, Math.max(0, ((p.entry - p.mark) / (p.entry - p.tp1)) * 100))
-      : 50;
+    toTp1 !== 0 && Number.isFinite(p.mark)
+      ? Math.min(100, Math.max(0, ((p.entry - p.mark) / toTp1) * 100))
+      : 0;
 
   return (
     <article className="rounded-xl border border-cyan-500/25 bg-slate-900/50 p-4">
@@ -133,7 +139,7 @@ function PositionCard({ position: p }: { position: Position }) {
           <dd className="tabular-nums text-cyan-300">{p.mark.toFixed(4)}</dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-slate-500">24h time stop</dt>
+          <dt className="text-slate-500">Time stop</dt>
           <dd className="text-amber-300">{remaining}</dd>
         </div>
       </dl>

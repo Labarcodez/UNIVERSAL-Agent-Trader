@@ -22,7 +22,8 @@ export function TickerStrip({ marks, now, loading, onRefresh }: Props) {
     ...(marks?.reference_quotes?.equity_etf ?? []).map(equityTick),
   ].filter((t): t is Tick => t !== null);
   const age = ageMinutes(marks?.as_of_utc, now);
-  const stale = age !== null && age > 30;
+  // desk marks refresh every hour (24/7 cycles): only flag them stale once a full cycle has been missed (+15 min grace)
+  const stale = age !== null && age > 75;
 
   return (
     <div className="border-b border-[var(--color-border)] bg-[#050810f2]">

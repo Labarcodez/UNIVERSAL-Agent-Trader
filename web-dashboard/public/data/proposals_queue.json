@@ -3,13 +3,16 @@
   "queue": "proposals_queue",
   "updated_utc": "2026-12-11T23:03:40Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 1,
+  "rev": 2,
   "mode": "PAPER_ONLY",
   "stage": 2,
   "writers": [
     "V.I.S.I.O.N",
     "A.T.H.E.N.A",
-    "P.L.A.T.O"
+    "A.P.O.L.L.O",
+    "H.E.R.M.E.S",
+    "P.L.A.T.O",
+    "J.A.R.V.I.S"
   ],
   "consumers": [
     "M.E.R.C.U.R.Y"

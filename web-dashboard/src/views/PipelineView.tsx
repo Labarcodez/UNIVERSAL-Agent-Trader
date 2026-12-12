@@ -62,7 +62,7 @@ export function PipelineView({ data }: { data: DashboardData }) {
 
         <GlassCard
           title="Live Automation Schedule"
-          subtitle="Mountain Time triggers (paper only)"
+          subtitle="True 24/7 hourly coverage · America/Denver (MST/MDT, DST-aware) · paper only"
         >
           <ul className="space-y-3">
             {data.schedule.map((item) => (
@@ -75,8 +75,14 @@ export function PipelineView({ data }: { data: DashboardData }) {
                   {item.label}
                 </div>
                 <p className="mt-1 text-xs text-cyan-300/90">
-                  {item.timesMt.join(' · ')} MT
+                  {item.window ?? item.timesMt.join(' · ') + ' MT'}
                 </p>
+                {item.cron && (
+                  <p className="mt-0.5 font-mono text-[10px] text-slate-500">CRON_TZ=America/Denver {item.cron}</p>
+                )}
+                {item.window && (
+                  <p className="mt-0.5 text-[10px] text-slate-500">{item.timesMt.join(' · ')}</p>
+                )}
                 <p className="mt-1 text-xs text-slate-500">{item.description}</p>
               </li>
             ))}

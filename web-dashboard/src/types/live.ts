@@ -50,7 +50,7 @@ export interface RiskRulings extends QueueEnvelope<Record<string, Json>> {
 
 export interface HeartbeatBot {
   name: string;
-  role: string;
+  role?: string;
   stage: number;
   status: string;
   last_seen_utc: string | null;
@@ -123,7 +123,7 @@ export interface LeaderboardBot {
   total_pnl_usd: number;
   realized_pnl_usd: number;
   unrealized_pnl_usd: number;
-  profit_factor: number;
+  profit_factor: number | null;
   tier_label?: string;
   risk_multiplier?: number;
   desk_score?: number;
