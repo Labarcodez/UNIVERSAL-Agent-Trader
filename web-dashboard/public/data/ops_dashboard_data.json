@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-12T13:49:15Z",
-  "generated_mt": "2026-12-12 06:49 MST",
+  "generated_utc": "2026-12-12T14:56:25Z",
+  "generated_mt": "2026-12-12 07:56 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -17,8 +17,9 @@
     "valid": true,
     "errors": [],
     "warnings": [
-      "stale heartbeat (> 3h = missed hourly cycles): F.R.I.D.A.Y, H.O.M.E.R, H.E.R.M.E.S",
-      "live-marks.json is 156 min old (as_of 2026-12-12T11:12:44Z); H.O.M.E.R must refresh before any new entry or guard check"
+      "stale heartbeat (> 3h = missed hourly cycles): J.A.R.V.I.S, F.R.I.D.A.Y, H.O.M.E.R, A.P.O.L.L.O, H.E.R.M.E.S",
+      "desk_heartbeat.json itself last updated 2026-12-12T11:26:15Z (> 3h ago): no bot has stamped since",
+      "live-marks.json is 223 min old (as_of 2026-12-12T11:12:44Z); H.O.M.E.R must refresh before any new entry or guard check"
     ]
   },
   "kpis": {
@@ -1541,12 +1542,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-12T14:00:00Z",
-        "at_mt": "Sat 2026-12-12 07:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
         "at_utc": "2026-12-12T15:00:00Z",
         "at_mt": "Sat 2026-12-12 08:00 MST",
         "routine": "weekend",
@@ -1573,6 +1568,12 @@
       {
         "at_utc": "2026-12-12T19:00:00Z",
         "at_mt": "Sat 2026-12-12 12:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-12T20:00:00Z",
+        "at_mt": "Sat 2026-12-12 13:00 MST",
         "routine": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle"
       }
