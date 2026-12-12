@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-12T00:18:46Z",
-  "generated_mt": "2026-12-11 17:18 MST",
+  "generated_utc": "2026-12-12T00:24:14Z",
+  "generated_mt": "2026-12-11 17:24 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -16,7 +16,9 @@
   "validation": {
     "valid": true,
     "errors": [],
-    "warnings": []
+    "warnings": [
+      "live-marks.json is 15 min old (as_of 2026-12-12T00:08:48Z); H.O.M.E.R must refresh before any new entry or guard check"
+    ]
   },
   "kpis": {
     "reference_equity_usd": 10000.0,
