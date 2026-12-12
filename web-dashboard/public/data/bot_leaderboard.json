@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "queue": "bot_leaderboard",
-  "rev": 13,
-  "updated_utc": "2026-12-12T07:17:13Z",
+  "rev": 14,
+  "updated_utc": "2026-12-12T08:16:23Z",
   "updated_by": "J.A.R.V.I.S (build_leaderboard.py)",
   "mode": "PAPER_ONLY",
   "policy": "ops/bot_rewards_policy.md v1.0 / risk_policy.md v0.3 \u00a710",
-  "marks_as_of_utc": "2026-12-12T07:16:51Z",
+  "marks_as_of_utc": "2026-12-12T08:16:21Z",
   "source_fingerprint": {
     "paper-trade-book.csv": "9c3581761d94f8d0d41f6120ff93d0145dacc5259ef1d1f40f9ee7428a8ae4ad",
-    "live-marks.json": "7712e6ddc56423e15e8bb9c2cb52b565147811215073a0f507a2fffcae253cdc"
+    "live-marks.json": "9ce2aa4882f175a0e9dfd25d9ff62bc8163429bbd5aa81ced8ae9eabdcda763c"
   },
   "reference_equity_usd": 10000.0,
   "sleeve_equity_usd": 2000.0,
