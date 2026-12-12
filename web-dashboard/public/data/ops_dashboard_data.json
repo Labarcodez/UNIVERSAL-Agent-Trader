@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-12T16:52:03Z",
-  "generated_mt": "2026-12-12 09:52 MST",
+  "generated_utc": "2026-12-12T19:56:58Z",
+  "generated_mt": "2026-12-12 12:56 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,15 +11,14 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 17
+    "leaderboard_rev": 18
   },
   "validation": {
     "valid": true,
     "errors": [],
     "warnings": [
       "stale heartbeat (> 3h = missed hourly cycles): J.A.R.V.I.S, F.R.I.D.A.Y, H.O.M.E.R, A.P.O.L.L.O, H.E.R.M.E.S",
-      "desk_heartbeat.json itself last updated 2026-12-12T11:26:15Z (> 3h ago): no bot has stamped since",
-      "live-marks.json is 339 min old (as_of 2026-12-12T11:12:44Z); H.O.M.E.R must refresh before any new entry or guard check"
+      "desk_heartbeat.json itself last updated 2026-12-12T11:26:15Z (> 3h ago): no bot has stamped since"
     ]
   },
   "kpis": {
@@ -1191,7 +1190,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 17,
+        "leaderboard_rev": 18,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1542,24 +1541,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-12T17:00:00Z",
-        "at_mt": "Sat 2026-12-12 10:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
-        "at_utc": "2026-12-12T18:00:00Z",
-        "at_mt": "Sat 2026-12-12 11:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
-        "at_utc": "2026-12-12T19:00:00Z",
-        "at_mt": "Sat 2026-12-12 12:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
         "at_utc": "2026-12-12T20:00:00Z",
         "at_mt": "Sat 2026-12-12 13:00 MST",
         "routine": "weekend",
@@ -1576,6 +1557,24 @@
         "at_mt": "Sat 2026-12-12 15:00 MST",
         "routine": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-12T23:00:00Z",
+        "at_mt": "Sat 2026-12-12 16:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-13T00:00:00Z",
+        "at_mt": "Sat 2026-12-12 17:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-13T01:00:00Z",
+        "at_mt": "Sat 2026-12-12 18:00 MST",
+        "routine": "overnight",
+        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
       }
     ],
     "gaps_over_75min": [],
