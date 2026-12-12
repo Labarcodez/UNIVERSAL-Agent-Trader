@@ -1,48 +1,7 @@
 import { RefreshCw } from 'lucide-react';
-import type { CryptoQuote, EquityQuote, LiveMarks } from '../types/live';
+import type { LiveMarks } from '../types/live';
+import { cryptoTick, equityTick, type Tick } from '../lib/quotes';
 import { ageMinutes, fmtMt, relative } from '../lib/time';
-
-interface Tick {
-  symbol: string;
-  price: number;
-  changePct: number | null;
-  tag: string;
-}
-
-function n(v: string | undefined): number | null {
-  if (v === undefined || v === '') return null;
-  const x = parseFloat(v);
-  return Number.isFinite(x) ? x : null;
-}
-
-function cryptoTick(q: CryptoQuote): Tick | null {
-  const mark = n(q.mark);
-  if (mark === null) return null;
-  const prev = n(q.prev_close);
-  return {
-    symbol: q.symbol.replace('-USD', ''),
-    price: mark,
-    changePct: prev ? ((mark - prev) / prev) * 100 : null,
-    tag: '24/7',
-  };
-}
-
-function equityTick(q: EquityQuote): Tick | null {
-  const reg = n(q.last_reg_trade);
-  const ext = n(q.last_ext_trade);
-  const regT = q.last_reg_trade_time ? Date.parse(q.last_reg_trade_time) : 0;
-  const extT = q.last_ext_trade_time ? Date.parse(q.last_ext_trade_time) : 0;
-  const useExt = ext !== null && extT > regT;
-  const price = useExt ? ext : reg;
-  if (price === null) return null;
-  const prev = n(q.official_prior_close);
-  return {
-    symbol: q.symbol,
-    price,
-    changePct: prev ? ((price - prev) / prev) * 100 : null,
-    tag: useExt ? 'EXT' : 'RTH',
-  };
-}
 
 function fmtPrice(p: number): string {
   return p >= 1000

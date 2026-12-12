@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "signals_queue",
-  "updated_utc": "2026-12-11T23:52:38Z",
-  "updated_by": "F.R.I.D.A.Y",
-  "rev": 4,
+  "updated_utc": "2026-12-12T00:27:55Z",
+  "updated_by": "J.A.R.V.I.S",
+  "rev": 5,
   "mode": "PAPER_ONLY",
   "stage": 1,
   "writers": [
@@ -594,6 +594,192 @@
       },
       "news_tag": "UNKNOWN",
       "notes": "F.R.I.D.A.Y catalyst watch: NKE FQ2 EPS est 0.37 reports Thu 2026-12-17 AFTER close (verified). Calendar item only; no setup. Event-risk only. News gate not run on this symbol (UNKNOWN)."
+    },
+    {
+      "id": "SIG-20261211-020",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "AVAX-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 5.6952,
+        "ask": 5.6973,
+        "mark": 5.69625,
+        "spread_bps": 3.69,
+        "change_vs_prev_close_pct": 0.28,
+        "dist_to_trigger_pct": 0.03,
+        "binance_funding_rate": -2.895e-05,
+        "quote_utc": "2026-12-12T00:27:18.415Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 5.698
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 5.698 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 5.6952/5.6973 mark 5.69625 (spread 3.69 bps, 0.03% to trigger); Binance AVAXUSDT last funding -0.00290% per 8h (shorts pay). Watch only - no order implied."
+    },
+    {
+      "id": "SIG-20261211-021",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "LINK-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 7.22332,
+        "ask": 7.22459,
+        "mark": 7.223955,
+        "spread_bps": 1.76,
+        "change_vs_prev_close_pct": -0.05,
+        "dist_to_trigger_pct": 0.62,
+        "binance_funding_rate": -1.73e-06,
+        "quote_utc": "2026-12-12T00:27:18.306Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 7.269
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 7.269 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 7.22332/7.22459 mark 7.223955 (spread 1.76 bps, 0.62% to trigger); Binance LINKUSDT last funding -0.00017% per 8h (shorts pay). Watch only - no order implied."
+    },
+    {
+      "id": "SIG-20261211-022",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "UNI-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 3.771457,
+        "ask": 3.772212,
+        "mark": 3.7718345,
+        "spread_bps": 2.0,
+        "change_vs_prev_close_pct": 0.03,
+        "dist_to_trigger_pct": 0.8,
+        "binance_funding_rate": 2.906e-05,
+        "quote_utc": "2026-12-12T00:27:18.22Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 3.802
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 3.802 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 3.771457/3.772212 mark 3.7718345 (spread 2.00 bps, 0.80% to trigger); Binance UNIUSDT last funding +0.00291% per 8h (longs pay). Watch only - no order implied."
+    },
+    {
+      "id": "SIG-20261211-023",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "BCH-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 188.03,
+        "ask": 188.2,
+        "mark": 188.115,
+        "spread_bps": 9.04,
+        "change_vs_prev_close_pct": -0.28,
+        "dist_to_trigger_pct": 2.18,
+        "binance_funding_rate": 3.364e-05,
+        "quote_utc": "2026-12-12T00:27:18.309Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 192.21
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 192.21 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 188.03/188.2 mark 188.115 (spread 9.04 bps, 2.18% to trigger); Binance BCHUSDT last funding +0.00336% per 8h (longs pay). Watch only - no order implied."
+    },
+    {
+      "id": "SIG-20261211-024",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "LTC-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 38.288,
+        "ask": 38.2981,
+        "mark": 38.29305,
+        "spread_bps": 2.64,
+        "change_vs_prev_close_pct": -0.96,
+        "dist_to_trigger_pct": 2.16,
+        "binance_funding_rate": 5.081e-05,
+        "quote_utc": "2026-12-12T00:27:18.408Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 39.12
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 39.12 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 38.288/38.2981 mark 38.29305 (spread 2.64 bps, 2.16% to trigger); Binance LTCUSDT last funding +0.00508% per 8h (longs pay). Watch only - no order implied."
+    },
+    {
+      "id": "SIG-20261211-025",
+      "created_utc": "2026-12-12T00:27:55Z",
+      "source_bot": "A.P.O.L.L.O",
+      "origin": "apollo_startup_scan_watchlist",
+      "seed_artifact": "/workspace/apollo-crypto/scan_1650/",
+      "session": "crypto_24_7_watch",
+      "ttl_utc": "2026-12-13T00:27:55Z",
+      "symbol": "INJ-USD",
+      "asset_class": "crypto",
+      "direction_bias": "long",
+      "side": "long",
+      "status": "watch",
+      "profile_hint": "AP-CRYPTO",
+      "strategy_tag": "AP-CRYPTO",
+      "metrics": {
+        "bid": 4.9348,
+        "ask": 4.9392,
+        "mark": 4.937,
+        "spread_bps": 8.91,
+        "change_vs_prev_close_pct": -0.31,
+        "dist_to_trigger_pct": 1.6,
+        "binance_funding_rate": -0.00013462,
+        "quote_utc": "2026-12-12T00:27:16.327Z"
+      },
+      "levels": {
+        "breakout_trigger_above": 5.016
+      },
+      "news_tag": "UNKNOWN",
+      "notes": "A.P.O.L.L.O 24/7 crypto watch: act only on a completed 5m close above 5.016 with fresh re-quote, spread <=50 bps cap and all playbook gates. RH 4.9348/4.9392 mark 4.937 (spread 8.91 bps, 1.60% to trigger); Binance INJUSDT last funding -0.01346% per 8h (shorts pay). Watch only - no order implied."
     }
   ],
   "schema_rev": 1

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-12T00:08:48Z",
+    "snapshotUtc": "2026-12-12T00:27:55Z",
     "csvSource": "claude/paper-trade-book.csv",
     "closedTradeCount": 0,
     "openTradeCount": 0,
@@ -39,7 +39,7 @@
       },
       {
         "id": "current",
-        "closedUtc": "2026-12-12T00:08:48Z",
+        "closedUtc": "2026-12-12T00:27:55Z",
         "symbol": "NOW",
         "batch": "—",
         "pnlUsd": 0,
@@ -459,6 +459,48 @@
       "kind": "equity",
       "thesis": "F.R.I.D.A.Y · neutral_event",
       "trigger": "prev close 34.09",
+      "status": "watch"
+    },
+    {
+      "symbol": "AVAX-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 5.698",
+      "status": "watch"
+    },
+    {
+      "symbol": "LINK-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 7.269",
+      "status": "watch"
+    },
+    {
+      "symbol": "UNI-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 3.802",
+      "status": "watch"
+    },
+    {
+      "symbol": "BCH-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 192.21",
+      "status": "watch"
+    },
+    {
+      "symbol": "LTC-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 39.12",
+      "status": "watch"
+    },
+    {
+      "symbol": "INJ-USD",
+      "kind": "crypto",
+      "thesis": "A.P.O.L.L.O · long",
+      "trigger": "breakout trigger above 5.016",
       "status": "watch"
     }
   ],

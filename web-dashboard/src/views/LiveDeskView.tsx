@@ -1,5 +1,6 @@
 import { HeartbeatPanel } from '../components/HeartbeatPanel';
 import { LeaderboardMini } from '../components/LeaderboardMini';
+import { RegimeStrip } from '../components/RegimeStrip';
 import { SignalsPanel } from '../components/SignalsPanel';
 import { StackBanner } from '../components/StackBanner';
 import type { DashboardData } from '../types/dashboard';
@@ -20,6 +21,7 @@ export function LiveDeskView({ data, feeds, errors, now }: Props) {
           Some feeds failed to load: {errors.join(' · ')}
         </p>
       )}
+      <RegimeStrip marks={feeds.marks} schedule={data.schedule} />
       <StackBanner now={now} schedule={data.schedule} />
       <SignalsPanel queue={feeds.signals} now={now} />
       <HeartbeatPanel feeds={feeds} now={now} />

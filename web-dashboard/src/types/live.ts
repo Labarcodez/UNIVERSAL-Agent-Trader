@@ -89,6 +89,15 @@ export interface EquityQuote {
   state?: string;
 }
 
+export interface FundingRate {
+  symbol: string;
+  last_funding_rate: string;
+  mark_price?: string;
+  index_price?: string;
+  next_funding_utc?: string;
+  sampled_utc?: string;
+}
+
 export interface LiveMarks {
   as_of_utc: string;
   mode?: string;
@@ -100,6 +109,7 @@ export interface LiveMarks {
     fetched_utc?: string;
     crypto?: CryptoQuote[];
     equity_etf?: EquityQuote[];
+    futures_funding?: { source?: string; note?: string; rates: FundingRate[] };
   };
 }
 

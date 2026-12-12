@@ -1,15 +1,15 @@
 {
-  "data_as_of_utc": "2026-12-12T00:08:48Z",
+  "data_as_of_utc": "2026-12-12T00:27:55Z",
   "files": {
-    "bot_leaderboard.json": "fad344b600c9b0a02179c1954cfb6357e0af8e57b78805af9b24e5b0c09d79f5",
+    "bot_leaderboard.json": "4baad473817d41aa0d09b7cba413efd818870d3b48a607860ff2b0b61ebb2d9e",
     "desk_heartbeat.json": "fff6e841dc684aac641f378e514ff61cbbb84b30258a1c6dec8553c4b764531f",
     "execution_log.json": "c9c26b830d34021a515dfb188e13a74323d0e8a22214cae16ce7dd46c9abbfca",
     "guard_checks.json": "33b7d4342740fd2584b3340b3933563a6b3d6ddeb2a364605cd27213e1af6729",
-    "live-marks.json": "6b444396481dda87d28db2c7f71d4bdb7e2e8c1a8a826332804dcce374a18030",
-    "ops_dashboard_data.json": "33620bfb4104ddc1618ba986cecbf3e8c2b4d2774d71f9ec77ca6a66bf4b962d",
+    "live-marks.json": "5048361b9d3421cafa0c93c806a03930d94ff954ceebdab5469af5e8ab4ef212",
+    "ops_dashboard_data.json": "b467a1676caaa10684b085f961d129186e32a11d784d74287898971044481ce8",
     "proposals_queue.json": "7a083b4703b6f627353b8a4f0ec6bfc9981a60b262af0fa328c5afbe1114a608",
     "risk_rulings.json": "3a16f920fe7abec1640ccc6a4a985e5ee16535289367ba3944408e4685f73e85",
-    "signals_queue.json": "19f1ec76b2220844cd51af1e0256c4922774cee8a7433fc75d08143c0b8e73b2"
+    "signals_queue.json": "859c2f62785ad282e00e55f7f939d0d9db869b743990086063eebb45ef55ac3d"
   },
   "source": "jarvis-desk/ops/sync_live_dashboard.py"
 }
