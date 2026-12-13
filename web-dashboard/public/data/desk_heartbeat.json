@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-13T01:17:13Z",
+  "updated_utc": "2026-12-13T02:12:16Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 33,
+  "rev": 35,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-13T01:17:13Z",
+      "last_seen_utc": "2026-12-13T02:12:16Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "overnight 18:06 MT desk cycle: marks refreshed, check-stops 0 open, HM-EXT skipped (23/5 closed), Track A skipped (not 20:00 run); 0 paper trades; PAPER_ONLY"
+      "last_note": "overnight 19:08 MT cycle: 0 open, 0 closed, no tier change"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -192,7 +192,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-13T01:17:13Z",
+      "last_seen_utc": "2026-12-13T02:12:16Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -201,7 +201,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "overnight 18:06 MT scan: 94 RH pairs, 59 eligible, 17 gated; 3 structure-qualified VWAP reclaims (AAVE 17:00, BCH 17:15, ORCA 17:30); AAVE size-check PASS but no recorded M.E.R.C.U.R.Y guard/V.E.R.O.N.I.C.A ruling, not opened; 0 proposals; PAPER_ONLY"
+      "last_note": "overnight 19:08 MT scan 59 unhalted, 16 gated; UNI held breakout size-check VETO; INJ/BTC VWAP reclaim size-check VETO; 0 paper trades"
     },
     {
       "name": "H.E.R.M.E.S",
