@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-13T02:12:16Z",
-  "updated_by": "J.A.R.V.I.S",
-  "rev": 35,
+  "updated_utc": "2026-12-18T22:24:02Z",
+  "updated_by": "P.L.A.T.O",
+  "rev": 41,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-13T02:12:16Z",
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "overnight 19:08 MT cycle: 0 open, 0 closed, no tier change"
+      "last_note": "Fri Dec 18 post-close + manager review + AH scan; 0 open/closed; thin AH pass"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -42,11 +42,12 @@
         "scans/2026-12-11-startup-scan.md"
       ],
       "output_queue": "ops/signals_queue.json",
-      "last_seen_utc": "2026-12-11T23:52:38Z",
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
-      "playbook": "ops/automation_flow.md"
+      "playbook": "ops/automation_flow.md",
+      "last_note": "Fri Dec 18 post-close/AH news scan via Perigon+Moomoo; no actionable AH catalyst"
     },
     {
       "name": "E.D.I.T.H",
@@ -109,14 +110,15 @@
         "research/validation_spec.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": null,
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": true,
       "batch_tags": [
         "PL"
       ],
-      "playbook": "research/strategy_prereg_v1.md"
+      "playbook": "research/strategy_prereg_v1.md",
+      "last_note": "Track A shadow check: prereg v1.1 still DRAFT awaiting K.A.R.E.N freeze; 0 shadow positions"
     },
     {
       "name": "M.E.R.C.U.R.Y",
@@ -160,12 +162,12 @@
         "live-marks.json"
       ],
       "output_queue": "ops/execution_log.json",
-      "last_seen_utc": "2026-12-12T07:17:13Z",
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/automation_flow.md",
-      "last_note": "overnight 00:09 MT: crypto scan 59 pairs, 0 proposals, 0 open"
+      "last_note": "Refreshed live-marks.json (RH crypto+equity + Binance funding); check-stops OK (0 open)"
     },
     {
       "name": "K.A.R.E.N",
@@ -192,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-13T02:12:16Z",
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -201,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "overnight 19:08 MT scan 59 unhalted, 16 gated; UNI held breakout size-check VETO; INJ/BTC VWAP reclaim size-check VETO; 0 paper trades"
+      "last_note": "24/7 crypto scan: broad rally (BTC +2.2%, ETH +6.2%, UNI +10.2%), funding normal; no A+ entry"
     },
     {
       "name": "H.E.R.M.E.S",
@@ -213,14 +215,15 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-11T23:50:48Z",
+      "last_seen_utc": "2026-12-18T22:24:02Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
         "HM-EXT"
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
-      "playbook": "research/hermes_extended_playbook.md"
+      "playbook": "research/hermes_extended_playbook.md",
+      "last_note": "Fri AH scan: thin tape/wide spreads; MU -6.2% reg post-earnings, -0.4% AH; pass"
     }
   ],
   "manager_sop": "ops/manager_loop.md"
