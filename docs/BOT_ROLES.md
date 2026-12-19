@@ -94,7 +94,7 @@ On 2026-12-19 the four desk routines were cut from 173 to 36 runs per week so th
 | **Evening 24/7 Crypto + 24h Market** | Daily around **8:00 PM** (includes the P.L.A.T.O Track A check) | A.P.O.L.L.O, H.E.R.M.E.S, P.L.A.T.O, H.O.M.E.R, J.A.R.V.I.S |
 | **Weekend 24/7 Crypto** | Sat–Sun around **9:00 AM** and **3:00 PM** | A.P.O.L.L.O → M.E.R.C.U.R.Y → V.E.R.O.N.I.C.A → H.O.M.E.R |
 
-> **Known drift:** [`claude/ops/manager_loop.md`](../claude/ops/manager_loop.md) §3 and the `schedule` block published in `dashboard_data.json` / `ops_dashboard_data.json` still describe the earlier hourly 24/7 cadence (173 runs/week). The table above is the schedule actually in force.
+This schedule is mirrored in [`claude/ops/manager_loop.md`](../claude/ops/manager_loop.md) §3, `claude/ops/pipeline_status.py`, and the `schedule` block published in `dashboard_data.json` / `ops_dashboard_data.json` (crons `15 6,14 * * 1-5`, `45 7,10,13 * * 1-5`, `0 20 * * *`, `0 9,15 * * 0,6`; all `CRON_TZ=America/Denver`).
 
 ---
 

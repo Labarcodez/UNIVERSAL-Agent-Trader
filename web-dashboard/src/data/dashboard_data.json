@@ -280,7 +280,7 @@
     {
       "id": "overnight",
       "label": "Overnight & Evening 24/7 Crypto + 24h Market",
-      "cron": "0 0-4,18-23 * * *",
+      "cron": "0 20 * * *",
       "days": [
         0,
         1,
@@ -290,26 +290,16 @@
         5,
         6
       ],
-      "window": "Hourly 6:00 PM – 4:00 AM MT, every day",
+      "window": "Daily 8:00 PM MT (includes the P.L.A.T.O Track A check)",
       "timesMt": [
-        "12:00 AM",
-        "1:00 AM",
-        "2:00 AM",
-        "3:00 AM",
-        "4:00 AM",
-        "6:00 PM",
-        "7:00 PM",
-        "8:00 PM",
-        "9:00 PM",
-        "10:00 PM",
-        "11:00 PM"
+        "8:00 PM"
       ],
-      "description": "Every night: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle"
+      "description": "Every evening: A.P.O.L.L.O spot crypto, H.E.R.M.E.S 24h-market cycle and P.L.A.T.O Track A check"
     },
     {
       "id": "weekday",
       "label": "Weekday Trading Desk Cycle",
-      "cron": "15 5,6,7,14,15,16,17 * * 1-5",
+      "cron": "15 6,14 * * 1-5",
       "days": [
         1,
         2,
@@ -317,22 +307,17 @@
         4,
         5
       ],
-      "window": "Mon–Fri :15 past 5–7 AM and 2–5 PM MT",
+      "window": "Mon–Fri 6:15 AM (pre-market) and 2:15 PM MT (post-close)",
       "timesMt": [
-        "5:15 AM",
         "6:15 AM",
-        "7:15 AM",
-        "2:15 PM",
-        "3:15 PM",
-        "4:15 PM",
-        "5:15 PM"
+        "2:15 PM"
       ],
-      "description": "Mon-Fri pre-market (5:15, 6:15, 7:15 AM) and post-close / after-hours (2:15–5:15 PM) reconciliation"
+      "description": "Mon-Fri pre-market scan (6:15 AM) and post-close reconciliation (2:15 PM)"
     },
     {
       "id": "intraday",
       "label": "Intraday Day-Trading Pipeline",
-      "cron": "45 7-13 * * 1-5",
+      "cron": "45 7,10,13 * * 1-5",
       "days": [
         1,
         2,
@@ -340,43 +325,28 @@
         4,
         5
       ],
-      "window": "Mon–Fri hourly :45, 7:45 AM – 1:45 PM MT",
+      "window": "Mon–Fri 7:45 AM, 10:45 AM and 1:45 PM MT",
       "timesMt": [
         "7:45 AM",
-        "8:45 AM",
-        "9:45 AM",
         "10:45 AM",
-        "11:45 AM",
-        "12:45 PM",
         "1:45 PM"
       ],
-      "description": "Mon-Fri hourly: ORB through power-hour / 0DTE flatten"
+      "description": "Mon-Fri intraday: post-open ORB/VWAP, midday guard/risk check, 1:45 PM flatten check"
     },
     {
       "id": "weekend",
       "label": "Weekend 24/7 Crypto Trading Cycle",
-      "cron": "0 5-17 * * 0,6",
+      "cron": "0 9,15 * * 0,6",
       "days": [
         0,
         6
       ],
-      "window": "Sat–Sun hourly, 5:00 AM – 5:00 PM MT",
+      "window": "Sat–Sun 9:00 AM and 3:00 PM MT",
       "timesMt": [
-        "5:00 AM",
-        "6:00 AM",
-        "7:00 AM",
-        "8:00 AM",
         "9:00 AM",
-        "10:00 AM",
-        "11:00 AM",
-        "12:00 PM",
-        "1:00 PM",
-        "2:00 PM",
-        "3:00 PM",
-        "4:00 PM",
-        "5:00 PM"
+        "3:00 PM"
       ],
-      "description": "Sat-Sun hourly: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets"
+      "description": "Sat-Sun: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets; every run refreshes marks and scans"
     }
   ],
   "positions": [],

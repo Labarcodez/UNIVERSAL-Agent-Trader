@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-19T12:53:00Z",
-  "generated_mt": "2026-12-19 05:53 MST",
+  "generated_utc": "2026-12-19T13:39:32Z",
+  "generated_mt": "2026-12-19 06:39 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -17,7 +17,7 @@
     "valid": true,
     "errors": [],
     "warnings": [
-      "stale heartbeat (> 3h = missed hourly cycles): F.R.I.D.A.Y"
+      "stale heartbeat (no stamp since the last due desk cycle, limit 10.9h): F.R.I.D.A.Y"
     ]
   },
   "kpis": {
@@ -1511,52 +1511,34 @@
   ],
   "schedule": {
     "timezone": "America/Denver (MST, UTC-07)",
-    "coverage": "true 24/7: one desk cycle every hour of every day (cron below, CRON_TZ=America/Denver)",
+    "coverage": "lean 24/7 schedule: 36 desk cycles per week across all sessions (cron below, CRON_TZ=America/Denver)",
     "routines": [
       {
         "id": "overnight",
         "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle",
-        "cron": "0 0-4,18-23 * * *",
-        "window": "Hourly 6:00 PM - 4:00 AM MT, daily"
+        "cron": "0 20 * * *",
+        "window": "Daily 8:00 PM MT (includes the P.L.A.T.O Track A check)"
       },
       {
         "id": "weekday",
         "label": "Weekday Trading Desk Cycle",
-        "cron": "15 5,6,7,14,15,16,17 * * 1-5",
-        "window": "Mon-Fri hourly :15 at 5-7 AM and 2-5 PM MT (pre-market + after-hours)"
+        "cron": "15 6,14 * * 1-5",
+        "window": "Mon-Fri 6:15 AM MT (pre-market) and 2:15 PM MT (post-close)"
       },
       {
         "id": "intraday",
         "label": "Intraday Day-Trading Pipeline",
-        "cron": "45 7-13 * * 1-5",
-        "window": "Mon-Fri hourly :45 from 7:45 AM to 1:45 PM MT"
+        "cron": "45 7,10,13 * * 1-5",
+        "window": "Mon-Fri 7:45 AM, 10:45 AM and 1:45 PM MT"
       },
       {
         "id": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle",
-        "cron": "0 5-17 * * 0,6",
-        "window": "Sat-Sun hourly 5:00 AM - 5:00 PM MT"
+        "cron": "0 9,15 * * 0,6",
+        "window": "Sat-Sun 9:00 AM and 3:00 PM MT"
       }
     ],
     "next_runs": [
-      {
-        "at_utc": "2026-12-19T13:00:00Z",
-        "at_mt": "Sat 2026-12-19 06:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
-        "at_utc": "2026-12-19T14:00:00Z",
-        "at_mt": "Sat 2026-12-19 07:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
-        "at_utc": "2026-12-19T15:00:00Z",
-        "at_mt": "Sat 2026-12-19 08:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
       {
         "at_utc": "2026-12-19T16:00:00Z",
         "at_mt": "Sat 2026-12-19 09:00 MST",
@@ -1564,19 +1546,204 @@
         "label": "Weekend 24/7 Crypto Trading Cycle"
       },
       {
-        "at_utc": "2026-12-19T17:00:00Z",
-        "at_mt": "Sat 2026-12-19 10:00 MST",
+        "at_utc": "2026-12-19T22:00:00Z",
+        "at_mt": "Sat 2026-12-19 15:00 MST",
         "routine": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle"
       },
       {
-        "at_utc": "2026-12-19T18:00:00Z",
-        "at_mt": "Sat 2026-12-19 11:00 MST",
+        "at_utc": "2026-12-20T03:00:00Z",
+        "at_mt": "Sat 2026-12-19 20:00 MST",
+        "routine": "overnight",
+        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
+      },
+      {
+        "at_utc": "2026-12-20T16:00:00Z",
+        "at_mt": "Sun 2026-12-20 09:00 MST",
         "routine": "weekend",
         "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-20T22:00:00Z",
+        "at_mt": "Sun 2026-12-20 15:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
+      },
+      {
+        "at_utc": "2026-12-21T03:00:00Z",
+        "at_mt": "Sun 2026-12-20 20:00 MST",
+        "routine": "overnight",
+        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
       }
     ],
-    "gaps_over_75min": [],
+    "gaps_over_75min": [
+      {
+        "from_utc": "2026-12-19T16:00:00Z",
+        "to_utc": "2026-12-19T22:00:00Z",
+        "minutes": 360
+      },
+      {
+        "from_utc": "2026-12-19T22:00:00Z",
+        "to_utc": "2026-12-20T03:00:00Z",
+        "minutes": 300
+      },
+      {
+        "from_utc": "2026-12-20T03:00:00Z",
+        "to_utc": "2026-12-20T16:00:00Z",
+        "minutes": 780
+      },
+      {
+        "from_utc": "2026-12-20T16:00:00Z",
+        "to_utc": "2026-12-20T22:00:00Z",
+        "minutes": 360
+      },
+      {
+        "from_utc": "2026-12-20T22:00:00Z",
+        "to_utc": "2026-12-21T03:00:00Z",
+        "minutes": 300
+      },
+      {
+        "from_utc": "2026-12-21T03:00:00Z",
+        "to_utc": "2026-12-21T13:15:00Z",
+        "minutes": 615
+      },
+      {
+        "from_utc": "2026-12-21T13:15:00Z",
+        "to_utc": "2026-12-21T14:45:00Z",
+        "minutes": 90
+      },
+      {
+        "from_utc": "2026-12-21T14:45:00Z",
+        "to_utc": "2026-12-21T17:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-21T17:45:00Z",
+        "to_utc": "2026-12-21T20:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-21T21:15:00Z",
+        "to_utc": "2026-12-22T03:00:00Z",
+        "minutes": 345
+      },
+      {
+        "from_utc": "2026-12-22T03:00:00Z",
+        "to_utc": "2026-12-22T13:15:00Z",
+        "minutes": 615
+      },
+      {
+        "from_utc": "2026-12-22T13:15:00Z",
+        "to_utc": "2026-12-22T14:45:00Z",
+        "minutes": 90
+      },
+      {
+        "from_utc": "2026-12-22T14:45:00Z",
+        "to_utc": "2026-12-22T17:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-22T17:45:00Z",
+        "to_utc": "2026-12-22T20:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-22T21:15:00Z",
+        "to_utc": "2026-12-23T03:00:00Z",
+        "minutes": 345
+      },
+      {
+        "from_utc": "2026-12-23T03:00:00Z",
+        "to_utc": "2026-12-23T13:15:00Z",
+        "minutes": 615
+      },
+      {
+        "from_utc": "2026-12-23T13:15:00Z",
+        "to_utc": "2026-12-23T14:45:00Z",
+        "minutes": 90
+      },
+      {
+        "from_utc": "2026-12-23T14:45:00Z",
+        "to_utc": "2026-12-23T17:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-23T17:45:00Z",
+        "to_utc": "2026-12-23T20:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-23T21:15:00Z",
+        "to_utc": "2026-12-24T03:00:00Z",
+        "minutes": 345
+      },
+      {
+        "from_utc": "2026-12-24T03:00:00Z",
+        "to_utc": "2026-12-24T13:15:00Z",
+        "minutes": 615
+      },
+      {
+        "from_utc": "2026-12-24T13:15:00Z",
+        "to_utc": "2026-12-24T14:45:00Z",
+        "minutes": 90
+      },
+      {
+        "from_utc": "2026-12-24T14:45:00Z",
+        "to_utc": "2026-12-24T17:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-24T17:45:00Z",
+        "to_utc": "2026-12-24T20:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-24T21:15:00Z",
+        "to_utc": "2026-12-25T03:00:00Z",
+        "minutes": 345
+      },
+      {
+        "from_utc": "2026-12-25T03:00:00Z",
+        "to_utc": "2026-12-25T13:15:00Z",
+        "minutes": 615
+      },
+      {
+        "from_utc": "2026-12-25T13:15:00Z",
+        "to_utc": "2026-12-25T14:45:00Z",
+        "minutes": 90
+      },
+      {
+        "from_utc": "2026-12-25T14:45:00Z",
+        "to_utc": "2026-12-25T17:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-25T17:45:00Z",
+        "to_utc": "2026-12-25T20:45:00Z",
+        "minutes": 180
+      },
+      {
+        "from_utc": "2026-12-25T21:15:00Z",
+        "to_utc": "2026-12-26T03:00:00Z",
+        "minutes": 345
+      },
+      {
+        "from_utc": "2026-12-26T03:00:00Z",
+        "to_utc": "2026-12-26T16:00:00Z",
+        "minutes": 780
+      },
+      {
+        "from_utc": "2026-12-26T16:00:00Z",
+        "to_utc": "2026-12-26T22:00:00Z",
+        "minutes": 360
+      },
+      {
+        "from_utc": "2026-12-26T22:00:00Z",
+        "to_utc": "2026-12-27T03:00:00Z",
+        "minutes": 300
+      }
+    ],
+    "planned_gaps_note": "gaps over 75 min are expected on the lean 36-run/week schedule",
     "session_mt": {
       "premarket": "02:00-07:30",
       "regular": "07:30-14:00",

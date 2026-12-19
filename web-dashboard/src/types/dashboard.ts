@@ -129,7 +129,7 @@ export interface DashboardData {
     /** cron-style days the routine runs (0 = Sunday), America/Denver calendar days */
     days?: number[];
     cron?: string;
-    /** compact human summary, e.g. "Hourly 6:00 PM – 4:00 AM MT, every day" */
+    /** compact human summary, e.g. "Daily 8:00 PM MT (includes the P.L.A.T.O Track A check)" */
     window?: string;
   }[];
   positions: Position[];

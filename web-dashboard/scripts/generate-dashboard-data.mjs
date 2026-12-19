@@ -83,52 +83,51 @@ function readOptionalJson(name) {
 }
 
 const hourLabel = (h, m) => String(h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM');
-const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 /**
- * The four live desk routines (CRON_TZ=America/Denver). Mirrors ops/pipeline_status.py ROUTINES and the
+ * The four live desk routines (CRON_TZ=America/Denver), lean 36 runs/week since 2026-12-19. Mirrors ops/pipeline_status.py ROUTINES and the
  * cron triggers; days use cron numbering (0 = Sun). Times are Mountain wall-clock, so DST (MST/MDT) is automatic.
  */
 const ROUTINES = [
   {
     id: 'overnight',
     label: 'Overnight & Evening 24/7 Crypto + 24h Market',
-    cron: '0 0-4,18-23 * * *',
+    cron: '0 20 * * *',
     days: [0, 1, 2, 3, 4, 5, 6],
     minute: 0,
-    hours: [...range(0, 4), ...range(18, 23)],
-    window: 'Hourly 6:00 PM – 4:00 AM MT, every day',
-    description: 'Every night: A.P.O.L.L.O spot crypto and H.E.R.M.E.S 24h-market cycle',
+    hours: [20],
+    window: 'Daily 8:00 PM MT (includes the P.L.A.T.O Track A check)',
+    description: 'Every evening: A.P.O.L.L.O spot crypto, H.E.R.M.E.S 24h-market cycle and P.L.A.T.O Track A check',
   },
   {
     id: 'weekday',
     label: 'Weekday Trading Desk Cycle',
-    cron: '15 5,6,7,14,15,16,17 * * 1-5',
+    cron: '15 6,14 * * 1-5',
     days: [1, 2, 3, 4, 5],
     minute: 15,
-    hours: [5, 6, 7, 14, 15, 16, 17],
-    window: 'Mon–Fri :15 past 5–7 AM and 2–5 PM MT',
-    description: 'Mon-Fri pre-market (5:15, 6:15, 7:15 AM) and post-close / after-hours (2:15–5:15 PM) reconciliation',
+    hours: [6, 14],
+    window: 'Mon–Fri 6:15 AM (pre-market) and 2:15 PM MT (post-close)',
+    description: 'Mon-Fri pre-market scan (6:15 AM) and post-close reconciliation (2:15 PM)',
   },
   {
     id: 'intraday',
     label: 'Intraday Day-Trading Pipeline',
-    cron: '45 7-13 * * 1-5',
+    cron: '45 7,10,13 * * 1-5',
     days: [1, 2, 3, 4, 5],
     minute: 45,
-    hours: range(7, 13),
-    window: 'Mon–Fri hourly :45, 7:45 AM – 1:45 PM MT',
-    description: 'Mon-Fri hourly: ORB through power-hour / 0DTE flatten',
+    hours: [7, 10, 13],
+    window: 'Mon–Fri 7:45 AM, 10:45 AM and 1:45 PM MT',
+    description: 'Mon-Fri intraday: post-open ORB/VWAP, midday guard/risk check, 1:45 PM flatten check',
   },
   {
     id: 'weekend',
     label: 'Weekend 24/7 Crypto Trading Cycle',
-    cron: '0 5-17 * * 0,6',
+    cron: '0 9,15 * * 0,6',
     days: [0, 6],
     minute: 0,
-    hours: range(5, 17),
-    window: 'Sat–Sun hourly, 5:00 AM – 5:00 PM MT',
-    description: 'Sat-Sun hourly: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets',
+    hours: [9, 15],
+    window: 'Sat–Sun 9:00 AM and 3:00 PM MT',
+    description: 'Sat-Sun: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets; every run refreshes marks and scans',
   },
 ];
 
