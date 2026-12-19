@@ -1,1 +1,2 @@
 id,batch,asset_class,symbol,side,status,opened_utc,closed_utc,entry,mark_or_exit,qty,pnl_usd,r,reason,pnl_pct,cum_pnl_usd,seq
+AP-001,AP-CRYPTO,crypto,ENA-USD,long,open,2026-12-19T19:11:56Z,,0.12779387,0.12704,5885.0563,-4.44,-0.178,open | tag=AP-CRYPTO | bot=A.P.O.L.L.O | stop=0.1238 | tp1=0.134 | risk_usd=25.00 | ref_entry=0.12773 | spread_bps=14.9 | proposal=TJ-AP-001,-0.590,,

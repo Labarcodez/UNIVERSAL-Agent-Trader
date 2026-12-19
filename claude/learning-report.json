@@ -1,0 +1,71 @@
+{
+  "generated_utc": "2026-12-19T19:13:23Z",
+  "mode": "ADVISORY_ONLY / PAPER_ONLY",
+  "min_trades_for_verdicts": 30,
+  "rewards_formula": {
+    "points_per_R": 1.0,
+    "calibration_weight": 2.0,
+    "reflection_bonus": 0.25,
+    "unreflected_penalty": 0.5,
+    "drawdown_penalty_per_10pct": 1.0,
+    "leverage_penalty": 0.5
+  },
+  "leaderboard": [
+    {
+      "bot": "A.P.O.L.L.O",
+      "points": 0.0,
+      "bankroll_usd": 2000.0
+    }
+  ],
+  "desk": {
+    "closed_journaled_trades": 0,
+    "scorecard": {
+      "trades": 0,
+      "verdict": "no closed journaled trades yet"
+    },
+    "calibration": {
+      "n": 0,
+      "verdict": "no stated probabilities yet"
+    },
+    "model": {
+      "status": "insufficient data",
+      "detail": "0 of 30 closed journaled trades; no model is fitted"
+    }
+  },
+  "bots": {
+    "A.P.O.L.L.O": {
+      "scorecard": {
+        "trades": 0,
+        "verdict": "no closed journaled trades yet"
+      },
+      "calibration": {
+        "n": 0,
+        "verdict": "no stated probabilities yet"
+      },
+      "rewards": {
+        "points": 0.0,
+        "breakdown": {
+          "results": 0.0,
+          "calibration": 0.0,
+          "reflections": 0.0,
+          "unreflected": -0.0,
+          "drawdown": -0.0,
+          "leverage": -0.0
+        },
+        "bankroll_usd": 2000.0,
+        "bankroll_change_pct": 0.0,
+        "status": "ok"
+      },
+      "risk_advice": "No measured edge yet, so there is nothing to scale. You may risk what you like; a size that makes each trade readable (about 0.1 to 0.5 percent of the $2000 sleeve, $2 to $10) keeps fees from dominating and one loss from ending the experiment.",
+      "model": {
+        "status": "insufficient data",
+        "detail": "0 of 30 closed journaled trades; no model is fitted"
+      },
+      "groups": "needs >= 10 trades",
+      "pending_reflections": [],
+      "recent_lessons": [],
+      "plans": 1,
+      "skips": 6
+    }
+  }
+}

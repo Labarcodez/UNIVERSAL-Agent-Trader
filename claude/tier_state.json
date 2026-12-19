@@ -1,0 +1,99 @@
+{
+  "bots": {
+    "A.P.O.L.L.O": {
+      "entered_from": null,
+      "last_audit": null,
+      "last_clearance": null,
+      "reason": "no prior state: evaluated over the full record",
+      "reasons": [
+        "no prior state: evaluated over the full record"
+      ],
+      "since_utc": "2026-12-11T23:33:43Z",
+      "tier": "TIER_1",
+      "trade_count_at_entry": 0,
+      "window": {
+        "known_violation_keys": [],
+        "open_baseline": {},
+        "since_utc": "2026-12-11T23:33:43Z",
+        "trade_count": 0
+      }
+    },
+    "A.T.H.E.N.A": {
+      "entered_from": null,
+      "last_audit": null,
+      "last_clearance": null,
+      "reason": "no prior state: evaluated over the full record",
+      "reasons": [
+        "no prior state: evaluated over the full record"
+      ],
+      "since_utc": "2026-12-11T23:33:43Z",
+      "tier": "TIER_1",
+      "trade_count_at_entry": 0,
+      "window": {
+        "known_violation_keys": [],
+        "open_baseline": {},
+        "since_utc": "2026-12-11T23:33:43Z",
+        "trade_count": 0
+      }
+    },
+    "H.E.R.M.E.S": {
+      "entered_from": null,
+      "last_audit": null,
+      "last_clearance": null,
+      "reason": "no prior state: evaluated over the full record",
+      "reasons": [
+        "no prior state: evaluated over the full record"
+      ],
+      "since_utc": "2026-12-11T23:33:43Z",
+      "tier": "TIER_1",
+      "trade_count_at_entry": 0,
+      "window": {
+        "known_violation_keys": [],
+        "open_baseline": {},
+        "since_utc": "2026-12-11T23:33:43Z",
+        "trade_count": 0
+      }
+    },
+    "P.L.A.T.O": {
+      "entered_from": null,
+      "last_audit": null,
+      "last_clearance": null,
+      "reason": "no prior state: evaluated over the full record",
+      "reasons": [
+        "no prior state: evaluated over the full record"
+      ],
+      "since_utc": "2026-12-11T23:33:43Z",
+      "tier": "TIER_1",
+      "trade_count_at_entry": 0,
+      "window": {
+        "known_violation_keys": [],
+        "open_baseline": {},
+        "since_utc": "2026-12-11T23:33:43Z",
+        "trade_count": 0
+      }
+    },
+    "V.I.S.I.O.N": {
+      "entered_from": null,
+      "last_audit": null,
+      "last_clearance": null,
+      "reason": "no prior state: evaluated over the full record",
+      "reasons": [
+        "no prior state: evaluated over the full record"
+      ],
+      "since_utc": "2026-12-11T23:33:43Z",
+      "tier": "TIER_1",
+      "trade_count_at_entry": 0,
+      "window": {
+        "known_violation_keys": [],
+        "open_baseline": {},
+        "since_utc": "2026-12-11T23:33:43Z",
+        "trade_count": 0
+      }
+    }
+  },
+  "note": "Written only by ops/build_leaderboard.py. Changes only when a bot changes tier. Do not hand-edit; use --record-clearance.",
+  "policy": "ops/bot_rewards_policy.md v1.0.1 section 3 (windowed demotion, written clearance for HALT, Red Team audit + 5 trades for Tier 0)",
+  "queue": "tier_state",
+  "reset_utc": "2026-12-11T23:33:43Z",
+  "schema_version": "1.0"
+}

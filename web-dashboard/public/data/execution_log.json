@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "execution_log",
-  "updated_utc": "2026-12-11T23:33:43Z",
-  "updated_by": "J.A.R.V.I.S",
-  "rev": 3,
+  "updated_utc": "2026-12-19T19:11:56Z",
+  "updated_by": "A.P.O.L.L.O via trade_engine.py",
+  "rev": 4,
   "mode": "PAPER_ONLY",
   "stage": 5,
   "writers": [
@@ -15,6 +15,28 @@
     "V.E.R.O.N.I.C.A",
     "J.A.R.V.I.S"
   ],
-  "note": "Empty: nothing has been logged through this bus. Desk P&L reset 2026-12-11T23:33:43Z; all pre-bus legacy trades archived in archive/legacy-pre-reset-20261211/.",
-  "items": []
+  "note": "Paper fills logged by ops/trade_engine.py (5 bps per-side slippage model).",
+  "items": [
+    {
+      "id": "EX-AP-001-ENTRY",
+      "logged_utc": "2026-12-19T19:11:56Z",
+      "proposal_id": "TJ-AP-001",
+      "trade_id": "AP-001",
+      "event": "entry",
+      "mode": "paper",
+      "bot": "A.P.O.L.L.O",
+      "symbol": "ENA-USD",
+      "side": "long",
+      "asset_class": "crypto",
+      "strategy_tag": "AP-CRYPTO",
+      "qty": 5885.0563,
+      "ref_price": 0.12773,
+      "fill_price": 0.12779387,
+      "slippage_bps": 5.0,
+      "stop": 0.1238,
+      "tp1": 0.134,
+      "risk_usd": 25.0,
+      "logged_by": "ops/trade_engine.py"
+    }
+  ]
 }

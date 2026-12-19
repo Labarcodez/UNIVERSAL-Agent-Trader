@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-19T18:30:20Z",
+  "as_of_utc": "2026-12-19T19:12:54Z",
   "mode": "paper only - no live orders",
   "reset": {
     "reset_utc": "2026-12-11T23:33:43Z",
@@ -15,98 +15,129 @@
     "crypto_pnl_usd": 0
   },
   "open_summary": {
-    "open_count": 0,
-    "unrealized_pnl_usd": 0
+    "open_count": 1,
+    "unrealized_pnl_usd": -4.44
   },
-  "total_pnl_usd": 0,
-  "total_unrealized_usd": 0,
+  "total_pnl_usd": -4.44,
+  "total_unrealized_usd": -4.44,
   "newly_scored_exits": [],
-  "open_positions": [],
-  "marks_refreshed_by": "A.P.O.L.L.O (E2E weekend crypto scan 11:26 MT; crypto reference quotes via read-only user-Robinhood-xai get_crypto_quotes + user-Binance USD-M predicted funding); equity_etf untouched",
+  "open_positions": [
+    {
+      "id": "AP-001",
+      "symbol": "ENA-USD",
+      "side": "long",
+      "entry": 0.12779387,
+      "qty": 5885.0563,
+      "stop": 0.1238,
+      "tp1": 0.134,
+      "time_stop_utc": null,
+      "live_bid": 0.12704,
+      "live_ask": 0.12722,
+      "mark_or_exit": 0.12704,
+      "unrealized_pnl_usd": -4.44,
+      "unrealized_pnl_pct": -0.59,
+      "r": -0.178,
+      "risk_usd": 25.0,
+      "dist_to_stop_pct": 2.617,
+      "dist_to_tp1_pct": 5.479,
+      "mark_source": "user-Robinhood-xai get_crypto_quotes bid (read-only)",
+      "mark_timestamp_utc": "2026-12-19T12:12:39.126-07:00"
+    }
+  ],
+  "marks_refreshed_by": "A.P.O.L.L.O (free-play scan 12:1x MT; crypto reference quotes + AP-001 ENA-USD mark via read-only user-Robinhood-xai get_crypto_quotes; Binance USD-M funding via user-Binance); equity_etf untouched",
   "quote_source": "user-Robinhood-xai (read-only get_crypto_quotes / get_equity_quotes); paper only - no live orders",
   "reference_quotes": {
-    "note": "Informational benchmark/watchlist quotes only; no open paper positions, so these do not affect P&L. Crypto marks refreshed Saturday Dec 19, 2026 11:30 AM MST (E2E weekend scan). equity_etf entries are unchanged from their own bid_time/trade times (not refreshed: equities closed).",
-    "fetched_utc": "2026-12-19T18:30:20.744Z",
+    "note": "Informational benchmark/watchlist quotes; ENA-USD is the one open paper position (AP-001). Crypto marks refreshed Sat Dec 19, 2026 12:12 MST via read-only user-Robinhood-xai get_crypto_quotes.",
+    "fetched_utc": "2026-12-19T19:12:54.000Z",
     "crypto": [
       {
         "symbol": "BTC-USD",
-        "bid": "46699.32",
-        "ask": "46702.6",
-        "mark": "46700.96",
+        "bid": "46900.82",
+        "ask": "46900.83",
+        "mark": "46900.825",
         "prev_close": "47039.79",
-        "updated_at": "2026-12-19T11:30:20.608-07:00",
+        "updated_at": "2026-12-19T12:12:37.319-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "ETH-USD",
-        "bid": "1537.54",
-        "ask": "1537.58",
-        "mark": "1537.56",
+        "bid": "1546.59",
+        "ask": "1546.6",
+        "mark": "1546.595",
         "prev_close": "1564.85",
-        "updated_at": "2026-12-19T11:30:20.49-07:00",
+        "updated_at": "2026-12-19T12:12:45.252-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "SOL-USD",
-        "bid": "59.5233",
-        "ask": "59.524",
-        "mark": "59.52365",
+        "bid": "59.756",
+        "ask": "59.758",
+        "mark": "59.757",
         "prev_close": "60.089",
-        "updated_at": "2026-12-19T11:30:20.493-07:00",
+        "updated_at": "2026-12-19T12:12:45.2-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "AVAX-USD",
-        "bid": "6.0784",
-        "ask": "6.07884",
-        "mark": "6.07862",
+        "bid": "6.09627",
+        "ask": "6.09639",
+        "mark": "6.09633",
         "prev_close": "6.150475",
-        "updated_at": "2026-12-19T11:30:20.342-07:00",
+        "updated_at": "2026-12-19T12:12:37.057-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LINK-USD",
-        "bid": "7.87466",
-        "ask": "7.87756",
-        "mark": "7.87611",
+        "bid": "7.89393",
+        "ask": "7.89546",
+        "mark": "7.894695",
         "prev_close": "7.97193",
-        "updated_at": "2026-12-19T11:30:20.491-07:00",
+        "updated_at": "2026-12-19T12:12:37.343-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "UNI-USD",
-        "bid": "4.44007",
-        "ask": "4.44281",
-        "mark": "4.44144",
+        "bid": "4.449237",
+        "ask": "4.450254",
+        "mark": "4.4497455",
         "prev_close": "4.43786",
-        "updated_at": "2026-12-19T11:30:20.334-07:00",
+        "updated_at": "2026-12-19T12:12:38.942-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "INJ-USD",
-        "bid": "5.0588",
-        "ask": "5.0641",
-        "mark": "5.06145",
+        "bid": "5.0517",
+        "ask": "5.0559",
+        "mark": "5.0538",
         "prev_close": "5.03397",
-        "updated_at": "2026-12-19T11:30:20.446-07:00",
+        "updated_at": "2026-12-19T12:12:37.374-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "BCH-USD",
-        "bid": "181.29",
-        "ask": "181.36",
-        "mark": "181.325",
+        "bid": "181.22",
+        "ask": "181.24",
+        "mark": "181.23",
         "prev_close": "187.3285",
-        "updated_at": "2026-12-19T11:30:20.647-07:00",
+        "updated_at": "2026-12-19T12:12:39.194-07:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LTC-USD",
-        "bid": "43.072",
-        "ask": "43.099",
-        "mark": "43.0855",
-        "prev_close": "43.3845",
-        "updated_at": "2026-12-19T11:30:20.481-07:00",
+        "bid": "43.1815",
+        "ask": "43.1963",
+        "mark": "43.1889",
+        "prev_close": "43.38995",
+        "updated_at": "2026-12-19T12:12:39.074-07:00",
+        "routing": "Exchange Routing"
+      },
+      {
+        "symbol": "ENA-USD",
+        "bid": "0.12704",
+        "ask": "0.12722",
+        "mark": "0.12713",
+        "prev_close": "0.123055",
+        "updated_at": "2026-12-19T12:12:39.126-07:00",
         "routing": "Exchange Routing"
       }
     ],
@@ -152,10 +183,11 @@
       }
     ],
     "binance_funding_8h": {
-      "BTCUSDT": "0.00009105",
+      "BTCUSDT": "0.00010000",
       "ETHUSDT": "0.00010000",
       "SOLUSDT": "0.00010000",
-      "UNIUSDT": "0.00007002"
+      "UNIUSDT": "0.00007002",
+      "ENAUSDT": "0.00005000"
     }
   }
 }
