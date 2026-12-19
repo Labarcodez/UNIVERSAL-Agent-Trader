@@ -2,6 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import type { LiveMarks } from '../types/live';
 import { cryptoTick, equityTick, type Tick } from '../lib/quotes';
 import { ageMinutes, fmtMt, relative } from '../lib/time';
+import { marksMissedCycle, type ScheduleItem } from '../lib/schedule';
 
 function fmtPrice(p: number): string {
   return p >= 1000
@@ -14,16 +15,18 @@ interface Props {
   now: number;
   loading: boolean;
   onRefresh: () => void;
+  schedule?: ScheduleItem[];
 }
 
-export function TickerStrip({ marks, now, loading, onRefresh }: Props) {
+export function TickerStrip({ marks, now, loading, onRefresh, schedule = [] }: Props) {
   const ticks: Tick[] = [
     ...(marks?.reference_quotes?.crypto ?? []).map(cryptoTick),
     ...(marks?.reference_quotes?.equity_etf ?? []).map(equityTick),
   ].filter((t): t is Tick => t !== null);
   const age = ageMinutes(marks?.as_of_utc, now);
-  // desk marks refresh every hour (24/7 cycles): only flag them stale once a full cycle has been missed (+15 min grace)
-  const stale = age !== null && age > 75;
+  // lean schedule (36 cycles/week): marks refresh once per desk cycle, so flag them stale only when they
+  // predate the last due scheduled cycle (planned gaps run up to ~13 h)
+  const stale = age !== null && marksMissedCycle(schedule, marks?.as_of_utc, now);
 
   return (
     <div className="border-b border-[var(--color-border)] bg-[#050810f2]">

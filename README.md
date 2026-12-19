@@ -18,6 +18,10 @@ Export of the "J.A.R.V.I.S. — UNIVERSAL FINANCIAL MARKET INTELLIGENCE" Claude 
 
 See `JARVIS_INSTRUCTIONS.md` for the full handoff workflow.
 
+## 12-bot desk — bot roles
+
+The desk now runs as **12 bots** on a 6-stage, file-backed pipeline. [`docs/BOT_ROLES.md`](docs/BOT_ROLES.md) documents the job of every bot: role and mandate, pipeline stage and file handoffs, markets and sessions, data feeds, and key rules. It also has the roster table, the pipeline overview, and the current routine schedule. Desk operating docs are in [`claude/ops/`](claude/ops/).
+
 ## Web dashboard
 
 Paper trading terminal (React + Vite): [`web-dashboard/`](web-dashboard/). After GitHub Pages is enabled for this repo, the live build is at [https://labarcodez.github.io/UNIVERSAL-Agent-Trader/](https://labarcodez.github.io/UNIVERSAL-Agent-Trader/).

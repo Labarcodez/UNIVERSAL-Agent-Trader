@@ -28,6 +28,7 @@ export default function App() {
       <div className="sticky top-0 z-50">
         <TickerStrip
           marks={feeds.marks}
+          schedule={data.schedule}
           now={now}
           loading={feedsLoading}
           onRefresh={refreshAll}

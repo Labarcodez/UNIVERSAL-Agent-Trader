@@ -62,7 +62,7 @@ export function PipelineView({ data }: { data: DashboardData }) {
 
         <GlassCard
           title="Live Automation Schedule"
-          subtitle="True 24/7 hourly coverage · America/Denver (MST/MDT, DST-aware) · paper only"
+          subtitle="Lean 24/7 schedule · 36 cycles/week · America/Denver (MST/MDT, DST-aware) · paper only"
         >
           <ul className="space-y-3">
             {data.schedule.map((item) => (

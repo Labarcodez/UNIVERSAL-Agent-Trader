@@ -105,3 +105,36 @@ export function fmtCountdown(ms: number): string {
   const p = (x: number) => String(x).padStart(2, '0');
   return h > 0 ? h + ':' + p(m) + ':' + p(s) : p(m) + ':' + p(s);
 }
+
+/**
+ * Most recent scheduled desk cycle that should already have finished (scheduled time + 30 min grace <= now).
+ * Null when the schedule is empty. Used to judge whether marks/heartbeats missed a cycle on the lean schedule.
+ */
+export function lastDueCycle(schedule: ScheduleItem[], now: number, graceMs = 30 * 60_000): number | null {
+  const today = denverParts(now);
+  let best: number | null = null;
+  for (let off = 0; off >= -8; off--) {
+    const cal = new Date(Date.UTC(today.y, today.mo - 1, today.d + off));
+    const dow = cal.getUTCDay();
+    for (const s of schedule) {
+      if (!(s.days ?? DAYS[s.id] ?? [0, 1, 2, 3, 4, 5, 6]).includes(dow)) continue;
+      for (const t of s.timesMt) {
+        const tm = parseTime(t);
+        if (!tm) continue;
+        const at = denverWallToEpoch(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), tm.h, tm.m);
+        if (at + graceMs <= now && (best === null || at > best)) best = at;
+      }
+    }
+  }
+  return best;
+}
+
+/** Marks are stale when they predate the last due desk cycle (minus 15 min cron jitter). */
+export function marksMissedCycle(schedule: ScheduleItem[], marksIso: string | null | undefined, now: number): boolean {
+  if (!marksIso) return false;
+  const m = Date.parse(marksIso);
+  if (Number.isNaN(m)) return false;
+  const due = lastDueCycle(schedule, now);
+  if (due === null) return (now - m) / 60_000 > 75;
+  return m < due - 15 * 60_000;
+}

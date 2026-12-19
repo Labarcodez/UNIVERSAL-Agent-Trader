@@ -278,17 +278,20 @@ def _mt(ts):
     return t.astimezone(MT).strftime("%Y-%m-%d %H:%M %Z") if t and isinstance(ts, str) and "T" in ts else ts
 
 # ===================== schedule (single source of truth for the 4 routines; mirrors the live cron triggers) =====================
-HB_STALE_SECONDS = 3 * 3600
+HB_STALE_SECONDS = 3 * 3600  # legacy hourly-cadence value; live checks use the schedule: see heartbeat_stale_seconds()
+# Lean 36-run/week schedule (cut from 173 on 2026-12-19 to save weekly usage). Planned gaps run up to 13 h 15 min.
 ROUTINES = [  # cron fields: minute, hours, dow (0=Sun). All CRON_TZ=America/Denver
-    {"id": "overnight", "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle", "cron": "0 0-4,18-23 * * *",
-     "minute": 15 * 0, "hours": list(range(0, 5)) + list(range(18, 24)), "dow": [0, 1, 2, 3, 4, 5, 6], "window": "Hourly 6:00 PM - 4:00 AM MT, daily"},
-    {"id": "weekday", "label": "Weekday Trading Desk Cycle", "cron": "15 5,6,7,14,15,16,17 * * 1-5",
-     "minute": 15, "hours": [5, 6, 7, 14, 15, 16, 17], "dow": [1, 2, 3, 4, 5], "window": "Mon-Fri hourly :15 at 5-7 AM and 2-5 PM MT (pre-market + after-hours)"},
-    {"id": "intraday", "label": "Intraday Day-Trading Pipeline", "cron": "45 7-13 * * 1-5",
-     "minute": 45, "hours": list(range(7, 14)), "dow": [1, 2, 3, 4, 5], "window": "Mon-Fri hourly :45 from 7:45 AM to 1:45 PM MT"},
-    {"id": "weekend", "label": "Weekend 24/7 Crypto Trading Cycle", "cron": "0 5-17 * * 0,6",
-     "minute": 0, "hours": list(range(5, 18)), "dow": [0, 6], "window": "Sat-Sun hourly 5:00 AM - 5:00 PM MT"},
+    {"id": "overnight", "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle", "cron": "0 20 * * *",
+     "minute": 0, "hours": [20], "dow": [0, 1, 2, 3, 4, 5, 6], "window": "Daily 8:00 PM MT (includes the P.L.A.T.O Track A check)"},
+    {"id": "weekday", "label": "Weekday Trading Desk Cycle", "cron": "15 6,14 * * 1-5",
+     "minute": 15, "hours": [6, 14], "dow": [1, 2, 3, 4, 5], "window": "Mon-Fri 6:15 AM MT (pre-market) and 2:15 PM MT (post-close)"},
+    {"id": "intraday", "label": "Intraday Day-Trading Pipeline", "cron": "45 7,10,13 * * 1-5",
+     "minute": 45, "hours": [7, 10, 13], "dow": [1, 2, 3, 4, 5], "window": "Mon-Fri 7:45 AM, 10:45 AM and 1:45 PM MT"},
+    {"id": "weekend", "label": "Weekend 24/7 Crypto Trading Cycle", "cron": "0 9,15 * * 0,6",
+     "minute": 0, "hours": [9, 15], "dow": [0, 6], "window": "Sat-Sun 9:00 AM and 3:00 PM MT"},
 ]
+RUNS_PER_WEEK = sum(len(r["hours"]) * len(r["dow"]) for r in ROUTINES)   # 36
+GRACE = dt.timedelta(minutes=30)   # cron jitter (+/-15 min) + run time before a cycle counts as missed
 NYSE_HOLIDAYS = {  # approximate full-day closures (early closes ignored)
     "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
     "2027-09-06", "2027-11-25", "2027-12-24"}
@@ -314,9 +317,40 @@ def next_runs(now, n=6):
             for t, r in _cron_runs(now)[:n]]
 
 def schedule_gaps(now):
+    """Planned gaps between consecutive lean-schedule cycles longer than 75 min (informational, expected on 36 runs/week)."""
     runs = [t for t, _ in _cron_runs(now, days=8)]
     return [{"from_utc": a.strftime("%Y-%m-%dT%H:%M:%SZ"), "to_utc": b.strftime("%Y-%m-%dT%H:%M:%SZ"), "minutes": int((b - a).total_seconds() // 60)}
             for a, b in zip(runs, runs[1:]) if (b - a).total_seconds() > 75 * 60]
+
+def _cron_runs_between(start, end):
+    out = []
+    base = start.astimezone(MT).date()
+    days = (end.astimezone(MT).date() - base).days + 1
+    for off in range(days):
+        d = base + dt.timedelta(days=off)
+        cron_dow = (d.weekday() + 1) % 7
+        for r in ROUTINES:
+            if cron_dow not in r["dow"]:
+                continue
+            for h in r["hours"]:
+                t = dt.datetime(d.year, d.month, d.day, h, r["minute"], tzinfo=MT).astimezone(UTC)
+                if start <= t <= end:
+                    out.append(t)
+    return sorted(set(out))
+
+def last_due_run(now):
+    """Most recent scheduled cycle that should already have finished (scheduled time + GRACE <= now)."""
+    runs = _cron_runs_between(now - dt.timedelta(days=9), now - GRACE)
+    return runs[-1] if runs else None
+
+def heartbeat_stale_seconds(now=None):
+    """Heartbeat is stale once the most recent due desk cycle (minus jitter) is newer than the stamp:
+    threshold = seconds since that cycle + 15 min jitter. Adapts to the lean schedule's 30 min - 13 h gaps."""
+    now = now or dt.datetime.now(UTC)
+    due = last_due_run(now)
+    if due is None:
+        return 14 * 3600
+    return (now - due).total_seconds() + 15 * 60
 
 def next_regular_session(now):
     """Next 9:30 ET (7:30 MT) weekday open that is not an NYSE holiday; 'open now' while 9:30-16:00 ET."""
@@ -460,10 +494,11 @@ def build_dashboard(out, book, marks, lb, data, hb, now):
                                "daily_loss_halt_usd": -100.0, "rolling_5d_cut_usd": -250.0, "max_dd_halt_usd": -500.0}},
         "roster": roster,
         "schedule": {"timezone": "America/Denver (%s, UTC%s)" % (now.astimezone(MT).strftime("%Z"), now.astimezone(MT).strftime("%z")[:3]),
-                     "coverage": "true 24/7: one desk cycle every hour of every day (cron below, CRON_TZ=America/Denver)",
+                     "coverage": "lean 24/7 schedule: %d desk cycles per week across all sessions (cron below, CRON_TZ=America/Denver)" % RUNS_PER_WEEK,
                      "routines": [{k: r[k] for k in ("id", "label", "cron", "window")} for r in ROUTINES],
                      "next_runs": next_runs(now, 6),
                      "gaps_over_75min": schedule_gaps(now),
+                     "planned_gaps_note": "gaps over 75 min are expected on the lean 36-run/week schedule",
                      "session_mt": {"premarket": "02:00-07:30", "regular": "07:30-14:00", "after_hours": "14:00-18:00",
                                     "rl1_entry_cutoff": "13:00", "losing_0dte_exit": "12:00", "all_0dte_flat": "13:00", "rl1_flatten": "13:55"},
                      "next_regular_session": next_regular_session(now),
@@ -504,6 +539,7 @@ def main():
                 if not os.path.exists(os.path.join(DESK, a)): warn("heartbeat: artifact not found for " + b["name"] + ": " + a)
         stale_hb = []
         now0 = dt.datetime.now(UTC)
+        hb_limit = heartbeat_stale_seconds(now0)
         for b in bots:
             ls = b.get("last_seen_utc")
             if not ls:
@@ -511,13 +547,13 @@ def main():
             t = parse_ts(ls)
             if t is None:
                 err("desk_heartbeat.json: " + str(b.get("name")) + " last_seen_utc " + repr(ls) + " is not ISO-8601")
-            elif (now0 - t).total_seconds() > HB_STALE_SECONDS:
+            elif (now0 - t).total_seconds() > hb_limit:
                 stale_hb.append(str(b.get("name")))
         if stale_hb:
-            warn("stale heartbeat (> %dh = missed hourly cycles): %s" % (HB_STALE_SECONDS // 3600, ", ".join(stale_hb)))
+            warn("stale heartbeat (no stamp since the last due desk cycle, limit %.1fh): %s" % (hb_limit / 3600, ", ".join(stale_hb)))
         hbt = parse_ts(hb.get("updated_utc"))
-        if hbt is not None and (now0 - hbt).total_seconds() > HB_STALE_SECONDS:
-            warn("desk_heartbeat.json itself last updated %s (> %dh ago): no bot has stamped since" % (hb.get("updated_utc"), HB_STALE_SECONDS // 3600))
+        if hbt is not None and (now0 - hbt).total_seconds() > hb_limit:
+            warn("desk_heartbeat.json itself last updated %s (> %.1fh ago, before the last due desk cycle): no bot has stamped since" % (hb.get("updated_utc"), hb_limit / 3600))
     else:
         bots = []
         stale_hb = []
@@ -619,7 +655,7 @@ def main():
         if inflight and age > 60:
             escalate.append({"level": "P0", "why": "stale marks (>60s) with a proposal in flight - integrity breaker", "ref": "live-marks.json"})
         elif book.get("open") and age > 3600:
-            escalate.append({"level": "P1", "why": "open positions but marks are %d min old (> 1 missed hourly cycle): stops cannot be trusted - refresh via H.O.M.E.R" % (age // 60), "ref": "live-marks.json"})
+            escalate.append({"level": "P1", "why": "open positions but marks are %d min old (> 60 min): stops cannot be trusted - refresh via H.O.M.E.R" % (age // 60), "ref": "live-marks.json"})
         elif age > (900 if book.get("open") else 3900):
             warn("live-marks.json is " + str(age // 60) + " min old (as_of " + str(marks.get("as_of_utc")) + "); H.O.M.E.R must refresh before any new entry or guard check")
     if expired_sigs: warn("signals past ttl but not marked expired: " + ", ".join(expired_sigs))

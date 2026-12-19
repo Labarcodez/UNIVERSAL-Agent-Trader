@@ -55,7 +55,7 @@ Every queue file shares the envelope: `schema_version` (`"1.0"`), `queue` (= fil
 
 ## 5. Anti-spam & escalation (file-first)
 
-**Default: write JSON and stay quiet.** Bots do not message each other or J.A.R.V.I.S for routine handoffs; the next stage reads the file on its run, and J.A.R.V.I.S polls with `pipeline_status.py` (every hourly desk cycle, 24/7: see `manager_loop.md` §3) and batches everything into one digest.
+**Default: write JSON and stay quiet.** Bots do not message each other or J.A.R.V.I.S for routine handoffs; the next stage reads the file on its run, and J.A.R.V.I.S polls with `pipeline_status.py` (on every scheduled desk cycle, 36 per week on the lean schedule: see `manager_loop.md` §3) and batches everything into one digest.
 
 **Wake J.A.R.V.I.S immediately (SendToAgent, priority true) only for:**
 | Trigger | Sender | Example |
@@ -76,7 +76,8 @@ Everything else (new watch signals, normal PASS/FAIL, P2 spread warnings, routin
 | Proposals | Expire after 30 min in `pending_guard` or 60 min after guard PASS (RL-1/RL-X); H.O.M.E.R re-quotes regardless |
 | Guard on open positions | Re-run at each J.A.R.V.I.S poll; RL-1 flatten 15:55 ET (13:55 MST); crypto/RL-X at exact `time_stop_utc` |
 | Marks | H.O.M.E.R refreshes `live-marks.json` before each poll and any Stage 3/5 step; `pipeline_status.py` warns at >15 min and raises P0 at >60 s if a proposal is in flight |
-| Heartbeat | Each bot stamps `last_seen_utc` on its own row after a run |
+| Heartbeat | Each bot stamps `last_seen_utc` on its own row after a run; `pipeline_status.py` flags a stamp older than the last due scheduled cycle (+15 min jitter) |
+| Desk cycles | Lean schedule, 36 runs/week (`manager_loop.md` §3): Mon-Fri 6:15 AM, 7:45 AM, 10:45 AM, 1:45 PM, 2:15 PM; daily 8:00 PM; Sat-Sun 9:00 AM, 3:00 PM (MT) |
 
 ## 7. Current seed state (2026-12-11)
 
@@ -93,3 +94,4 @@ Everything else (new watch signals, normal PASS/FAIL, P2 spread warnings, routin
 | --- | --- | --- |
 | 2026-12-11 | v1.0 | Initial 6-stage file-backed bus, schemas, escalation rules; `pipeline_status.py` validator. |
 | 2026-12-11 | v1.1 | 12 bots (+A.P.O.L.L.O, H.E.R.M.E.S); options caps from policy §1.1; tiered sizing via `bot_rewards_policy.md`; Stage 6 review now recomputes `bot_leaderboard.json` and writes `dashboard_data.json`. Tier demotions to Tier 0/HALT escalate P1 to J.A.R.V.I.S. |
+| 2026-12-19 | v1.2 | Cadence references synced to the lean 36-run/week schedule. |

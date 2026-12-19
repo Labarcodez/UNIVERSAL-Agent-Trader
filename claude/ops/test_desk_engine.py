@@ -572,18 +572,28 @@ class T5cOpsRegressions(unittest.TestCase):
         _, warns = self._signals([base, dict(base, id="S2", source_bot="H.E.R.M.E.S")]); self.assertEqual(warns, [])   # two bots may watch one name
         errs, _ = self._signals([dict(base, asset_class="stock", symbol="TSLA", direction_bias="short")]); self.assertEqual(errs, [])  # equity shorts are legal watches
 
-    def test_schedule_is_true_24_7_and_dst_aware(self):
-        now = dt.datetime(2026, 12, 12, 1, 3, tzinfo=dt.timezone.utc)                  # Fri 6:03 PM MST
+    def test_schedule_is_lean_36_per_week_and_dst_aware(self):
+        utc = dt.timezone.utc
+        now = dt.datetime(2026, 12, 19, 13, 40, tzinfo=utc)                            # Sat 6:40 AM MST
         runs = PS.next_runs(now, 3)
-        self.assertEqual([r["at_utc"] for r in runs], ["2026-12-12T02:00:00Z", "2026-12-12T03:00:00Z", "2026-12-12T04:00:00Z"])
-        self.assertEqual(runs[0]["routine"], "overnight"); self.assertTrue(runs[0]["at_mt"].endswith("MST"))
-        for start in (now, dt.datetime(2027, 1, 20, 12, 0, tzinfo=dt.timezone.utc), dt.datetime(2027, 7, 1, 12, 0, tzinfo=dt.timezone.utc)):
-            self.assertEqual(PS.schedule_gaps(start), [], start)                      # never more than 75 minutes between desk cycles
-        mdt = PS.next_runs(dt.datetime(2027, 7, 1, 12, 0, tzinfo=dt.timezone.utc), 1)[0]
+        self.assertEqual([r["at_utc"] for r in runs], ["2026-12-19T16:00:00Z", "2026-12-19T22:00:00Z", "2026-12-20T03:00:00Z"])
+        self.assertEqual([r["routine"] for r in runs], ["weekend", "weekend", "overnight"]); self.assertTrue(runs[0]["at_mt"].endswith("MST"))
+        mon = PS.next_runs(dt.datetime(2026, 12, 21, 12, 0, tzinfo=utc), 7)             # Mon 5:00 AM MST
+        self.assertEqual([r["at_mt"].split()[2] for r in mon], ["06:15", "07:45", "10:45", "13:45", "14:15", "20:00", "06:15"])
+        self.assertEqual(PS.RUNS_PER_WEEK, 36)
+        # spring-forward Sun 2027-03-14 and fall-back Sun 2026-11-01: wall-clock times stay put, UTC shifts
+        self.assertEqual(PS.next_runs(dt.datetime(2027, 3, 14, 8, 0, tzinfo=utc), 1)[0]["at_utc"], "2027-03-14T15:00:00Z")   # 9:00 MDT
+        self.assertEqual(PS.next_runs(dt.datetime(2026, 11, 1, 8, 0, tzinfo=utc), 1)[0]["at_utc"], "2026-11-01T16:00:00Z")   # 9:00 MST
+        mdt = PS.next_runs(dt.datetime(2027, 7, 1, 12, 0, tzinfo=utc), 1)[0]
         self.assertTrue(mdt["at_mt"].endswith("MDT"))                                  # summer wall-clock label flips to MDT
         crons = {r["id"]: r["cron"] for r in PS.ROUTINES}
-        self.assertEqual(crons, {"overnight": "0 0-4,18-23 * * *", "weekday": "15 5,6,7,14,15,16,17 * * 1-5",
-                                 "intraday": "45 7-13 * * 1-5", "weekend": "0 5-17 * * 0,6"})
+        self.assertEqual(crons, {"overnight": "0 20 * * *", "weekday": "15 6,14 * * 1-5",
+                                 "intraday": "45 7,10,13 * * 1-5", "weekend": "0 9,15 * * 0,6"})
+        # heartbeat staleness follows the schedule: Sat 6:40 AM MST, last due cycle is Fri 8:00 PM MST
+        self.assertEqual(PS.last_due_run(now), dt.datetime(2026, 12, 19, 3, 0, tzinfo=utc))
+        self.assertAlmostEqual(PS.heartbeat_stale_seconds(now) / 3600, 10.667 + 0.25, places=2)
+        just_after = dt.datetime(2026, 12, 19, 16, 20, tzinfo=utc)                      # 20 min after Sat 9:00: not due yet
+        self.assertEqual(PS.last_due_run(just_after), dt.datetime(2026, 12, 19, 3, 0, tzinfo=utc))
 
     def test_next_regular_session_is_computed_not_hardcoded(self):
         utc = dt.timezone.utc
