@@ -99,6 +99,15 @@ python3 claude/ops/build_leaderboard.py --dry-run --print      # compute and sho
 - Limits (FACT): the first row's decision stands, even if a later re-check at a different spread would have decided differently. Change any level by any amount, or wait 24 hours, and it is a new row. `shadow_ledger.py log` (manual add) is not de-duplicated, so use it deliberately.
 - Tests: `python3 claude/ops/test_shadow_wiring.py` (13 tests; four of the six new ones fail on the old code).
 
+**3.12 The dashboard is now live and has a Profit Calendar (`web-dashboard/`).**
+- Why it was not live (FACT): the page re-read files baked into the last GitHub Pages deploy, so it changed only after a push to `main` and a redeploy, and the desk runs about 36 times a week.
+- Now: desk JSON is read straight from `raw.githubusercontent.com/.../main/web-dashboard/public/data/` (GitHub caches it up to 5 minutes), falling back to the deployed copy with a visible banner; only files whose sha changed in `manifest.json` are refetched. Crypto prices come from Coinbase public tickers in the browser every 15 seconds; the badge says LIVE PRICES only when the newest quote is under 30 seconds old. Equities are desk marks, labelled with their age. A badge shows desk-data age (fresh up to 90 minutes, aging up to 6 hours, then stale). **Desk-side data is still only as fresh as the desk's last push: the desk must keep running `sync_live_dashboard.py --in-repo` at the end of each cycle.**
+- Profit Calendar tab: realized paper P&L per America/Denver day = sum of `pnl_usd` of closed rows by `closed_utc`; open positions are shown separately as unrealized (crypto marked from the live price). It reads `claude/paper-trade-book.csv` from `main`. Rows that are malformed, have an unknown side, a duplicate id, a close before the reset, or a close more than a day in the future are not counted and are reported on the page. A reconciliation line checks daily sum = closed-row sum = last `cum_pnl_usd`. **The book is header-only, so every day reads $0.00 until the first paper trade closes; nothing on the page is invented.**
+- H.O.M.E.R: keep `side` as `long` or `short` and `closed_utc` as ISO UTC (`2026-12-19T15:04:05Z`) in the book; anything else is shown as malformed.
+- Tests: `node --experimental-strip-types --test web-dashboard/src/lib/dailyPnl.test.mjs` (13). Checked in headless Chrome (raw GitHub and Coinbase both load, no CORS errors). Not checked on a phone or with a real closed trade.
+- Review (independent, read-only) found two blocking bugs, both fixed: a transient GitHub failure could pin an old local copy while the badge said fresh; and a changed `dashboard_data.json` shape on `main` could blank the page.
+- Known limits: GitHub caches raw files up to 5 minutes; each open tab makes about 36 Coinbase calls a minute; the deployed Pages build still redeploys on every data push (harmless).
+
 ## 4. What the desk should do differently starting now
 
 1. Run **every** candidate ticket through `size-check`, including the ones you expect to be vetoed. The vetoes are the data.

@@ -163,4 +163,23 @@ export interface LiveFeeds {
   leaderboard: Leaderboard | null;
   ops: OpsDashboard | null;
   execution: QueueEnvelope<Record<string, Json>> | null;
+  /** Raw text of claude/paper-trade-book.csv from the repo's main branch (null until fetched). Shared contract for the live layer and the profit calendar. */
+  book: string | null;
 }
+
+/** Browser-fetched live prices (crypto only), keyed by base symbol such as 'BTC'. ts = epoch ms of the quote. */
+export type LivePrices = Record<string, { price: number; ts: number }>;
+
+/** Where a feed's bytes came from: GitHub raw (fresh from main) or the local ./data/ copy baked into the deploy. */
+export type FeedOrigin = 'raw' | 'local';
+
+export interface FeedMeta {
+  source: FeedOrigin;
+  /** epoch ms when the browser fetched this feed */
+  fetchedAt: number;
+}
+
+/** Per-feed provenance, keyed by LiveFeeds key (marks, signals, ..., book). Missing key = never fetched. */
+export type FeedMetaMap = Partial<Record<keyof LiveFeeds, FeedMeta>>;
+
+export type PriceStatus = 'idle' | 'ok' | 'backoff';
