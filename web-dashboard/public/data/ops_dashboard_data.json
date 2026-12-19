@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-19T05:19:23Z",
-  "generated_mt": "2026-12-18 22:19 MST",
+  "generated_utc": "2026-12-19T06:16:27Z",
+  "generated_mt": "2026-12-18 23:16 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,7 +11,7 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 33
+    "leaderboard_rev": 34
   },
   "validation": {
     "valid": true,
@@ -1189,7 +1189,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 33,
+        "leaderboard_rev": 34,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1324,7 +1324,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-19T05:19:21Z"
+      "last_seen_utc": "2026-12-19T06:16:25Z"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -1406,7 +1406,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-19T05:19:21Z"
+      "last_seen_utc": "2026-12-19T06:16:25Z"
     },
     {
       "name": "M.E.R.C.U.R.Y",
@@ -1454,7 +1454,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-19T05:19:21Z"
+      "last_seen_utc": "2026-12-19T06:16:25Z"
     },
     {
       "name": "K.A.R.E.N",
@@ -1488,7 +1488,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-19T05:19:21Z"
+      "last_seen_utc": "2026-12-19T06:16:25Z"
     },
     {
       "name": "H.E.R.M.E.S",
@@ -1506,7 +1506,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-19T05:19:21Z"
+      "last_seen_utc": "2026-12-19T06:16:25Z"
     }
   ],
   "schedule": {
@@ -1540,12 +1540,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-19T06:00:00Z",
-        "at_mt": "Fri 2026-12-18 23:00 MST",
-        "routine": "overnight",
-        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
-      },
-      {
         "at_utc": "2026-12-19T07:00:00Z",
         "at_mt": "Sat 2026-12-19 00:00 MST",
         "routine": "overnight",
@@ -1574,6 +1568,12 @@
         "at_mt": "Sat 2026-12-19 04:00 MST",
         "routine": "overnight",
         "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
+      },
+      {
+        "at_utc": "2026-12-19T12:00:00Z",
+        "at_mt": "Sat 2026-12-19 05:00 MST",
+        "routine": "weekend",
+        "label": "Weekend 24/7 Crypto Trading Cycle"
       }
     ],
     "gaps_over_75min": [],
