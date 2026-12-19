@@ -1,4 +1,4 @@
-"""Paper trading engine: open, mark, close with gate integration."""
+"""Paper trading engine: open, mark, close. No trading gate: the caller decides what to trade."""
 from __future__ import annotations
 
 import uuid
@@ -8,8 +8,6 @@ from typing import Optional
 
 from jarvis.book import load_book, recompute_cum_seq, save_book
 from jarvis.dashboard import build_snapshot, write_snapshot
-from jarvis.gate_client import check_proposed, run_risk_batch
-from jarvis.metrics import compute_metrics
 from jarvis.models import DeskConfig, ProposedTrade, TradeRecord
 from jarvis.pnl import realized_pnl, r_multiple
 
@@ -24,61 +22,12 @@ class PaperTradingEngine:
     ) -> None:
         self.book_path = book_path
         self.config = config or DeskConfig()
-        from jarvis.gate_client import _gate
-
-        base = dict(_gate.DEFAULT_POLICY)
-        base["desk_gates"] = False  # legacy pre-reset engine: plain risk_policy.md checks (desk net-R:R/cost-drag gates are opt-in)
-        base.update(policy or {})
-        self.policy = base
+        self.policy = dict(policy or {})
         self.snapshot_path = snapshot_path or Path("state/dashboard_snapshot.json")
         self.trades = load_book(book_path) if book_path.exists() else []
         self.activity: list[str] = []
 
-    def _open_trades_gate_view(self) -> list[dict]:
-        out = []
-        for t in self.trades:
-            if t.status != "open":
-                continue
-            if t.batch == "RC-1":
-                risk = 0.03 * t.entry * t.qty
-            elif t.batch == "RL-X":
-                risk = min(10.0, abs(t.entry * 0.02 * t.qty))
-            else:
-                risk = min(25.0, abs(t.entry * 0.015 * t.qty))
-            out.append({
-                "symbol": t.symbol,
-                "risk_usd": risk,
-                "asset_class": t.asset_class,
-                "sector": "",
-                "correlation_group": "rc1_crypto" if t.batch == "RC-1" else "",
-            })
-        return out
-
-    def propose_open(self, proposal: ProposedTrade, *, skip_gate: bool = False) -> GateResult:
-        from jarvis.models import GateResult
-
-        if skip_gate:
-            return GateResult(verdict="PASS", reasons=[], warnings=["gate skipped"])
-        return check_proposed(proposal, self._policy_with_portfolio(), self._open_trades_gate_view())
-
-    def _policy_with_portfolio(self) -> dict:
-        metrics = compute_metrics(self.trades, self.config)
-        closed = [t for t in self.trades if t.status == "closed"]
-        peak = self.config.equity
-        for t in sorted(closed, key=lambda x: (x.seq or 0,)):
-            peak = max(peak, self.config.equity + t.cum_pnl_usd)
-        pol = dict(self.policy)
-        pol["portfolio"] = {
-            "current_equity": metrics.equity,
-            "peak_equity": peak,
-            "day_pnl_usd": metrics.total_pnl,
-        }
-        return pol
-
-    def open_position(self, proposal: ProposedTrade, *, skip_gate: bool = False) -> TradeRecord:
-        gate = self.propose_open(proposal, skip_gate=skip_gate)
-        if gate.verdict != "PASS":
-            raise ValueError("Gate BLOCK: " + "; ".join(gate.reasons))
+    def open_position(self, proposal: ProposedTrade) -> TradeRecord:
         trade_id = proposal.symbol if proposal.symbol.startswith("PT") else f"PT-{uuid.uuid4().hex[:8].upper()}"
         rec = TradeRecord(
             id=trade_id,
@@ -173,7 +122,7 @@ class PaperTradingEngine:
         raise KeyError(trade_id)
 
     def export_dashboard(self) -> dict:
-        snap = build_snapshot(self.trades, self.config, policy=self._policy_with_portfolio(), recent_activity=self.activity[-20:])
+        snap = build_snapshot(self.trades, self.config, policy=self.policy, recent_activity=self.activity[-20:])
         write_snapshot(self.snapshot_path, snap)
         return snap
 

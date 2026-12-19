@@ -46,8 +46,7 @@ LOCK = os.path.join(HERE, ".sync_live_dashboard.lock")
 CSV_SRC = (os.path.join(DESK, "paper-trade-book.csv"), "claude/paper-trade-book.csv")
 DATA_DIR = "web-dashboard/public/data"
 OPS_MIRROR_DIR = "claude/ops"          # python engine + policy docs are mirrored here so the repo carries the desk code
-OPS_MIRROR_EXCLUDE = {"jarvis_gate.py"}  # the gate lives at claude/jarvis_gate.py (see GATE_SRC)
-GATE_SRC = (os.path.join(HERE, "jarvis_gate.py"), "claude/jarvis_gate.py")
+OPS_MIRROR_EXCLUDE = set()
 JSON_FEEDS = [  # (source relative to DESK, destination file name in public/data)
     ("live-marks.json", "live-marks.json"),
     ("ops/dashboard_data.json", "ops_dashboard_data.json"),
@@ -63,7 +62,7 @@ JSON_FEEDS = [  # (source relative to DESK, destination file name in public/data
 STAMPED = {"ops_dashboard_data.json", "edge_analytics.json"}   # volatile generated_* stamps must not cause a commit per run
 INREPO_MANAGED = ["claude/paper-trade-book.csv", "web-dashboard/public/data", "web-dashboard/src/data/dashboard_data.json",
                   "claude/shadow-ledger.csv", "claude/tier_state.json", "claude/tier_clearances.json"]   # data and cross-session state only, never code
-MANAGED = ["claude/paper-trade-book.csv", "claude/jarvis_gate.py", OPS_MIRROR_DIR, DATA_DIR, "web-dashboard/src/data/dashboard_data.json"]
+MANAGED = ["claude/paper-trade-book.csv", OPS_MIRROR_DIR, DATA_DIR, "web-dashboard/src/data/dashboard_data.json"]
 
 # Minimal contract with the React app (web-dashboard/src/types/live.ts): a feed that breaks it is refused, not published.
 CONTRACT = {
@@ -256,8 +255,6 @@ def main():
     if not args.in_repo:   # in a clone these files already are the repo's files
         if copy_if_changed(CSV_SRC[0], os.path.join(REPO, CSV_SRC[1])):
             changed.append(CSV_SRC[1])
-        if copy_if_changed(GATE_SRC[0], os.path.join(REPO, GATE_SRC[1])):
-            changed.append(GATE_SRC[1])
         for fn in sorted(os.listdir(HERE)):
             if fn in OPS_MIRROR_EXCLUDE or not (fn.endswith(".py") or fn.endswith(".md")):
                 continue

@@ -1,3 +1,5 @@
+> **2026-12-19: the desk has no trading rules.** Tiers, risk caps, spread caps, R:R and cost-drag gates, tripwires, session windows, forced flattening and the HALT/probation ladder were removed. Each bot chooses what to trade and how much to risk, writes a plan before and a reflection after (`claude/ops/trade_journal.py`), and learns from its own record (`claude/ops/learn.py`). Where an older passage below still mentions a limit, it is history and does not apply. See `claude/ops/FREE-PLAY-2026-12-19.md`.
+
 # Bot Roles — The 12-Bot UNIVERSAL-Agent-Trader Desk (`docs/BOT_ROLES.md`)
 
 - **Date:** 2026-12-19 (America/Denver) · **Maintainer:** J.A.R.V.I.S · **Mode:** **PAPER_ONLY**
@@ -9,7 +11,7 @@
 | --- | --- |
 | [`claude/ops/automation_flow.md`](../claude/ops/automation_flow.md) (v1.1) | 6-stage bus, single-writer file ownership, schemas, state machine, escalation |
 | [`claude/ops/manager_loop.md`](../claude/ops/manager_loop.md) (v1.0) | J.A.R.V.I.S manager SOP, Robinhood read-only data standard, coaching / promotion / hire-fire, auto-sync |
-| [`claude/ops/bot_rewards_policy.md`](../claude/ops/bot_rewards_policy.md) (v1.0.1) | Tier scaling for the 5 alpha bots, Desk Score, capital slots |
+| [`claude/ops/FREE-PLAY-2026-12-19.md`](../claude/ops/FREE-PLAY-2026-12-19.md) | How the desk works with no trading rules: journal, reflection, learning loop, bankroll points |
 | [`claude/ops/data_stack_playbook.md`](../claude/ops/data_stack_playbook.md) (v1.0) | The 8 read-only data feeds, which bots use each, confirmation matrix |
 | [`claude/ops/new_bot_mandates.md`](../claude/ops/new_bot_mandates.md) (v1.1) | A.P.O.L.L.O and H.E.R.M.E.S mandates |
 | [`web-dashboard/public/data/desk_heartbeat.json`](../web-dashboard/public/data/desk_heartbeat.json) | The 12-bot roster: role, stage, output queue, batch tags, playbook path |
@@ -17,7 +19,7 @@
 | `risk_policy.md` (v0.3, owner V.E.R.O.N.I.C.A) and the per-bot playbooks in `research/` | Desk risk limits and strategy detail (desk workspace files) |
 | [`JARVIS_INSTRUCTIONS.md`](../JARVIS_INSTRUCTIONS.md) §6 | The original seven-agent charter |
 
-**Precedence:** `risk_policy.md` > `bot_rewards_policy.md` > `manager_loop.md` > `automation_flow.md` > individual playbooks. A lower document never loosens a rule set by a higher one.
+**Precedence:** there are no trading rules. `manager_loop.md` > `automation_flow.md` > individual playbooks.
 
 ---
 
@@ -61,9 +63,9 @@ Stage 6  AUDIT/GOVERN  K.A.R.E.N (audit) +           -> audit notes; ops/bot_lea
 | # | Stage | Reads | Writes | Gate to advance |
 | --- | --- | --- | --- | --- |
 | 1 | Scan | Market data, 8-K / news feeds | `signals_queue.json` | Signal has symbol, class, catalyst/news tag (CLEAR / WATCH / BLOCK / UNKNOWN) and TTL. `watch` is not yet actionable; the owner re-quotes and then sets `actionable`. |
-| 2 | Setup | `signals_queue.json` (`actionable` only) | `proposals_queue.json` (`pending_guard`) | Full ticket: side, profile RL-1/RL-X, entry / stop (0.50–3.00%) / TP1 / TP2 / time stop, sizing inside caps **at the bot's current tier**, net R:R, score ≥ 18/25, `signal_ids`, `mode`. |
-| 3 | Guard | `pending_guard` proposals | `guard_checks.json` (PASS/FAIL + quote snapshot) | Fresh two-sided quote, spread cap, halt/LULD/SSR, ADV/depth, `jarvis_gate.py check`, cost drag. FAIL → proposal `guard_fail`. |
-| 4 | Risk | Guard-PASS proposals, `risk_policy.md` | `risk_rulings.json` | Sizing, caps, cluster / asset-class, tripwires, event gate. A VETO is binding; only a revised ticket re-enters at Stage 2. |
+| 2 | Setup | `signals_queue.json` (`actionable` only) | `proposals_queue.json` (`pending_guard`) | Full ticket: side, profile RL-1/RL-X, entry / stop (0.50–3.00%) / TP1 / TP2 / time stop, sizing chosen by the bot (`--risk-usd`), net R:R, score ≥ 18/25, `signal_ids`, `mode`. |
+| 3 | Guard | `pending_guard` proposals | `guard_checks.json` (PASS/FAIL + quote snapshot) | Fresh two-sided quote plus facts (spread, cost as a share of risk, halt/LULD/SSR, news labels). No caps. FAIL only if the quote is missing or stale. |
+| 4 | Risk | Guard-PASS proposals, `risk_policy.md` | `risk_rulings.json` | V.E.R.O.N.I.C.A records an opinion on sizing and correlation. It is advice, not a veto. |
 | 5 | Execute & Mark | Approved proposals, fresh quote | Book, marks, `execution_log.json` | Re-quote at fill, paper fill convention, protective stop + time stop logged, then proposal `logged`. |
 | 6 | Audit & Dashboard | All queues, book, marks | Audit notes, leaderboard, dashboard | K.A.R.E.N audits anomalies/drift; J.A.R.V.I.S runs `pipeline_status.py` and syncs the dashboard. |
 
@@ -76,11 +78,9 @@ Stage 6  AUDIT/GOVERN  K.A.R.E.N (audit) +           -> audit notes; ops/bot_lea
 ### Desk-wide rules that bind every bot
 
 - **Paper-trading-first.** No bot places, previews, stages, or cancels a live broker order. Live trading needs all five gates in `risk_policy.md` §9 **and** William's explicit approval. Every connector is used read-only.
-- **Universe:** the full Robinhood-tradable market (US equities, non-leveraged ETFs, liquid options, long-only spot crypto). There are no static ticker lists. Leveraged/inverse ETFs are blocked, the price floor is `$1.00`, and missing bid/ask is a BLOCK.
-- **No crypto shorts, perps, or futures.** Robinhood spot is long-only.
-- **Net R:R and costs:** `risk_policy.md` §1 sets a minimum net TP1 R:R of `>= 0.90`. The desk gates in `ops/trade_engine.py size-check` and `ops/jarvis_gate.py` are stricter: **net post-cost R:R to TP1 `>= 1.50`** and **cost drag `<= 20%`**. These are deliberate tightenings allowed under §8.
-- **Desk limits:** one open position per symbol; total open risk `<= $100`; asset class `<= $75`; correlated cluster `<= $50`; RL-1 entries stop at 15:00 ET and flatten by 15:55 ET; weekend open risk `<= $50`.
-- **Tripwires:** Tier 1 `-$100` day halts new entries; Tier 2 `-$250` over 5 days halves risk; Tier 3 `-$500` drawdown halts the whole desk.
+- **Universe:** the full Robinhood-tradable market (US equities, ETFs, options, crypto). There are no static ticker lists and no instrument restrictions; shorts are allowed in the paper book.
+- **Costs are real, limits are not:** every fill pays the modeled spread plus 5 bps slippage per side, and `size-check` reports cost drag and net R:R as facts. Nothing is refused for them.
+- **Risk:** the bot picks `--risk-usd` for each trade. There are no caps, tiers, tripwires, session windows or forced flatten.
 - **Price authority:** only Robinhood prices size a ticket, mark a position, or score an exit. A > 0.50% disagreement with a confirmation feed is a stale-quote integrity breaker.
 
 ### Current lean routine schedule (America/Denver, ±15 min)
@@ -118,7 +118,7 @@ This schedule is mirrored in [`claude/ops/manager_loop.md`](../claude/ops/manage
 - **Role & core mandate:** heartbeat: "Full-market scanner & news/catalyst candidates (Robinhood plugin screeners, read-only)". In `JARVIS_INSTRUCTIONS.md` §6 it is the "Market scanner, news/catalyst monitor", delivering a ranked shortlist with catalyst tags.
 - **Pipeline stage & handoffs:** Stage 1. It reads market data and 8-K/news feeds and writes `ops/signals_queue.json` (`SIG-` items) through the flock writer. Each signal carries symbol, asset class, catalyst/news tag (CLEAR / WATCH / BLOCK / UNKNOWN), and TTL. Stage 2 bots read only `actionable` signals. Its scan notes are saved under `scans/` (e.g. `scans/2026-12-11-startup-scan.md`).
 - **Markets & sessions:** the full Robinhood market: US equities, non-leveraged ETFs, options underlyings, and spot crypto as long-only context. It runs in the weekday pre-market/post-close cycles and supplies catalyst context across sessions. A cycle that covered only crypto, or only a hand-picked list, is incomplete and gets re-run.
-- **Data feeds & tools:** Robinhood (`get_scans` / `run_scan` / `preview_scan`, `get_equity_quotes`, `get_earnings_calendar`, `get_sec_filing*`), the `jarvis_gate.py news` check (SEC 8-K + headlines), **Perigon** (breaking news, catalyst velocity, sentiment), **X** (social tape velocity), **Ordalie** (entity verification, sanctions screening, paired with SEC filings), and **Firecrawl** (primary-source verification of press releases and filings).
+- **Data feeds & tools:** Robinhood (`get_scans` / `run_scan` / `preview_scan`, `get_equity_quotes`, `get_earnings_calendar`, `get_sec_filing*`), the `catalyst_news.py news` lookup (SEC 8-K + headlines), **Perigon** (breaking news, catalyst velocity, sentiment), **X** (social tape velocity), **Ordalie** (entity verification, sanctions screening, paired with SEC filings), and **Firecrawl** (primary-source verification of press releases and filings).
 - **Key rules:** read-only; it proposes no trades. Hard-BLOCK 8-K items `1.03`, `3.01`, `4.02`, `1.05`, `2.06` are tagged BLOCK. A failed news feed is tagged UNKNOWN, never clear. Bad quotes (e.g. crossed or absurdly wide extended-hours quotes) are flagged and not used.
 
 ### 3.3 E.D.I.T.H — Catalyst / Flow Scanner & Earnings-Calendar Watch (Stage 1: Scan)
@@ -203,7 +203,7 @@ This schedule is mirrored in [`claude/ops/manager_loop.md`](../claude/ops/manage
 - **Pipeline stage & handoffs:** Stage 3. It reads `pending_guard` proposals and writes `ops/guard_checks.json` (`GRD-`, `check_type` = `proposal_prelisting` or `open_position_monitor`, PASS/FAIL, quote snapshot with source and time). A FAIL sets the proposal to `guard_fail`. It moves only the `guard_pass` / `guard_fail` statuses. **Its guard snapshot is not a fill quote:** H.O.M.E.R re-quotes at fill.
 - **Monitoring:** on open positions it watches stop, TP1, and time stop (yellow alerts near levels; red on a touch), spread widening, adverse VWAP breaks, halts, and desk tripwires. It escalates P0/P1 to J.A.R.V.I.S and V.E.R.O.N.I.C.A.
 - **Markets & sessions:** the full Robinhood universe across all sessions. It runs in the intraday, evening, and weekend cycles.
-- **Data feeds & tools:** Robinhood quotes (equities, options, crypto), `claude/jarvis_gate.py check`, and `live-marks.json`.
+- **Data feeds & tools:** Robinhood quotes (equities, options, crypto), `claude/catalyst_news.py`, and `live-marks.json`.
 - **Key rules (hard blocks):**
   - Missing, zero, crossed, or stale (> 60 s) bid/ask.
   - Spread over cap: RL-1 `> 80 bps`, RL-X `> 50 bps`, crypto `> 50 bps`, single-leg options `> 5.0%` of mid.
@@ -217,7 +217,7 @@ This schedule is mirrored in [`claude/ops/manager_loop.md`](../claude/ops/manage
 - **Role & core mandate:** "Risk manager (binding veto), owns `risk_policy.md`; countersigns tier promotions/HALT clearance".
 - **Pipeline stage & handoffs:** Stage 4. It reads guard-PASS proposals and `risk_policy.md`, and writes `ops/risk_rulings.json` (`RSK-`: `APPROVE` / `APPROVE_WITH_CHANGES` / `VETO`, plus policy rulings). It moves only the `approved*` / `vetoed` statuses. `APPROVE_WITH_CHANGES` must list exact numeric changes, and the proposer re-submits a new proposal. It escalates disputed vetoes and policy conflicts to J.A.R.V.I.S.
 - **Markets & sessions:** all markets and sessions; it rules on every ticket that passes the guard.
-- **Data feeds & tools:** `risk_policy.md`, `jarvis_gate.py` / `trade_engine.py size-check`, `bot_leaderboard.json` tiers, and **Firecrawl** (listed as a primary bot for primary-source checks).
+- **Data feeds & tools:** `trade_engine.py size-check` facts, `learn.py` scorecards, and **Firecrawl** (listed as a primary bot for primary-source checks).
 - **Veto powers & rules:**
   - A VETO is binding and can only be lifted by a fresh review of a revised ticket. Policy is never edited in the same cycle to bypass a veto.
   - It checks sizing and tier limits, desk/asset-class/cluster caps, duplicate symbols, tripwires, event gates, and small-capital PDT/T+1 rules once live.
@@ -255,19 +255,9 @@ This schedule is mirrored in [`claude/ops/manager_loop.md`](../claude/ops/manage
 
 ---
 
-## 4. Tier Scaling (the 5 alpha bots)
+## 4. Bankroll and points
 
-Applies to V.I.S.I.O.N, A.T.H.E.N.A, A.P.O.L.L.O, H.E.R.M.E.S, and P.L.A.T.O. Each has a `$2,000` paper sleeve. Source: [`claude/ops/bot_rewards_policy.md`](../claude/ops/bot_rewards_policy.md).
-
-| Tier | Multiplier | RL-1 / options risk | RL-X risk | Bot open-risk budget | Max concurrent |
-| --- | --- | --- | --- | --- | --- |
-| HALT | `0.00x` | `$0` | `$0` | `$0` | 0 |
-| Tier 0 — Probation | `0.50x` | `$8.00` | `$3.00` | `$16` | 1 |
-| **Tier 1 — Standard** | `1.00x` | **`$16.00`** | **`$6.00`** | `$32` | 2 |
-| Tier 2 — Proven | `1.25x` | `$20.00` | `$7.50` | `$40` | 3 |
-| Tier 3 — Elite | `1.50x` | `$24.00` | `$9.00` | `$48` | 4 |
-
-Hard caps (`$25` RL-1 / `$10` RL-X) always bind. Demotion is immediate. Promotion happens at most one tier per session close and needs no open K.A.R.E.N finding. V.E.R.O.N.I.C.A countersigns promotions.
+Each alpha bot has a `$2,000` paper sleeve. There are no tiers: a bot earns or loses points through `claude/ops/learn.py` (calibration, thesis quality, reflections written, results over 30 or more trades). Points inform the bot; they never limit its size.
 
 ---
 
@@ -276,6 +266,6 @@ Hard caps (`$25` RL-1 / `$10` RL-X) always bind. Demotion is immediate. Promotio
 - [Dashboard snapshot schema](dashboard_snapshot_schema.md)
 - [Automation & handoff protocol](../claude/ops/automation_flow.md)
 - [Manager SOP](../claude/ops/manager_loop.md)
-- [Bot rewards policy](../claude/ops/bot_rewards_policy.md)
+- [Free play (no trading rules)](../claude/ops/FREE-PLAY-2026-12-19.md)
 - [Data stack playbook](../claude/ops/data_stack_playbook.md)
 - [New bot mandates](../claude/ops/new_bot_mandates.md)

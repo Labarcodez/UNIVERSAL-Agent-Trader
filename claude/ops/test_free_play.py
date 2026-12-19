@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for free mode (trade_engine), the trade journal and the learning loop. Every call passes its mode explicitly,
-so this file does not depend on (or disturb) DESK_MODE when several suites run in one process."""
+"""Tests for the trade journal (plan before, reflect after) and the learning loop."""
 import json, math, os, random, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,17 +8,9 @@ import trade_engine as TE  # noqa: E402
 import trade_journal as TJ  # noqa: E402
 import learn as LN  # noqa: E402
 from test_desk_engine import Sandbox  # noqa: E402
+import edge_analytics  # noqa: F401,E402
 
 NOW = "2026-12-12T03:00:00Z"
-
-
-def sc(**kw):
-    t = dict(bot="A.P.O.L.L.O", symbol="SOL-USD", side="long", entry=140.0, stop=139.9, tp1=140.5, spread_bps=90.0,
-             asset_class="crypto", strategy_tag="AP-CRYPTO")
-    t.update(kw)
-    return TE.size_check(t["bot"], t["symbol"], t["side"], t["entry"], t["stop"], t["tp1"], t["spread_bps"], t["asset_class"],
-                         t["strategy_tag"], [], {}, None, False, now=TE.parse_ts(NOW), mode=kw.get("_mode", "free"),
-                         risk_usd=kw.get("_risk"))
 
 
 def journal_cli(jp, bp, *args):
@@ -35,72 +26,6 @@ PLAN = ["plan", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long"
         "--features", '{"rsi14": 38, "funding_pct": 0.01}']
 
 
-class FreeModeGate(unittest.TestCase):
-    def test_bad_old_gates_become_warnings_not_vetoes(self):
-        r = sc()                                        # 0.07% stop, 90 bps spread, net R:R far below 1.5
-        self.assertEqual(r["decision"], "PASS", r["reasons"])
-        self.assertTrue(r["free_mode"])
-        text = " | ".join(r["warnings"])
-        for needle in ("stop distance", "spread", "cost drag", "net post-cost R:R"):
-            self.assertIn(needle, text)
-        self.assertGreater(r["qty"], 0)
-
-    def test_strict_mode_still_vetoes_the_same_ticket(self):
-        r = sc(_mode="strict")
-        self.assertEqual(r["decision"], "VETO")
-        self.assertFalse(r["free_mode"])
-
-    def test_bot_chooses_risk_with_no_cap(self):
-        small, big = sc(entry=100, stop=98, tp1=106, spread_bps=3, _risk=5), sc(entry=100, stop=98, tp1=106, spread_bps=3, _risk=400)
-        self.assertEqual(small["decision"], "PASS"); self.assertEqual(big["decision"], "PASS")
-        self.assertAlmostEqual(small["risk_usd"], 5, delta=0.05); self.assertAlmostEqual(big["risk_usd"], 400, delta=0.5)
-        self.assertTrue(any("bankroll" in w for w in big["warnings"]))
-        self.assertTrue(any("notional" in w for w in big["warnings"]))
-
-    def test_default_risk_is_the_old_base_unit_when_not_chosen(self):
-        r = sc(entry=100, stop=98, tp1=106, spread_bps=3)
-        self.assertAlmostEqual(r["risk_usd"], TE.BASE["RL-X"], delta=0.1)
-
-    def test_crypto_short_halted_bot_and_tripwires_only_warn(self):
-        lb = {"bots": [{"name": "A.P.O.L.L.O", "kind": "active_bot", "batches": ["AP", "AP-CRYPTO"], "tier": "HALT", "risk_multiplier": 0.0,
-                        "max_concurrent_positions": 0, "open_risk_budget_usd": 0.0}]}
-        r = TE.size_check("A.P.O.L.L.O", "SOL-USD", "short", 140, 142, 134, 5, "crypto", "AP-CRYPTO", [], lb, None, False,
-                          now=TE.parse_ts(NOW), mode="free")
-        self.assertEqual(r["decision"], "PASS", r["reasons"])
-        self.assertTrue(any("crypto short" in w for w in r["warnings"]) and any("HALT" in w for w in r["warnings"]))
-
-    def test_data_validity_still_refuses(self):
-        self.assertEqual(sc(stop=141.0)["decision"], "VETO")                       # stop on the wrong side of a long
-        self.assertEqual(sc(entry=float("nan"))["decision"], "VETO")
-        self.assertEqual(sc(asset_class="forex")["decision"], "VETO")
-        self.assertEqual(sc(bot="NOBODY")["decision"], "VETO")
-        self.assertEqual(sc(_risk=0)["decision"], "VETO")
-        self.assertEqual(sc(spread_bps=-1)["decision"], "VETO")
-
-    def test_free_form_tag_is_booked_under_the_bots_batch(self):
-        r = sc(strategy_tag="my-own-idea-v2", entry=100, stop=98, tp1=106, spread_bps=3)
-        self.assertEqual(r["decision"], "PASS"); self.assertEqual(r["batch"], "AP-CRYPTO")
-
-    def test_option_below_one_contract_books_one_contract_with_warning(self):
-        r = sc(symbol="SPY261231C00600000", asset_class="option", strategy_tag="AP", entry=2.0, stop=0.0, tp1=6.0, spread_bps=100, _risk=20)
-        self.assertEqual(r["decision"], "PASS", r["reasons"]); self.assertEqual(r["qty"], 1.0)
-        self.assertTrue(any("1 contract" in w for w in r["warnings"]))
-
-    def test_mode_resolution_order(self):
-        old = os.environ.get("DESK_MODE")
-        try:
-            os.environ["DESK_MODE"] = "strict"; self.assertEqual(TE.desk_mode(), "strict")
-            os.environ["DESK_MODE"] = "free"; self.assertEqual(TE.desk_mode(), "free")
-            os.environ["DESK_MODE"] = "nonsense"; self.assertIn(TE.desk_mode(), ("free", "strict"))
-            del os.environ["DESK_MODE"]
-            self.assertEqual(TE.desk_mode(), json.load(open(TE.DESK_MODE_FILE, encoding="utf-8"))["mode"])
-        finally:
-            if old is None:
-                os.environ.pop("DESK_MODE", None)
-            else:
-                os.environ["DESK_MODE"] = old
-
-
 class JournalFlow(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.sb = Sandbox(self.tmp.name)
@@ -110,7 +35,7 @@ class JournalFlow(unittest.TestCase):
         self.tmp.cleanup()
 
     def open_(self, jid, symbol="AVAX-USD", **extra):
-        args = ["open-paper", "--mode", "free", "--bot", "A.P.O.L.L.O", "--symbol", symbol, "--side", "long", "--entry", "5.70",
+        args = ["open-paper", "--bot", "A.P.O.L.L.O", "--symbol", symbol, "--side", "long", "--entry", "5.70",
                 "--stop", "5.60", "--tp1", "5.95", "--spread-bps", "3.7", "--asset-class", "crypto", "--strategy-tag", "AP-CRYPTO",
                 "--risk-usd", "12", "--opened-utc", NOW, "--journal-id", jid, "--journal-jsonl", self.jp]
         return self.sb.cli(*args)
@@ -132,9 +57,9 @@ class JournalFlow(unittest.TestCase):
                            "--lesson", "Waiting for the retest would have improved the entry by about one percent")
 
     def test_open_needs_a_plan(self):
-        code, out = self.sb.cli("open-paper", "--mode", "free", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long", "--entry", "5.70",
+        code, out = self.sb.cli("open-paper", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long", "--entry", "5.70",
                                 "--stop", "5.60", "--tp1", "5.95", "--spread-bps", "3.7", "--asset-class", "crypto",
-                                "--strategy-tag", "AP-CRYPTO", "--journal-jsonl", self.jp)
+                                "--strategy-tag", "AP-CRYPTO", "--risk-usd", "12", "--journal-id", "TJ-AP-999", "--journal-jsonl", self.jp)
         self.assertEqual((code, out["result"]), (2, "REFUSED")); self.assertIn("journal", out["reason"]); self.assertEqual(self.sb.rows(), [])
 
     def test_plan_must_be_real_and_match_the_trade(self):
@@ -199,15 +124,6 @@ class JournalFlow(unittest.TestCase):
         code, out = journal_cli(self.jp, self.sb.book, *a)
         self.assertEqual(code, 0)
         self.assertEqual(out["journal_id"], "TJ-HM-001")
-
-    def test_strict_mode_needs_no_journal_but_needs_a_proposal(self):
-        base = ["open-paper", "--mode", "strict", "--bot", "A.P.O.L.L.O", "--symbol", "AVAX-USD", "--side", "long", "--entry", "5.70",
-                "--stop", "5.60", "--tp1", "5.95", "--spread-bps", "3.7", "--asset-class", "crypto", "--strategy-tag", "AP-CRYPTO",
-                "--opened-utc", NOW, "--journal-jsonl", self.jp]
-        code, out = self.sb.cli(*base)
-        self.assertEqual(code, 1); self.assertIn("proposal-id", out["error"])
-        code, out = self.sb.cli(*base, "--proposal-id", "PR-1")
-        self.assertEqual((code, out["result"]), (0, "OPENED")); self.assertFalse(os.path.exists(self.jp))
 
 
 def synth(n, seed=7, signal=True, with_plan_p=True):

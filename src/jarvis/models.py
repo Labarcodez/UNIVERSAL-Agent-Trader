@@ -124,7 +124,7 @@ class TradeRecord:
 
 @dataclasses.dataclass
 class ProposedTrade:
-    """Input to open a new paper position (after gate)."""
+    """Input to open a new paper position ."""
 
     symbol: str
     side: Side
@@ -146,14 +146,6 @@ class ProposedTrade:
     reason: str = ""
     correlation_group: str = ""
     sector: str = ""
-
-
-@dataclasses.dataclass
-class GateResult:
-    verdict: Literal["PASS", "BLOCK"]
-    reasons: list[str]
-    warnings: list[str]
-    news_level: Optional[str] = None
 
 
 @dataclasses.dataclass

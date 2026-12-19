@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from jarvis.book import load_book, missing_from_log, recompute_cum_seq, save_book  # noqa: E402
 from jarvis.engine import PaperTradingEngine  # noqa: E402
-from jarvis.gate_client import run_risk_batch  # noqa: E402
 from jarvis.models import DeskConfig, ProposedTrade  # noqa: E402
 
 
@@ -33,10 +32,6 @@ def main() -> int:
     p_close.add_argument("price", type=float)
     p_close.add_argument("--reason", default="manual close")
 
-    p_gate = sub.add_parser("gate", help="Run jarvis_gate risk on tickets JSON")
-    p_gate.add_argument("tickets_json")
-    p_gate.add_argument("--open-json", default="")
-
     p_rec = sub.add_parser("reconcile", help="Check book vs known audit expectations")
 
     args = parser.parse_args()
@@ -53,12 +48,6 @@ def main() -> int:
     if args.cmd == "close":
         engine.close_position(args.trade_id, args.price, args.reason)
         return 0
-    if args.cmd == "gate":
-        tickets = json.loads(Path(args.tickets_json).read_text())
-        open_trades = json.loads(Path(args.open_json).read_text()) if args.open_json else []
-        res = run_risk_batch(tickets, engine._policy_with_portfolio(), open_trades)
-        print(json.dumps(res, indent=2))
-        return 1 if any(r["verdict"] == "BLOCK" for r in res) else 0
     if args.cmd == "reconcile":
         expected = [
             {"id": "PT-014", "symbol": "LOVE"},

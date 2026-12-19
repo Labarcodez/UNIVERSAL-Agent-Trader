@@ -171,9 +171,9 @@ def skip(args, path=None):
 
 
 def check_plan_for_open(jid, bot, symbol, side, events):
-    """Used by trade_engine open-paper in free mode. Returns the plan event or raises JournalError."""
+    """Used by trade_engine open-paper. Returns the plan event or raises JournalError."""
     if not jid:
-        raise JournalError("free mode needs --journal-id: write the plan first (ops/trade_journal.py plan ...): thesis, expectation, "
+        raise JournalError("open-paper needs --journal-id: write the plan first (ops/trade_journal.py plan ...): thesis, expectation, "
                            "p-win, what would prove you wrong. It is the record the desk learns from, not a limit on your risk.")
     plan_ev = next((e for e in events if e.get("event") == "plan" and e.get("jid") == jid), None)
     if plan_ev is None:

@@ -386,7 +386,7 @@ function main() {
     };
     const lbBot = (leaderboard?.bots || []).find((b) => b.name === def.name);
     if (lbBot) {
-      // bot_leaderboard.json (ops/build_leaderboard.py, bot_rewards_policy.md) is the single source of truth for tier,
+      // bot_leaderboard.json (ops/build_leaderboard.py) is the single source of truth for tier,
       // multiplier and desk score; the local formula below only exists as an offline fallback.
       const key = String(lbBot.tier || 'TIER_1');
       const tierNum = key === 'HALT' ? 0 : Number(key.replace('TIER_', ''));
