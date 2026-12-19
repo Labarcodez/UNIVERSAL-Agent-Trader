@@ -95,6 +95,71 @@ class Wiring(unittest.TestCase):
 
 
 
+class DuplicateTickets(unittest.TestCase):
+    """The same ticket checked by two bots (proposer, then risk manager) is one hypothetical trade, not two."""
+    def setUp(self):
+        import datetime as dt
+        self.dt = dt
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ledger = os.path.join(self.tmp.name, "sl.csv")
+        self.t0 = dt.datetime(2026, 12, 19, 14, 0, tzinfo=dt.timezone.utc)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rows(self):
+        with open(self.ledger, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    def ticket(self, **kw):
+        t = {"bot": "A.P.O.L.L.O", "symbol": "BTC-USD", "side": "long", "asset_class": "crypto", "entry": 100.0, "stop": 98.0,
+             "tp1": 104.0, "spread_bps": 8, "decision": "PASS", "reasons": []}
+        t.update(kw)
+        return t
+
+    def test_same_levels_by_a_second_bot_log_one_row(self):
+        a = SL.record_ticket(self.ticket(), ts=self.t0, path=self.ledger)
+        b = SL.record_ticket(self.ticket(bot="V.E.R.O.N.I.C.A"), ts=self.t0 + self.dt.timedelta(minutes=20), path=self.ledger)
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(b.get("duplicate_of"), a["id"])
+        self.assertEqual(self.rows()[0]["source"], "A.P.O.L.L.O", "the first record stands")
+
+    def test_first_decision_stands_when_a_recheck_decides_differently(self):
+        SL.record_ticket(self.ticket(decision="PASS"), ts=self.t0, path=self.ledger)
+        SL.record_ticket(self.ticket(decision="VETO", spread_bps=60, reasons=["spread"]), ts=self.t0 + self.dt.timedelta(hours=1), path=self.ledger)
+        rows = self.rows()
+        self.assertEqual(len(rows), 1); self.assertEqual(rows[0]["decision"], "PASS")
+
+    def test_any_changed_level_or_field_is_a_new_ticket(self):
+        SL.record_ticket(self.ticket(), ts=self.t0, path=self.ledger)
+        for kw in ({"stop": 97.9}, {"entry": 100.1}, {"tp1": 104.5}, {"symbol": "ETH-USD"}, {"asset_class": "equity"}):
+            SL.record_ticket(self.ticket(**kw), ts=self.t0, path=self.ledger)
+        self.assertEqual(len(self.rows()), 6)
+
+    def test_same_levels_a_day_later_are_a_new_observation(self):
+        SL.record_ticket(self.ticket(), ts=self.t0, path=self.ledger)
+        SL.record_ticket(self.ticket(), ts=self.t0 + self.dt.timedelta(hours=23, minutes=59), path=self.ledger)
+        self.assertEqual(len(self.rows()), 1)
+        SL.record_ticket(self.ticket(), ts=self.t0 + self.dt.timedelta(hours=24, minutes=1), path=self.ledger)
+        self.assertEqual(len(self.rows()), 2)
+
+    def test_malformed_ticket_still_raises_and_is_not_logged(self):
+        with self.assertRaises(ValueError):
+            SL.record_ticket(self.ticket(stop=101.0), ts=self.t0, path=self.ledger)
+        with self.assertRaises(ValueError):
+            SL.record_ticket(self.ticket(side="up"), ts=self.t0, path=self.ledger)
+        self.assertFalse(os.path.exists(self.ledger))
+
+    def test_cli_reports_the_duplicate_on_stderr_and_keeps_one_row(self):
+        book = os.path.join(self.tmp.name, "book.csv")
+        args = PASS_ARGS + ["--book-csv", book, "--shadow-ledger", self.ledger, "--now-utc", "2026-12-19T14:00:00Z"]
+        c1, o1, e1 = run_main(args)
+        c2, o2, e2 = run_main(args)
+        self.assertEqual((c1, c2), (0, 0)); self.assertEqual(json.loads(o1), json.loads(o2))
+        self.assertEqual(e1, ""); self.assertIn("already logged as SH-20261219-001", e2)
+        self.assertEqual(len(self.rows()), 1)
+
+
 class ResolveLocking(unittest.TestCase):
     """`resolve` must not hold the ledger lock while it fetches candles, and must not lose rows added meanwhile."""
     def setUp(self):

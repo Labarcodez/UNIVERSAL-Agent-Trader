@@ -732,7 +732,9 @@ def shadow_record(out, clock, path=None):
     Warnings go to stderr so stdout stays a single JSON object."""
     try:
         import shadow_ledger as SL
-        SL.record_ticket(out, ts=clock, path=path)
+        r = SL.record_ticket(out, ts=clock, path=path)
+        if r.get("duplicate_of"):
+            print("shadow-ledger: same ticket already logged as %s; not logged again" % r["duplicate_of"], file=sys.stderr)
     except Exception as e:  # noqa: BLE001 - deliberately broad, see docstring
         print("shadow-ledger: not recorded (%s: %s)" % (type(e).__name__, e), file=sys.stderr)
 

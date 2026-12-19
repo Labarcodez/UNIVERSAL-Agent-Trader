@@ -47,6 +47,7 @@ FIELDS = ["id", "logged_utc", "source", "symbol", "asset_class", "side", "entry"
           "resolved_utc"]
 RT_SLIPPAGE_BPS = 10.0
 ENTRY_WINDOW_H = 1.0          # the quoted entry must trade within this long of the log time, or the row is 'unfilled'
+DEDUP_H = 24.0                # the same levels re-checked within this long are ONE hypothetical trade, not two
 DEFAULT_HOURS = {"crypto": 24.0, "equity": 6.0, "option": 6.0}
 UA = {"User-Agent": "jarvis-shadow-ledger/1.0"}
 
@@ -130,15 +131,49 @@ def add_row(rows, source, symbol, asset_class, side, entry, stop, tp1, spread_bp
     return row
 
 
+def _same_ticket(r, symbol, asset_class, side, entry, stop, tp1):
+    try:
+        return (r["symbol"] == symbol.upper() and r["asset_class"] == asset_class.lower() and r["side"] == side.lower()
+                and float(r["entry"]) == entry and float(r["stop"]) == stop and float(r["tp1"]) == tp1)
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
+def find_duplicate(rows, symbol, asset_class, side, entry, stop, tp1, ts):
+    """The first row with identical symbol, class, side, entry, stop and tp1 logged within DEDUP_H of ts, else None.
+    Two bots size-checking one ticket (a proposer, then the risk manager) are one hypothetical trade: counting both
+    would double the sample size without adding an independent observation."""
+    for r in rows:
+        if _same_ticket(r, symbol, asset_class, side, entry, stop, tp1):
+            try:
+                gap_h = abs((ts - parse_ts(r["logged_utc"])).total_seconds()) / 3600.0
+            except (KeyError, ValueError, AttributeError):
+                continue
+            if gap_h < DEDUP_H:
+                return r
+    return None
+
+
 def record_ticket(out, ts=None, hours=None, path=None):
-    """Log one trade_engine.size_check() result (dict). Returns the new row. Raises ValueError on a malformed ticket.
-    Callers that must not fail because of logging (the size-check CLI) catch the exception."""
+    """Log one trade_engine.size_check() result (dict). Returns the new row, or, when the same ticket (identical levels) was
+    already logged within DEDUP_H, the EXISTING row with an extra key 'duplicate_of' and nothing written (the first
+    decision stands, even if a re-check at a different spread would decide differently). Raises ValueError on a malformed
+    ticket. Callers that must not fail because of logging (the size-check CLI) catch the exception."""
     ac = out.get("asset_class", "")
     with locked(path):
         rows = read_rows(path)
+        t = ts or now()
+        try:
+            validate(str(out.get("side", "")).lower(), float(out["entry"]), float(out["stop"]), float(out["tp1"]), float(out["spread_bps"]))
+        except (KeyError, TypeError, ValueError):
+            pass  # add_row below raises the precise error
+        else:
+            dup = find_duplicate(rows, out["symbol"], ac, out["side"], float(out["entry"]), float(out["stop"]), float(out["tp1"]), t)
+            if dup is not None:
+                return dict(dup, duplicate_of=dup["id"])
         r = add_row(rows, out.get("bot", "unknown"), out["symbol"], ac, out["side"], float(out["entry"]), float(out["stop"]),
                     float(out["tp1"]), float(out["spread_bps"]), out["decision"], "; ".join(out.get("reasons") or []), hours,
-                    ts or now())
+                    t)
         write_rows(rows, path)
     return r
 

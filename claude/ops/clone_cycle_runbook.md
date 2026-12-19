@@ -53,11 +53,10 @@ Not P&L. A paper desk with a handful of trades has no statistically meaningful P
 rows added to the shadow ledger, VETO reasons that keep costing winners (or keep saving losers), and pre-registered strategies moving up the ladder in `strategy_preregistration.md`.
 Report the shadow-ledger sample size honestly every review, including "n is too small to conclude anything".
 
-## Recommended cadence (the owner schedules it; nothing in this repo schedules anything)
+## Cadence (set by the desk, not by the coder)
 
-The owner asked for "a few cycles a day" while the desk is paper-only. A reasonable layout, America/Denver: weekdays 07:07 and 11:07 (SCAN), 14:22 (REVIEW); every day 20:37 (CRYPTO_EVENING); Sat/Sun 10:07 (WEEKEND). That is 4 cycles on a weekday and 2 on a weekend day.
-Shadow-ledger rows are scored from exchange candles, so a row logged between cycles is not missed. Do not hold a paper position across a gap longer than its time stop.
-The hourly 24/7 table in `manager_loop.md` section 3 and in `pipeline_status.py` `ROUTINES` is the older design and was left unchanged, so the dashboard still shows it. If the real schedule differs, change `ROUTINES` and the test together.
+On 2026-12-19 the desk adopted a lean 36-runs-per-week schedule to save usage (America/Denver, about plus or minus 15 minutes): weekdays 06:15 and 14:15 (pre-market and post-close), weekdays 07:45, 10:45 and 13:45 (intraday), every day 20:00 (crypto and 24-hour markets, includes the P.L.A.T.O Track A check), Saturday and Sunday 09:00 and 15:00 (24/7 crypto). The source is `docs/BOT_ROLES.md` and `manager_loop.md` section 3; `pipeline_status.py` `ROUTINES` carries the same table.
+Shadow-ledger rows are scored from exchange candles, so a row logged between cycles is not missed. Do not hold a paper position across a gap longer than its time stop. The longest gaps between cycles are about 13 hours (Friday and Saturday 20:00 to 09:00 the next morning); a weekday night is about 10 hours (20:00 to 06:15). Crypto time stops are 24 hours, so they fit. Equity and option positions are flat by their own session time stops and are never carried through a gap.
 
 ## Talking back to the coder
 
