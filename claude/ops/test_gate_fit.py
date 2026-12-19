@@ -4,6 +4,7 @@
     python3 claude/ops/test_gate_fit.py -v
 """
 import itertools, json, os, subprocess, sys, unittest
+os.environ["DESK_MODE"] = "strict"      # these suites test the strict rulebook; the committed default is free
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

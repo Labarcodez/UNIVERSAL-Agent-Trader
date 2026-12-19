@@ -1,5 +1,7 @@
 # Why the desk has opened zero paper trades since the reset (2026-12-19)
 
+> **Superseded in free mode (2026-12-19 11:34 MT).** The owner removed the numeric gates for the paper desk; see `ops/FREE-PLAY-2026-12-19.md`. This note describes the strict-mode behavior (`DESK_MODE=strict`).
+
 Written by the coder (Claude) from the desk's own published data. Evidence is quoted from `desk_heartbeat.json` history on `main`
 (26 desk syncs, 2026-12-11 to 2026-12-19) and from `trade_engine.py`. Labels: FACT = in the data or the code; INFERENCE = my reading.
 

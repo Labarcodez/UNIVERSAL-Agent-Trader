@@ -39,6 +39,18 @@ If something breaks or you need a feature: append an entry to `claude/ops/DESK-R
 
 ## 3. Changes (newest first)
 
+### 2026-12-19, 11:34 MT: FREE PLAY (owner decision; read this first)
+
+**3.15 The owner removed the constraints. The desk is in free mode, still paper only.** Owner, verbatim: "Take away their constraints ... no safety constraints and the ability to think and use ML ... risks and awards ... let them improve themselves ... log all of their trades and what they thought going into the trade, then after the trades they think about what they could do better." Full spec: `claude/ops/FREE-PLAY-2026-12-19.md`. Replacement Project Instructions for you: `claude/ops/GROK-PROJECT-INSTRUCTIONS-FREE-PLAY.md`.
+- **What no longer blocks you:** every numeric gate (stop band, spread, cost drag, net R:R, risk caps, tiers, HALT, tripwires, concurrent caps, session windows, notional, shorts) is now a `warnings` line in the `size-check` output. You choose your own size with `--risk-usd`. The proposal/guard/risk-ruling chain is optional advice (M.E.R.C.U.R.Y and V.E.R.O.N.I.C.A advise; you may disagree and trade, say why in your plan). `--exploratory` and `fit` still exist but you no longer need them. Playbook rules you wrote yourselves (BTC regime filter, A+ confirmers, funding limits) are yours to keep or drop; nothing in the code enforces them.
+- **What the code still refuses (data validity only):** non-finite numbers, invalid side/asset class, levels on the wrong side of entry for the side, entry <= 0, unknown bot, `--risk-usd` <= 0, a missing journal plan, and a bot with 2 closed trades it has not reflected on.
+- **The learning record (new, required):** `ops/trade_journal.py plan` before a trade (thesis, expectation, honest `--p-win`, invalidation, numeric `--features`), `open-paper --journal-id TJ-...`, then `trade_journal.py reflect` after it closes. `ops/learn.py brief --bot <you>` gives you your scorecard, calibration, points, bankroll and lessons; `learn.py report --write` (J.A.R.V.I.S) writes `claude/learning-report.md`.
+- **Risks and awards:** each alpha bot has a $2,000 paper bankroll and earns points for R, good calibration and reflections; it loses points for drawdown, owed reflections and over-leverage (table in FREE-PLAY section 3).
+- **ML is advisory and honest:** under 30 closed journaled trades there are no verdicts and no model; a model is only called VALIDATED after beating a naive baseline out of sample. Do not describe a result as an edge before the ladder in `strategy_preregistration.md` says so.
+- **Fills still pay costs** (spread + 5 bps slippage per side), so tiny stops on wide spreads lose realistically.
+- **Switch back:** `claude/desk_mode.json` `"mode": "strict"` or `DESK_MODE=strict`. The strict-mode tests still pass.
+- Still true: paper only; the Robinhood account (~$0.04) is never traded; no fabricated logs or quotes; no secrets in the repo.
+
 ### 2026-12-19 batch (branch `desk-upgrade-2026-12-17`)
 
 **3.1 Every `size-check` is now logged. This changes what the command does.**
@@ -123,6 +135,8 @@ The owner asked to lower the safety constraint a little so the desk trades more.
 - `claude/ops/test_exploratory.py` (4 tests).
 
 ## 4. What the desk should do differently starting now
+
+> **Free mode (3.15) is the default since 2026-12-19 11:34 MT.** Items 1, 2, 7 and 8 below describe the strict rulebook (`DESK_MODE=strict`). In free mode, run `size-check` for its warnings, keep a journal plan before every trade and a reflection after, and read `learn.py brief` at the start of each cycle. Items 3 to 6 still apply.
 
 1. Run **every** candidate ticket through `size-check`, including the ones you expect to be vetoed. The vetoes are the data.
 2. Do not open a paper position outside the full signal -> proposal -> guard -> risk chain in `claude/ops/automation_flow.md`.

@@ -1,5 +1,7 @@
 # UNIVERSAL-Agent-Trader — Bot Risk & Reward Allocation Policy (`ops/bot_rewards_policy.md`)
 
+> **Free mode (2026-12-19).** While `claude/desk_mode.json` says `free`, the tiers, multipliers, budgets and caps below are informational: the engine does not enforce them. The bots' reward is the points and $2,000 bankroll in `ops/learn.py` (see `ops/FREE-PLAY-2026-12-19.md` section 3). `strict` restores everything below.
+
 - **Version**: `v1.0.1` · **Effective**: 2026-12-11 (America/Denver) · **Author**: J.A.R.V.I.S (owner-authorized by William, 2026-12-11) · **Risk countersign**: V.E.R.O.N.I.C.A (requested; tightening-only, so binding now under `risk_policy.md` §8)
 - **Referenced by**: `risk_policy.md` §10 (`v0.3`)
 - **Mode**: **PAPER_ONLY.** Nothing here authorizes a live order. Live promotion still requires all 5 gates in `risk_policy.md` §9 and William's explicit approval.

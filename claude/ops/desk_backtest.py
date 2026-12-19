@@ -245,7 +245,7 @@ def btc_regime(B, n=REGIME_N):
 def gate(coin, entry, stop, tp1, spread_bps):
     """The REAL desk gate: trade_engine.size_check with an empty book and a Tier-1 A.P.O.L.L.O leaderboard row."""
     return TE.size_check(BOT, coin + "-USD", "long", entry, stop, tp1, spread_bps, "crypto", TAG, [], LB, None, False,
-                         now=GATE_NOW)
+                         now=GATE_NOW, mode="strict")   # the backtest replays the strict rulebook on purpose
 
 
 def ticket(entry, atr, m, spread_bps):

@@ -673,7 +673,7 @@ class TestSchemaCompat(TmpCase):
         with open(dk.paths["book"], "w", newline="") as fh:
             csv.DictWriter(fh, fieldnames=HEADER, lineterminator="\n").writeheader()
         lb, _ = BL.build(dk.paths, now=BL.parse_utc("2026-12-19T00:00:00Z"))
-        volatile = {"updated_utc", "rev", "source_fingerprint"}
+        volatile = {"updated_utc", "rev", "source_fingerprint", "input_warnings", "input_fingerprints"}   # input_warnings lists which input files exist; the live-synced file and a temp rebuild differ
         for k in old:
             self.assertIn(k, lb, "top-level key %s disappeared" % k)
             if k not in volatile:
@@ -684,8 +684,8 @@ class TestSchemaCompat(TmpCase):
             for k, v in ob.items():
                 self.assertIn(k, nb, "%s lost key %s" % (nb["name"], k))
                 self.assertEqual(nb[k], v, "%s.%s changed" % (nb["name"], k))
-        added = set(lb["bots"][0]) - set(old["bots"][0])
-        self.assertTrue({"tier_since_utc", "tier_window", "tier_exit_progress", "last_clearance"} <= added)
+        # the live-synced tracked file now already carries the state fields, so check the rebuild has them rather than "added"
+        self.assertTrue({"tier_since_utc", "tier_window", "tier_exit_progress", "last_clearance"} <= set(lb["bots"][0]))
 
     def test_pipeline_status_style_call_with_no_arguments_works(self):
         dk = Desk(self.d)

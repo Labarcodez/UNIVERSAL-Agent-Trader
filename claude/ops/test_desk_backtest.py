@@ -4,6 +4,7 @@
     python3 claude/ops/test_desk_backtest.py -v
 """
 import os, random, sys, unittest
+os.environ["DESK_MODE"] = "strict"      # these suites test the strict rulebook; the committed default is free
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -1,5 +1,7 @@
 # EXPLORATORY paper trades: the owner's 2026-12-19 loosening, and exactly how far it goes
 
+> **Superseded in free mode (2026-12-19 11:34 MT).** The owner removed the numeric gates for the paper desk; see `ops/FREE-PLAY-2026-12-19.md`. This note describes the strict-mode behavior (`DESK_MODE=strict`).
+
 ## The instruction
 
 Owner, Sat 2026-12-19 07:38 MT: "it looks like we might need to lower the safety constraint alittle so we can trade more."

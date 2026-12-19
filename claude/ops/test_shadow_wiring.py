@@ -5,6 +5,7 @@ Run: python3 claude/ops/test_shadow_wiring.py
 Every test writes under a temp dir; nothing touches the repo tree.
 """
 import contextlib, csv, io, json, os, sys, tempfile, threading, unittest
+os.environ["DESK_MODE"] = "strict"      # these suites test the strict rulebook; the committed default is free
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
