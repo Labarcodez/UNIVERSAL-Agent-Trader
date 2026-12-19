@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-18T22:24:02Z",
-  "updated_by": "P.L.A.T.O",
-  "rev": 41,
+  "updated_utc": "2026-12-19T02:15:52Z",
+  "updated_by": "J.A.R.V.I.S",
+  "rev": 44,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-18T22:24:02Z",
+      "last_seen_utc": "2026-12-19T02:15:52Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "Fri Dec 18 post-close + manager review + AH scan; 0 open/closed; thin AH pass"
+      "last_note": "1910 MT overnight cycle: 0 open/closed; no A+; HM-EXT skipped (23/5 closed)"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -162,12 +162,12 @@
         "live-marks.json"
       ],
       "output_queue": "ops/execution_log.json",
-      "last_seen_utc": "2026-12-18T22:24:02Z",
+      "last_seen_utc": "2026-12-19T02:15:52Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/automation_flow.md",
-      "last_note": "Refreshed live-marks.json (RH crypto+equity + Binance funding); check-stops OK (0 open)"
+      "last_note": "1910 MT overnight: refreshed live-marks.json (RH + Binance funding); check-stops OK (0 open)"
     },
     {
       "name": "K.A.R.E.N",
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-18T22:24:02Z",
+      "last_seen_utc": "2026-12-19T02:15:52Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "24/7 crypto scan: broad rally (BTC +2.2%, ETH +6.2%, UNI +10.2%), funding normal; no A+ entry"
+      "last_note": "1910 MT 24/7 crypto scan: 61 pairs, 17 pass gates; fresh NEAR/RENDER 19:10 breakouts unconfirmed/low-vol; no A+; 0 proposals"
     },
     {
       "name": "H.E.R.M.E.S",
