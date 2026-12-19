@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "queue": "bot_leaderboard",
-  "rev": 42,
-  "updated_utc": "2026-12-19T15:50:40Z",
+  "rev": 1,
+  "updated_utc": "2026-12-19T18:31:49Z",
   "updated_by": "J.A.R.V.I.S (build_leaderboard.py)",
   "mode": "PAPER_ONLY",
   "policy": "ops/bot_rewards_policy.md v1.0 / risk_policy.md v0.3 \u00a710",
-  "marks_as_of_utc": "2026-12-19T15:49:11Z",
+  "marks_as_of_utc": "2026-12-19T18:30:20Z",
   "source_fingerprint": {
     "paper-trade-book.csv": "9c3581761d94f8d0d41f6120ff93d0145dacc5259ef1d1f40f9ee7428a8ae4ad",
-    "live-marks.json": "d0a61416832005840e030b9dad8c3fa1dbc7796e0873404acc931a097edd3600"
+    "live-marks.json": "1b949e9ba16d957dfb08b0044d5d973206356a6a17754dc65f5621adfa5782bb"
   },
   "reference_equity_usd": 10000.0,
   "sleeve_equity_usd": 2000.0,
@@ -112,6 +112,9 @@
       "worst_trade": null,
       "trade_ids": [],
       "open_ids": [],
+      "median_slippage_bps": null,
+      "slippage_fills_n": 0,
+      "slippage_source": "modeled",
       "tier": "TIER_1",
       "tier_label": "Tier 1 - Standard",
       "tier_reasons": [
@@ -135,7 +138,28 @@
         "PF": 50.0,
         "C": 50.0,
         "X": 50.0
-      }
+      },
+      "tier_since_utc": "2026-12-11T23:33:43Z",
+      "tier_entered_from": null,
+      "tier_trade_count_at_entry": 0,
+      "tier_window": {
+        "since_utc": "2026-12-11T23:33:43Z",
+        "closed": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "profit_factor": 0.0,
+        "avg_r": 0.0,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+        "max_consecutive_losses": 0,
+        "violations": 0
+      },
+      "tier_exit_progress": null,
+      "red_team_audit_on_file": false,
+      "last_clearance": null,
+      "last_audit": null
     },
     {
       "name": "A.T.H.E.N.A",
@@ -172,6 +196,9 @@
       "worst_trade": null,
       "trade_ids": [],
       "open_ids": [],
+      "median_slippage_bps": null,
+      "slippage_fills_n": 0,
+      "slippage_source": "modeled",
       "tier": "TIER_1",
       "tier_label": "Tier 1 - Standard",
       "tier_reasons": [
@@ -195,7 +222,28 @@
         "PF": 50.0,
         "C": 50.0,
         "X": 50.0
-      }
+      },
+      "tier_since_utc": "2026-12-11T23:33:43Z",
+      "tier_entered_from": null,
+      "tier_trade_count_at_entry": 0,
+      "tier_window": {
+        "since_utc": "2026-12-11T23:33:43Z",
+        "closed": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "profit_factor": 0.0,
+        "avg_r": 0.0,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+        "max_consecutive_losses": 0,
+        "violations": 0
+      },
+      "tier_exit_progress": null,
+      "red_team_audit_on_file": false,
+      "last_clearance": null,
+      "last_audit": null
     },
     {
       "name": "A.P.O.L.L.O",
@@ -233,6 +281,9 @@
       "worst_trade": null,
       "trade_ids": [],
       "open_ids": [],
+      "median_slippage_bps": null,
+      "slippage_fills_n": 0,
+      "slippage_source": "modeled",
       "tier": "TIER_1",
       "tier_label": "Tier 1 - Standard",
       "tier_reasons": [
@@ -256,7 +307,28 @@
         "PF": 50.0,
         "C": 50.0,
         "X": 50.0
-      }
+      },
+      "tier_since_utc": "2026-12-11T23:33:43Z",
+      "tier_entered_from": null,
+      "tier_trade_count_at_entry": 0,
+      "tier_window": {
+        "since_utc": "2026-12-11T23:33:43Z",
+        "closed": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "profit_factor": 0.0,
+        "avg_r": 0.0,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+        "max_consecutive_losses": 0,
+        "violations": 0
+      },
+      "tier_exit_progress": null,
+      "red_team_audit_on_file": false,
+      "last_clearance": null,
+      "last_audit": null
     },
     {
       "name": "H.E.R.M.E.S",
@@ -293,6 +365,9 @@
       "worst_trade": null,
       "trade_ids": [],
       "open_ids": [],
+      "median_slippage_bps": null,
+      "slippage_fills_n": 0,
+      "slippage_source": "modeled",
       "tier": "TIER_1",
       "tier_label": "Tier 1 - Standard",
       "tier_reasons": [
@@ -316,7 +391,28 @@
         "PF": 50.0,
         "C": 50.0,
         "X": 50.0
-      }
+      },
+      "tier_since_utc": "2026-12-11T23:33:43Z",
+      "tier_entered_from": null,
+      "tier_trade_count_at_entry": 0,
+      "tier_window": {
+        "since_utc": "2026-12-11T23:33:43Z",
+        "closed": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "profit_factor": 0.0,
+        "avg_r": 0.0,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+        "max_consecutive_losses": 0,
+        "violations": 0
+      },
+      "tier_exit_progress": null,
+      "red_team_audit_on_file": false,
+      "last_clearance": null,
+      "last_audit": null
     },
     {
       "name": "P.L.A.T.O",
@@ -353,6 +449,9 @@
       "worst_trade": null,
       "trade_ids": [],
       "open_ids": [],
+      "median_slippage_bps": null,
+      "slippage_fills_n": 0,
+      "slippage_source": "modeled",
       "tier": "TIER_1",
       "tier_label": "Tier 1 - Standard",
       "tier_reasons": [
@@ -376,7 +475,28 @@
         "PF": 50.0,
         "C": 50.0,
         "X": 50.0
-      }
+      },
+      "tier_since_utc": "2026-12-11T23:33:43Z",
+      "tier_entered_from": null,
+      "tier_trade_count_at_entry": 0,
+      "tier_window": {
+        "since_utc": "2026-12-11T23:33:43Z",
+        "closed": 0,
+        "open": 0,
+        "wins": 0,
+        "losses": 0,
+        "profit_factor": 0.0,
+        "avg_r": 0.0,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+        "max_consecutive_losses": 0,
+        "violations": 0
+      },
+      "tier_exit_progress": null,
+      "red_team_audit_on_file": false,
+      "last_clearance": null,
+      "last_audit": null
     }
   ],
   "totals": {
@@ -397,5 +517,15 @@
     "attributed_rows": 0,
     "unknown_batches": [],
     "ok": true
+  },
+  "state_warnings": [],
+  "input_warnings": [],
+  "unattributed_breaches": 0,
+  "input_fingerprints": {
+    "guard_checks.json": "3408780d7d8e02d5177c4cf865c109fab2281de90b837c9338a49bc4d2db22f7",
+    "risk_rulings.json": "3a16f920fe7abec1640ccc6a4a985e5ee16535289367ba3944408e4685f73e85",
+    "proposals_queue.json": "407c12f2596243782d9ddfb843be5d83ed9c942765f018654bae54f0bae40010",
+    "execution_log.json": "b946fa8966ff81c3e2578c51286227f08adc5ddda7c6da8fb71b0b84b8423164",
+    "tier_clearances.json": null
   }
 }

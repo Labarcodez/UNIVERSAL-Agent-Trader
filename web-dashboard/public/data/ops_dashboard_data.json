@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-19T17:21:32Z",
-  "generated_mt": "2026-12-19 10:21 MST",
+  "generated_utc": "2026-12-19T18:31:49Z",
+  "generated_mt": "2026-12-19 11:31 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,7 +11,7 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 42
+    "leaderboard_rev": 1
   },
   "validation": {
     "valid": true,
@@ -31,10 +31,10 @@
       "heartbeat: artifact not found for K.A.R.E.N: research/red_team_clearance_prereg_v1.1.md",
       "heartbeat: artifact not found for A.P.O.L.L.O: research/apollo_crypto_playbook.md",
       "heartbeat: artifact not found for H.E.R.M.E.S: research/hermes_extended_playbook.md",
-      "stale heartbeat (no stamp since the last due desk cycle, limit 1.6h): F.R.I.D.A.Y, P.L.A.T.O, H.E.R.M.E.S",
+      "stale heartbeat (no stamp since the last due desk cycle, limit 2.8h): F.R.I.D.A.Y, P.L.A.T.O, H.E.R.M.E.S",
+      "bot_leaderboard.json was stale vs paper-trade-book.csv/live-marks.json; rebuilt (rev 1)",
       "risk_policy.md: not in this checkout; its consistency checks were skipped",
-      "research/mercury_execution_guard.md: not in this checkout; its consistency checks were skipped",
-      "live-marks.json is 92 min old (as_of 2026-12-19T15:49:11Z); H.O.M.E.R must refresh before any new entry or guard check"
+      "research/mercury_execution_guard.md: not in this checkout; its consistency checks were skipped"
     ]
   },
   "kpis": {
@@ -125,6 +125,9 @@
         "worst_trade": null,
         "trade_ids": [],
         "open_ids": [],
+        "median_slippage_bps": null,
+        "slippage_fills_n": 0,
+        "slippage_source": "modeled",
         "tier": "TIER_1",
         "tier_label": "Tier 1 - Standard",
         "tier_reasons": [
@@ -148,7 +151,28 @@
           "PF": 50.0,
           "C": 50.0,
           "X": 50.0
-        }
+        },
+        "tier_since_utc": "2026-12-11T23:33:43Z",
+        "tier_entered_from": null,
+        "tier_trade_count_at_entry": 0,
+        "tier_window": {
+          "since_utc": "2026-12-11T23:33:43Z",
+          "closed": 0,
+          "open": 0,
+          "wins": 0,
+          "losses": 0,
+          "profit_factor": 0.0,
+          "avg_r": 0.0,
+          "max_drawdown_usd": 0.0,
+          "max_drawdown_pct_of_sleeve": 0.0,
+          "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+          "max_consecutive_losses": 0,
+          "violations": 0
+        },
+        "tier_exit_progress": null,
+        "red_team_audit_on_file": false,
+        "last_clearance": null,
+        "last_audit": null
       },
       {
         "name": "A.T.H.E.N.A",
@@ -185,6 +209,9 @@
         "worst_trade": null,
         "trade_ids": [],
         "open_ids": [],
+        "median_slippage_bps": null,
+        "slippage_fills_n": 0,
+        "slippage_source": "modeled",
         "tier": "TIER_1",
         "tier_label": "Tier 1 - Standard",
         "tier_reasons": [
@@ -208,7 +235,28 @@
           "PF": 50.0,
           "C": 50.0,
           "X": 50.0
-        }
+        },
+        "tier_since_utc": "2026-12-11T23:33:43Z",
+        "tier_entered_from": null,
+        "tier_trade_count_at_entry": 0,
+        "tier_window": {
+          "since_utc": "2026-12-11T23:33:43Z",
+          "closed": 0,
+          "open": 0,
+          "wins": 0,
+          "losses": 0,
+          "profit_factor": 0.0,
+          "avg_r": 0.0,
+          "max_drawdown_usd": 0.0,
+          "max_drawdown_pct_of_sleeve": 0.0,
+          "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+          "max_consecutive_losses": 0,
+          "violations": 0
+        },
+        "tier_exit_progress": null,
+        "red_team_audit_on_file": false,
+        "last_clearance": null,
+        "last_audit": null
       },
       {
         "name": "A.P.O.L.L.O",
@@ -246,6 +294,9 @@
         "worst_trade": null,
         "trade_ids": [],
         "open_ids": [],
+        "median_slippage_bps": null,
+        "slippage_fills_n": 0,
+        "slippage_source": "modeled",
         "tier": "TIER_1",
         "tier_label": "Tier 1 - Standard",
         "tier_reasons": [
@@ -269,7 +320,28 @@
           "PF": 50.0,
           "C": 50.0,
           "X": 50.0
-        }
+        },
+        "tier_since_utc": "2026-12-11T23:33:43Z",
+        "tier_entered_from": null,
+        "tier_trade_count_at_entry": 0,
+        "tier_window": {
+          "since_utc": "2026-12-11T23:33:43Z",
+          "closed": 0,
+          "open": 0,
+          "wins": 0,
+          "losses": 0,
+          "profit_factor": 0.0,
+          "avg_r": 0.0,
+          "max_drawdown_usd": 0.0,
+          "max_drawdown_pct_of_sleeve": 0.0,
+          "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+          "max_consecutive_losses": 0,
+          "violations": 0
+        },
+        "tier_exit_progress": null,
+        "red_team_audit_on_file": false,
+        "last_clearance": null,
+        "last_audit": null
       },
       {
         "name": "H.E.R.M.E.S",
@@ -306,6 +378,9 @@
         "worst_trade": null,
         "trade_ids": [],
         "open_ids": [],
+        "median_slippage_bps": null,
+        "slippage_fills_n": 0,
+        "slippage_source": "modeled",
         "tier": "TIER_1",
         "tier_label": "Tier 1 - Standard",
         "tier_reasons": [
@@ -329,7 +404,28 @@
           "PF": 50.0,
           "C": 50.0,
           "X": 50.0
-        }
+        },
+        "tier_since_utc": "2026-12-11T23:33:43Z",
+        "tier_entered_from": null,
+        "tier_trade_count_at_entry": 0,
+        "tier_window": {
+          "since_utc": "2026-12-11T23:33:43Z",
+          "closed": 0,
+          "open": 0,
+          "wins": 0,
+          "losses": 0,
+          "profit_factor": 0.0,
+          "avg_r": 0.0,
+          "max_drawdown_usd": 0.0,
+          "max_drawdown_pct_of_sleeve": 0.0,
+          "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+          "max_consecutive_losses": 0,
+          "violations": 0
+        },
+        "tier_exit_progress": null,
+        "red_team_audit_on_file": false,
+        "last_clearance": null,
+        "last_audit": null
       },
       {
         "name": "P.L.A.T.O",
@@ -366,6 +462,9 @@
         "worst_trade": null,
         "trade_ids": [],
         "open_ids": [],
+        "median_slippage_bps": null,
+        "slippage_fills_n": 0,
+        "slippage_source": "modeled",
         "tier": "TIER_1",
         "tier_label": "Tier 1 - Standard",
         "tier_reasons": [
@@ -389,7 +488,28 @@
           "PF": 50.0,
           "C": 50.0,
           "X": 50.0
-        }
+        },
+        "tier_since_utc": "2026-12-11T23:33:43Z",
+        "tier_entered_from": null,
+        "tier_trade_count_at_entry": 0,
+        "tier_window": {
+          "since_utc": "2026-12-11T23:33:43Z",
+          "closed": 0,
+          "open": 0,
+          "wins": 0,
+          "losses": 0,
+          "profit_factor": 0.0,
+          "avg_r": 0.0,
+          "max_drawdown_usd": 0.0,
+          "max_drawdown_pct_of_sleeve": 0.0,
+          "rolling_5d_drawdown_pct_of_sleeve": 0.0,
+          "max_consecutive_losses": 0,
+          "violations": 0
+        },
+        "tier_exit_progress": null,
+        "red_team_audit_on_file": false,
+        "last_clearance": null,
+        "last_audit": null
       }
     ],
     "totals": {
@@ -1206,7 +1326,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 42,
+        "leaderboard_rev": 1,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1341,7 +1461,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-19T17:21:30Z"
+      "last_seen_utc": "2026-12-19T18:31:47Z"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -1505,7 +1625,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-19T17:20:51Z"
+      "last_seen_utc": "2026-12-19T18:30:50Z"
     },
     {
       "name": "H.E.R.M.E.S",

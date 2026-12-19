@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-19T17:21:30Z",
+  "updated_utc": "2026-12-19T18:31:47Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 105,
+  "rev": 107,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-19T17:21:30Z",
+      "last_seen_utc": "2026-12-19T18:31:47Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "1014 MT weekend crypto review (paper only): A.P.O.L.L.O scan 10:15-10:21 MT, 29 fit runs, 0 proposals, 0 size-check, 0 vetoes; shadow ledger 0 rows; check-stops 0 open; NO-TRADE"
+      "last_note": "1126 MT E2E functional test (paper only): A.P.O.L.L.O scan 11:27-11:31 MT, 18 gated pairs, 54 fit runs, 0 setups, BTC regime hard block on alt longs; proposals_queue empty (rev 2); check-stops 0 open; NO-TRADE"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T17:20:51Z",
+      "last_seen_utc": "2026-12-19T18:30:50Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "1014 MT weekend AP-CRYPTO scan (paper only, RH read-only; run 10:15-10:21 MT). Repo local main 4d5b564 (ahead 2/behind 1 vs origin; diverged only on web-dashboard data files, ff-only pull not possible, no destructive git). RH 95 pairs, 61 tradable+unhalted, 22 >= $1 (incl USDC); gated 17-18 depending on snapshot (MORPHO/RAY/ETC spread ~199-209 bps fail; ORCA spread swung 37->221->38->49 bps; QNT 87 bps at 10:18; ETH/BTC quotes intermittently crossed, clean on re-quote). Coinbase Exchange 503 maintenance, Advanced candles stale at 09:00 MT -> 5m bars from Binance spot via MCP (VVV: Binance USD-M perp). Completed 5m bars thru 10:15 MT. BTC 46,983 below session VWAP 47,205 but above 1h 20-EMA 46,813 -> alt longs not blocked. Funding on gated pairs -0.007%..+0.010%/8h, no funding block. OI 5h change: BTC +0.06%, ETH -0.70%, VVV +0.01%, INJ +0.01%, UNI +0.07%, LTC -0.94%, BCH +2.61% (price falling). Setups: 0 gated 24h-high breakouts held (UNI 09:30 close 4.513 > 4.512 on 0.24x vol, not held); 0 vol expansions (max 4h range ratio 0.89 BCH). VWAP reclaims since 07:00: VVV 09:45 (3 bars below, vol 0.43x < 1.2x, holding +0.06% over VWAP); INJ 08:35 (vol 1.11x < 1.2x, holding but 0.6% under 24h high 5.10); UNI 08:40 (vol 0.30x); LTC 09:50 (vol 1.56x) invalidated 10:00; SOL 09:15/09:25, BTC 09:15/09:40, RENDER 08:45, BCH 07:50/08:00/08:45 all invalidated. 29 fit runs: with structural stops all exit 2. Exit 0 only in geometry-only variants with no/min stop: VVV (only vs 24h high 29.475; exit 2 vs nearest obstacle 4h high 28.545: needs 3.65%, has 1.10%), LTC (below VWAP, reclaim invalidated), BTC/SOL (below VWAP), AAVE/LINK/COMP/NEAR/AVAX/ZEC/BCH/ETH (all below session VWAP, no trigger). Fit exit 2 room fails: INJ needs 2.01% has 0.60%; UNI needs 1.41% has 0.36%; PAXG needs 1.84% has 0.21%; QNT needs 3.69% has 2.98%; ORCA needs 4.85% has 1.56%; RENDER needs 2.96% has 1.66%. NO-TRADE: 0 regular, 0 exploratory tickets; proposals_queue unchanged (0 items); size-check not run (no fit-pass with a valid trigger); 0 vetoes; M.E.R.C.U.R.Y not needed."
+      "last_note": "1126 MT E2E weekend AP-CRYPTO scan (paper only, RH read-only, no orders; run 11:27-11:35 MST; owner ask ask-u3mkck). RH 95 pairs (8 pages x20), 61 tradable+unhalted, 22 >= $1 (incl USDC); gated 18 (17 first pass + BTC clean on re-quote; first BTC quote crossed, 2nd re-quote 11:28:24 clean 0.00 bps). Gate fails among >=$1: USDC stable; MORPHO 213.1/RAY 201.5/ETC 201.0 bps spread. All gated quotes <60s old. Bars: Binance spot 5m via MCP (VVV from USD-M perp), 600 bars each, completed through 11:20 MST bar (closed 11:25); Coinbase skipped (503 earlier). BTC 46,724 (RH) / 46,770.53 (5m close): BELOW session VWAP 47,158.54 AND below 1h 20-EMA 46,818.41 -> playbook BTC regime HARD BLOCK on new alt longs. ETH 1,539.22 below VWAP 1,563.85 and EMA 1,548.45. Funding (Binance USD-M predicted) -0.0056%..+0.0322%/8h on gated+BTC/ETH, no funding block; OI 5h: BTC -0.04%, ETH +0.03%, SOL +0.81%, BCH +1.23%, UNI +0.23%, INJ -0.17%, LTC -0.82%, ZEC -0.90%, COMP -4.86%. Glassnode not queried (no candidate survives hard gates). Setups: breakouts 0 (only UNI 09:30 close 4.513>4.512 vol 0.24x, not held); vol expansion 0 (max 4h range ratio BCH 1.45/COMP 1.46, 4h vol ratio BCH 2.94 but not both >=1.5); VWAP reclaims: INJ 11:20 reclaim vol 1.36x but only 1 bar below VWAP (<3 required) and earlier 10:55/11:10 reclaims invalidated; ZEC 11:10 reclaim after 110 bars below vol 6.58x invalidated 11:15 (now -0.24% below VWAP); LTC 09:50, BTC 09:15/09:40, SOL 09:15/09:25, VVV 09:25/09:45 all invalidated; no active valid trigger on any pair. fit: 54 runs (18 pairs x 3 variants). With mechanical structural stop (lo1h)+nearest obstacle: 17 exit 2, 1 exit 0 (SOL, below VWAP -1.00%, no trigger). Stop(lo2h)+24h high: 15 exit 2, 3 exit 0 (SOL, NEAR, ZEC; none has trigger). Geometry-only vs 24h high (no stop): 14 exit 0, 4 exit 2 (ORCA need 4.43% has 1.72%, INJ need 2.19% has 0.82%, RENDER need 2.70% has 2.59%, PAXG need 1.75% has 0.29%). Exit 0 results are geometry only, not setups (no trigger, BTC block). INJ fit exit 2 all variants (needs 2.19% room, has 0.48-0.82%). Exploratory not applicable (no soft-confirmer-only failure; hard trigger and BTC regime fail). Result NO-TRADE: 0 regular, 0 exploratory tickets, proposals_queue.json untouched, size-check not run, 0 vetoes, M.E.R.C.U.R.Y not needed. live-marks.json crypto reference quotes refreshed 11:30:20 MST (9 symbols + 4 funding values; equity_etf untouched). Artifacts /workspace/apollo-crypto/e2e_1126_1219/."
     },
     {
       "name": "H.E.R.M.E.S",
