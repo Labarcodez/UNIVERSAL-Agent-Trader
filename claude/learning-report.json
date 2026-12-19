@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-19T19:13:23Z",
+  "generated_utc": "2026-12-19T21:52:52Z",
   "mode": "ADVISORY_ONLY / PAPER_ONLY",
   "min_trades_for_verdicts": 30,
   "rewards_formula": {
@@ -13,59 +13,112 @@
   "leaderboard": [
     {
       "bot": "A.P.O.L.L.O",
-      "points": 0.0,
-      "bankroll_usd": 2000.0
+      "points": 2.5,
+      "bankroll_usd": 2056.36
     }
   ],
   "desk": {
-    "closed_journaled_trades": 0,
+    "closed_journaled_trades": 1,
     "scorecard": {
-      "trades": 0,
-      "verdict": "no closed journaled trades yet"
+      "trades": 1,
+      "win_rate": 1.0,
+      "expectancy_r": 2.255,
+      "expectancy_r_ci90": null,
+      "profit_factor": null,
+      "total_pnl_usd": 56.36,
+      "max_drawdown_usd": 0.0,
+      "max_drawdown_pct_of_sleeve": 0.0,
+      "avg_risk_usd": 25.0,
+      "avg_notional_pct_of_sleeve": 37.6,
+      "verdict": "insufficient data (1 of 30 trades): no edge claim either way"
     },
     "calibration": {
-      "n": 0,
-      "verdict": "no stated probabilities yet"
+      "n": 1,
+      "brier": 0.3025,
+      "baseline_brier": 0.0,
+      "skill_vs_baseline": null,
+      "avg_stated": 0.45,
+      "realized_win_rate": 1.0,
+      "bins": [
+        {
+          "bin": "40-60%",
+          "n": 1,
+          "stated": 0.45,
+          "realized": 1.0
+        }
+      ],
+      "verdict": "too few trades (1) to judge calibration"
     },
     "model": {
       "status": "insufficient data",
-      "detail": "0 of 30 closed journaled trades; no model is fitted"
+      "detail": "1 of 30 closed journaled trades; no model is fitted"
     }
   },
   "bots": {
     "A.P.O.L.L.O": {
       "scorecard": {
-        "trades": 0,
-        "verdict": "no closed journaled trades yet"
+        "trades": 1,
+        "win_rate": 1.0,
+        "expectancy_r": 2.255,
+        "expectancy_r_ci90": null,
+        "profit_factor": null,
+        "total_pnl_usd": 56.36,
+        "max_drawdown_usd": 0.0,
+        "max_drawdown_pct_of_sleeve": 0.0,
+        "avg_risk_usd": 25.0,
+        "avg_notional_pct_of_sleeve": 37.6,
+        "verdict": "insufficient data (1 of 30 trades): no edge claim either way"
       },
       "calibration": {
-        "n": 0,
-        "verdict": "no stated probabilities yet"
+        "n": 1,
+        "brier": 0.3025,
+        "baseline_brier": 0.0,
+        "skill_vs_baseline": null,
+        "avg_stated": 0.45,
+        "realized_win_rate": 1.0,
+        "bins": [
+          {
+            "bin": "40-60%",
+            "n": 1,
+            "stated": 0.45,
+            "realized": 1.0
+          }
+        ],
+        "verdict": "too few trades (1) to judge calibration"
       },
       "rewards": {
-        "points": 0.0,
+        "points": 2.5,
         "breakdown": {
-          "results": 0.0,
+          "results": 2.25,
           "calibration": 0.0,
-          "reflections": 0.0,
+          "reflections": 0.25,
           "unreflected": -0.0,
           "drawdown": -0.0,
           "leverage": -0.0
         },
-        "bankroll_usd": 2000.0,
-        "bankroll_change_pct": 0.0,
+        "bankroll_usd": 2056.36,
+        "bankroll_change_pct": 2.82,
         "status": "ok"
       },
       "risk_advice": "No measured edge yet, so there is nothing to scale. You may risk what you like; a size that makes each trade readable (about 0.1 to 0.5 percent of the $2000 sleeve, $2 to $10) keeps fees from dominating and one loss from ending the experiment.",
       "model": {
         "status": "insufficient data",
-        "detail": "0 of 30 closed journaled trades; no model is fitted"
+        "detail": "1 of 30 closed journaled trades; no model is fitted"
       },
       "groups": "needs >= 10 trades",
       "pending_reflections": [],
-      "recent_lessons": [],
+      "recent_lessons": [
+        {
+          "trade_id": "AP-001",
+          "r": 2.255,
+          "thesis_verdict": "right",
+          "luck_or_skill": "mixed",
+          "lesson": "A relative-strength leader pressing its 24h high can reach TP1 quickly on a weekend. One winner is not an edge; keep journaling and do not size up from a single +2.3R result. Stale marks delay exit scoring.",
+          "do_differently": "Refresh marks every cycle and score TP1/stop as soon as the bid crosses, rather than leaving an open winner unmarked between scheduled runs. Consider whether a runner beyond TP1 is worth testing, but only after more closed trades."
+        }
+      ],
       "plans": 1,
-      "skips": 6
+      "skips": 10
     }
   }
 }

@@ -1,29 +1,29 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-19T19:12:54Z",
+    "snapshotUtc": "2026-12-19T21:51:42Z",
     "csvSource": "claude/paper-trade-book.csv",
-    "closedTradeCount": 0,
-    "openTradeCount": 1,
+    "closedTradeCount": 1,
+    "openTradeCount": 0,
     "startingEquity": 10000,
     "resetUtc": "2026-12-11T23:33:43Z",
-    "status": "0 closed / 1 open trades since the 2026-12-11 reset"
+    "status": "1 closed / 0 open trades since the 2026-12-11 reset"
   },
   "kpis": {
-    "paperEquity": 9995.56,
-    "realizedPnl": 0,
-    "unrealizedPnl": -4.44,
-    "totalPnl": -4.44,
-    "totalPnlPct": -0.04,
-    "winRate": 0,
-    "wins": 0,
+    "paperEquity": 10056.36,
+    "realizedPnl": 56.36,
+    "unrealizedPnl": 0,
+    "totalPnl": 56.36,
+    "totalPnlPct": 0.56,
+    "winRate": 100,
+    "wins": 1,
     "losses": 0,
-    "profitFactor": 0,
-    "openPositions": 1,
+    "profitFactor": 99,
+    "openPositions": 0,
     "activeBots": 5,
     "deskBots": 12
   },
   "equity": {
-    "peak": 10000,
+    "peak": 10056.36,
     "maxDrawdown": 0,
     "maxDrawdownPct": 0,
     "curve": [
@@ -38,33 +38,33 @@
         "cumPnl": 0
       },
       {
-        "id": "current",
-        "closedUtc": "2026-12-19T19:12:54Z",
-        "symbol": "OPEN",
-        "batch": "—",
-        "pnlUsd": -4.44,
-        "equity": 9995.56,
-        "drawdown": -4.44,
-        "cumPnl": -4.44
+        "id": "AP-001",
+        "closedUtc": "2026-12-19T21:51:36Z",
+        "symbol": "ENA-USD",
+        "batch": "AP-CRYPTO",
+        "pnlUsd": 56.36,
+        "equity": 10056.36,
+        "drawdown": 0,
+        "cumPnl": 56.36
       }
     ]
   },
   "tripwires": {
     "dailyHalt": {
       "limitPct": -1,
-      "currentPct": -0.04
+      "currentPct": 0.56
     },
     "fiveDay": {
       "limitPct": -2.5,
-      "currentPct": -0.04
+      "currentPct": 0.56
     },
     "peakToTrough": {
       "limitPct": -5,
-      "currentPct": -0.04
+      "currentPct": 0
     },
     "openRisk": {
       "limitUsd": 100,
-      "currentUsd": 25
+      "currentUsd": 0
     }
   },
   "bots": [
@@ -123,16 +123,16 @@
         "AP-CRYPTO"
       ],
       "category": "active",
-      "realized": 0,
-      "unrealized": -4.44,
-      "closedTrades": 0,
-      "wins": 0,
+      "realized": 56.36,
+      "unrealized": 0,
+      "closedTrades": 1,
+      "wins": 1,
       "losses": 0,
-      "winRate": 0,
-      "profitFactor": 0,
-      "expectancyR": 0,
-      "totalPnl": -4.44,
-      "deskScore": 50,
+      "winRate": 100,
+      "profitFactor": 99,
+      "expectancyR": 2.26,
+      "totalPnl": 56.36,
+      "deskScore": 100,
       "tier": 1,
       "tierLabel": "Tier 1 · Standard",
       "rrMultiplier": 1
@@ -349,24 +349,7 @@
       "description": "Sat-Sun: 24/7 spot crypto (A.P.O.L.L.O) + 24h markets; every run refreshes marks and scans"
     }
   ],
-  "positions": [
-    {
-      "id": "AP-001",
-      "batch": "AP-CRYPTO",
-      "symbol": "ENA-USD",
-      "side": "long",
-      "entry": 0.13,
-      "mark": 0.13,
-      "qty": 5885.0563,
-      "unrealizedPnl": -4.44,
-      "pnlPct": -0.59,
-      "stop": 0.1238,
-      "tp1": 0.134,
-      "openedUtc": "2026-12-19T19:11:56Z",
-      "timeStopUtc": "2026-12-20T19:11:56.000Z",
-      "note": "open | tag=AP-CRYPTO | bot=A.P.O.L.L.O | stop=0.1238 | tp1=0.134 | risk_usd=25.00 | ref_entry=0.12773 | spread_bps=14.9 | proposal=TJ-AP-001"
-    }
-  ],
+  "positions": [],
   "watchlist": [],
   "riskPolicy": {
     "version": "v0.3",
@@ -379,11 +362,46 @@
       "Paper mode only — Robinhood full-market sandbox"
     ]
   },
-  "trades": [],
-  "dailyPnl": [],
+  "trades": [
+    {
+      "id": "AP-001",
+      "batch": "AP-CRYPTO",
+      "assetClass": "crypto",
+      "symbol": "ENA-USD",
+      "side": "long",
+      "openedUtc": "2026-12-19T19:11:56Z",
+      "closedUtc": "2026-12-19T21:51:36Z",
+      "entry": 0.12779387,
+      "exit": 0.13737128,
+      "qty": 5885.0563,
+      "pnlUsd": 56.36,
+      "pnlPct": 7.49,
+      "r": 2.26,
+      "reason": "TP1 | exit_ref=0.13744 | tag=AP-CRYPTO | bot=A.P.O.L.L.O | stop=0.1238 | tp1=0.134 | risk_usd=25.00 | ref_entry=0.12773 | spread_bps=14.9 | proposal=TJ-AP-001",
+      "win": true,
+      "result": "win"
+    }
+  ],
+  "dailyPnl": [
+    {
+      "date": "2026-12-19",
+      "pnlUsd": 56.36,
+      "trades": 1
+    }
+  ],
   "aggregates": {
-    "pnlByBatch": [],
-    "pnlBySymbol": []
+    "pnlByBatch": [
+      {
+        "batch": "AP-CRYPTO",
+        "pnlUsd": 56.36
+      }
+    ],
+    "pnlBySymbol": [
+      {
+        "symbol": "ENA-USD",
+        "pnlUsd": 56.36
+      }
+    ]
   },
   "tierRules": [
     {
