@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-18T23:25:09Z",
-  "generated_mt": "2026-12-18 16:25 MST",
+  "generated_utc": "2026-12-19T00:25:54Z",
+  "generated_mt": "2026-12-18 17:25 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -1538,12 +1538,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-19T00:15:00Z",
-        "at_mt": "Fri 2026-12-18 17:15 MST",
-        "routine": "weekday",
-        "label": "Weekday Trading Desk Cycle"
-      },
-      {
         "at_utc": "2026-12-19T01:00:00Z",
         "at_mt": "Fri 2026-12-18 18:00 MST",
         "routine": "overnight",
@@ -1570,6 +1564,12 @@
       {
         "at_utc": "2026-12-19T05:00:00Z",
         "at_mt": "Fri 2026-12-18 22:00 MST",
+        "routine": "overnight",
+        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
+      },
+      {
+        "at_utc": "2026-12-19T06:00:00Z",
+        "at_mt": "Fri 2026-12-18 23:00 MST",
         "routine": "overnight",
         "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
       }
