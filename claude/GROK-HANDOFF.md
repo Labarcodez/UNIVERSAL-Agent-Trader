@@ -108,6 +108,13 @@ python3 claude/ops/build_leaderboard.py --dry-run --print      # compute and sho
 - Review (independent, read-only) found two blocking bugs, both fixed: a transient GitHub failure could pin an old local copy while the badge said fresh; and a changed `dashboard_data.json` shape on `main` could blank the page.
 - Known limits: GitHub caches raw files up to 5 minutes; each open tab makes about 36 Coinbase calls a minute; the deployed Pages build still redeploys on every data push (harmless).
 
+**3.13 New read-only tool `trade_engine.py fit`, and the bottleneck write-up.**
+Read `claude/ops/BOTTLENECK-2026-12-19.md`: nothing has entered the chain since the reset (the guard, risk and execution queues are empty because no ticket reached them), A.P.O.L.L.O's candidates died at `size-check` geometry (target too close: cost drag 21-22%, net R:R 0.17-0.24) or were declined as "not A+", and the equity bots have not had a weekday run yet (first is Monday 06:15 MT).
+- `python3 claude/ops/trade_engine.py fit --side long --entry P --spread-bps S --asset-class crypto [--stop STOP] [--room-price OBSTACLE]` prints the smallest passing stop, the smallest TP1 that clears net R:R 1.50, and whether the room to the obstacle is enough. Exit 0 = a passing geometry exists, 2 = none. It changes no threshold and writes nothing; `size-check` remains the only authority.
+- Run it at scan time. A candidate that fails `fit` is dropped with its reason in the heartbeat note, so a VETO no longer arrives without a remedy.
+- `claude/ops/test_gate_fit.py` (11 tests) checks `fit` against `size_check` on a grid of entry prices and spreads, in both directions.
+- Open owner decision (not made by the coder): whether an unavailable A+ confirmer counts as "not checked" and whether size-check-PASS setups may be paper-traded at TIER_0 as EXPLORATORY. Details in the write-up.
+
 ## 4. What the desk should do differently starting now
 
 1. Run **every** candidate ticket through `size-check`, including the ones you expect to be vetoed. The vetoes are the data.
@@ -117,6 +124,7 @@ python3 claude/ops/build_leaderboard.py --dry-run --print      # compute and sho
 4. End each cycle with `bus_write.py heartbeat <BOT> "<note>"` and `sync_live_dashboard.py --in-repo`, or the cycle's learning is lost.
 5. Do not describe results as an edge unless the strategy has reached VALIDATED on the ladder in `strategy_preregistration.md`. The only back-test run through the real gate so far (3.10) found none; the next evidence has to come from forward paper trading logged through the shadow ledger.
 6. Do not tune the gate or the strategies against the 2024-2026 data in 3.10; it is now used up as held-out data for those 24 variants. Any new variant needs a new pre-registration.
+7. Before building a ticket, run `trade_engine.py fit` (3.13) with the live spread and your nearest obstacle. If it exits 2, record the reason and move on.
 
 ## 5. Known limits (FACT unless marked)
 
