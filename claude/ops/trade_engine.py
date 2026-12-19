@@ -77,6 +77,8 @@ SPREAD_CAP_BPS = {"crypto": 50.0, "equity": 25.0, "option": 500.0}
 STOP_BAND_PCT = (0.50, 3.00)
 MIN_PRICE = 1.00
 CRYPTO_TIME_STOP_HOURS = 24.0
+EXPLORATORY_MULT = 0.5             # --exploratory: risk is capped at half of Tier 1 (never raised), whatever the bot's tier
+EXPLORATORY_MAX_CONCURRENT = 2     # desk-wide cap on open exploratory positions
 # risk_policy.md section 4 tripwires (realized + unrealized, $10k reference equity)
 TIER1_DAILY_LOSS_USD = -100.0
 TIER2_ROLLING_LOSS_USD = -250.0
@@ -267,7 +269,7 @@ def desk_tripwires(book_rows, now):
 
 # ------------------------------------------------------------------ size-check
 def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, strategy_tag,
-               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None):
+               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None, exploratory=False):
     reasons, notes = [], []
     side = (side or "").lower(); asset_class = (asset_class or "").lower(); symbol = (symbol or "").upper()
     entry, stop, tp1, spread_bps = float(entry), float(stop), float(tp1), float(spread_bps)
@@ -309,6 +311,11 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     batch = resolve_batch(bot, strategy_tag)
     if bot in ALPHA and batch not in ALPHA[bot]:
         reasons.append("strategy tag %r (batch %r) is not one of %s's batches %s" % (strategy_tag, batch, bot, ALPHA[bot]))
+
+    if exploratory and mult > 0:
+        if mult > EXPLORATORY_MULT:
+            notes.append("EXPLORATORY: risk multiplier capped %.2fx -> %.2fx" % (mult, EXPLORATORY_MULT))
+        mult = min(mult, EXPLORATORY_MULT)
 
     # --- profile
     if profile is None:
@@ -418,6 +425,10 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         reasons.append("RL-X concurrent cap %d reached" % RLX_MAX_CONCURRENT)
     if lb is not None and tier in TIER_MULT and len(bot_opens) >= bot_max_pos:
         reasons.append("%s %s concurrent cap %d reached (%d open)" % (bot, tier, bot_max_pos, len(bot_opens)))
+    if exploratory:
+        n_expl = sum(1 for r in opens if parse_meta(r.get("reason")).get("exploratory") == "1")
+        if n_expl >= EXPLORATORY_MAX_CONCURRENT:
+            reasons.append("exploratory concurrent cap %d reached (%d open)" % (EXPLORATORY_MAX_CONCURRENT, n_expl))
     key = canon_symbol(symbol, asset_class)
     if any(canon_symbol(r.get("symbol", ""), r.get("asset_class", "")) == key for r in opens):
         reasons.append("duplicate symbol: %s already open (max 1 per underlying)" % symbol)
@@ -451,7 +462,7 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         "notes": notes,
         "bot": bot, "symbol": symbol, "side": side, "asset_class": asset_class,
         "strategy_tag": strategy_tag, "batch": batch, "profile": profile,
-        "tier": tier, "risk_multiplier": mult,
+        "tier": tier, "risk_multiplier": mult, "exploratory": bool(exploratory),
         "tier_risk_usd": round(tier_allowed, 2),
         "allowed_risk_usd": allowed,
         "qty": qty,
@@ -518,7 +529,8 @@ def open_paper(args):
     with locked(book):
         rows = read_book(book)
         chk = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened)
+                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened,
+                         exploratory=args.exploratory)
         if chk["decision"] != "PASS":
             return 2, {"action": "open-paper", "result": "REFUSED", "size_check": chk}
         long_ = chk["side"] == "long"
@@ -531,6 +543,8 @@ def open_paper(args):
                 "stop=%s" % repr(chk["stop"]), "tp1=%s" % repr(chk["tp1"]), "risk_usd=%.2f" % chk["risk_usd"],
                 "ref_entry=%s" % repr(chk["entry"]), "spread_bps=%s" % repr(chk["spread_bps"]),
                 "proposal=" + args.proposal_id]
+        if chk.get("exploratory"):
+            meta.append("exploratory=1")
         if chk["asset_class"] == "crypto":
             meta.append("time_stop_utc=" + iso(opened + dt.timedelta(hours=args.time_stop_hours)))
         row = {"id": tid, "batch": chk["batch"], "asset_class": BOOK_CLASS[chk["asset_class"]], "symbol": chk["symbol"],
@@ -690,6 +704,93 @@ def check_stops(book_rows, marks, now=None):
             "action_required": any(p["flags"] for p in out), "mode": "PAPER_ONLY"}
 
 
+# ------------------------------------------------------------------ fit (read-only planner)
+def _up(x, nd=2):
+    """Round UP to nd decimals with a half-unit margin (0.005 percentage points at nd=2), so a suggested distance clears the
+    boundary instead of landing on it where float noise decides the gate."""
+    f = 10 ** nd
+    return math.ceil((x + 0.5 / f) * f - 1e-9) / f
+
+
+def gate_fit(side, entry, spread_bps, asset_class, stop=None, room_price=None):
+    """What stop and TP1 distance can pass size_check's geometry gates (stop band, spread cap, cost drag, net R:R) at this
+    entry and spread? Read-only planning aid: uses the same constants as size_check, changes no threshold, and does not look at
+    tiers, headroom or the book. A bot that finds its structural stop or its nearest target below these floors can skip the
+    candidate at scan time instead of discovering the VETO afterwards."""
+    side = (side or "").lower(); asset_class = (asset_class or "").lower()
+    entry, spread_bps = float(entry), float(spread_bps)
+    if not (math.isfinite(entry) and entry > 0 and math.isfinite(spread_bps) and spread_bps >= 0):
+        raise EngineError("entry must be > 0 and spread_bps >= 0 (finite)")
+    if side not in ("long", "short"):
+        raise EngineError("side must be long|short")
+    if asset_class not in SPREAD_CAP_BPS:
+        raise EngineError("asset_class must be equity|option|crypto")
+    long_ = side == "long"
+    notes, blockers = [], []
+    cap = SPREAD_CAP_BPS[asset_class]
+    c_pct = (spread_bps + ROUND_TRIP_SLIPPAGE_BPS) / 100.0              # round-trip cost, % of entry
+    drag_floor = c_pct * 100.0 / MAX_COST_DRAG_PCT                        # stop % at which drag == 20%
+    min_stop = max(STOP_BAND_PCT[0], _up(drag_floor, 2))
+    max_stop = STOP_BAND_PCT[1]
+    if asset_class == "crypto" and not long_:
+        blockers.append("crypto short is a hard veto (Robinhood spot crypto is long-only)")
+    if asset_class == "option":
+        blockers.append("fit does not model option premium sizing; use size-check")
+    if entry < MIN_PRICE:
+        blockers.append("entry %.4f < $%.2f minimum instrument price" % (entry, MIN_PRICE))
+    if spread_bps > cap:
+        blockers.append("spread %.2f bps > %s cap %.0f bps" % (spread_bps, asset_class, cap))
+    if min_stop > max_stop:
+        blockers.append("cost drag needs a stop of at least %.2f%% but the band tops out at %.2f%%: at %.1f bps spread no stop passes"
+                        % (min_stop, max_stop, spread_bps))
+    max_spread = round(MAX_COST_DRAG_PCT * max_stop - ROUND_TRIP_SLIPPAGE_BPS, 2)
+
+    def min_tp_pct(stop_pct):                                           # net R:R >= 1.5  <=>  R >= 1.5 r + 2.5 c
+        return _up(MIN_NET_RR_TP1 * stop_pct + (MIN_NET_RR_TP1 + 1.0) * c_pct, 2)
+
+    def price(pct, up):
+        return round(entry * (1 + pct / 100.0 if (up == long_) else 1 - pct / 100.0), 8)
+
+    out = {"mode": "PAPER_ONLY", "side": side, "asset_class": asset_class, "entry": entry, "spread_bps": spread_bps,
+           "round_trip_cost_pct": round(c_pct, 4), "spread_cap_bps": cap, "max_spread_bps_for_any_stop": max_spread,
+           "stop_band_pct": list(STOP_BAND_PCT), "min_stop_pct": min_stop, "max_stop_pct": max_stop,
+           "min_tp1_pct_at_min_stop": min_tp_pct(min_stop) if min_stop <= max_stop else None,
+           "geometry_passes": False, "blockers": blockers, "notes": notes}
+    if not blockers:
+        out["suggested_stop"] = price(min_stop, False)
+        out["suggested_min_tp1"] = price(min_tp_pct(min_stop), True)
+    chosen = None
+    if stop is not None:
+        stop = float(stop)
+        ok = (stop < entry) if long_ else (stop > entry)
+        if not ok or not math.isfinite(stop):
+            blockers.append("stop %.8g is on the wrong side of entry for a %s" % (stop, side))
+        else:
+            sp = 100.0 * abs(entry - stop) / entry
+            out["your_stop_pct"] = round(sp, 3)
+            if sp < min_stop - 1e-9:
+                notes.append("your stop is %.3f%% away; at this spread the minimum that passes is %.2f%%. Widening to %.2f%% shrinks size "
+                             "(risk is fixed) but moves invalidation past your structure: the desk decides, the gate does not care."
+                             % (sp, min_stop, min_stop))
+            elif sp > max_stop + 1e-9:
+                blockers.append("your stop is %.3f%% away, above the %.2f%% band" % (sp, max_stop))
+            else:
+                chosen = sp
+                out["min_tp1_pct_at_your_stop"] = min_tp_pct(sp)
+                out["min_tp1_at_your_stop"] = price(min_tp_pct(sp), True)
+    if room_price is not None:
+        room_price = float(room_price)
+        room = 100.0 * ((room_price - entry) if long_ else (entry - room_price)) / entry
+        out["room_to_obstacle_pct"] = round(room, 3)
+        need = min_tp_pct(chosen if chosen is not None else min_stop) if min_stop <= max_stop else None
+        out["room_needed_pct"] = need
+        if need is not None and room < need - 1e-9:
+            blockers.append("only %.2f%% of room to the obstacle but a passing TP1 needs %.2f%% at the %s stop: a target inside that room "
+                            "fails net R:R %.2f; skip or pick a farther target" % (room, need, "your" if chosen is not None else "tightest legal", MIN_NET_RR_TP1))
+    out["geometry_passes"] = not blockers and (stop is None or chosen is not None)
+    return out
+
+
 # ------------------------------------------------------------------ cli
 def build_parser():
     ap = argparse.ArgumentParser(prog="trade_engine.py", description="Deterministic pre-trade sizing + paper execution (PAPER_ONLY).")
@@ -710,6 +811,10 @@ def build_parser():
         p.add_argument("--profile", choices=["RL-1", "RL-X"], default=None, help="default: RL-X for crypto/HM-EXT, else RL-1")
         p.add_argument("--shortable", action="store_true", help="venue-confirmed shortable (equity shorts only)")
         p.add_argument("--now-utc", default=None, help="clock override for session-window/tripwire checks (tests); open-paper uses --opened-utc")
+        p.add_argument("--exploratory", action="store_true",
+                       help="EXPLORATORY paper trade: risk capped at 0.5x, max %d open desk-wide, tagged exploratory=1 in the book. "
+                            "Every other gate (stop band, spread, cost drag, net R:R, caps, tripwires, HALT) still applies. "
+                            "Use only as ruled in claude/ops/EXPLORATORY-2026-12-19.md" % EXPLORATORY_MAX_CONCURRENT)
 
     p = sub.add_parser("size-check"); ticket(p); common(p)
     p.add_argument("--no-shadow", action="store_true",
@@ -722,6 +827,11 @@ def build_parser():
     p.add_argument("--trade-id", required=True); p.add_argument("--exit-price", required=True, type=float)
     p.add_argument("--exit-reason", required=True, type=str.upper, choices=list(EXIT_LABEL))
     p.add_argument("--closed-utc", default=None); p.add_argument("--run-pipeline", action="store_true")
+    p = sub.add_parser("fit", help="read-only: smallest stop and TP1 distance that can pass the geometry gates at this entry and spread")
+    p.add_argument("--side", required=True, choices=["long", "short"]); p.add_argument("--entry", required=True, type=float)
+    p.add_argument("--spread-bps", required=True, type=float); p.add_argument("--asset-class", required=True, choices=["equity", "option", "crypto"])
+    p.add_argument("--stop", type=float, default=None, help="your structural stop price (optional)")
+    p.add_argument("--room-price", type=float, default=None, help="nearest obstacle for TP1, e.g. the 24h high for a long (optional)")
     p = sub.add_parser("check-stops"); common(p)
     p.add_argument("--marks-json", default=DEFAULT_MARKS); p.add_argument("--now-utc", default=None)
     return ap
@@ -748,10 +858,14 @@ def main(argv=None):
             if args.now_utc and clock is None:
                 raise EngineError("--now-utc %r is not an ISO-8601 timestamp" % args.now_utc)
             out = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock)
+                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock,
+                             exploratory=args.exploratory)
             code = 0 if out["decision"] == "PASS" else 2
             if not args.no_shadow:
                 shadow_record(out, clock, args.shadow_ledger)
+        elif args.cmd == "fit":
+            out = gate_fit(args.side, args.entry, args.spread_bps, args.asset_class, args.stop, args.room_price)
+            code = 0 if out["geometry_passes"] else 2
         elif args.cmd == "open-paper":
             code, out = open_paper(args)
         elif args.cmd == "close-paper":
