@@ -470,6 +470,21 @@ function main() {
     result: num(r.pnl_usd) > 0 ? 'win' : num(r.pnl_usd) < 0 ? 'loss' : 'flat',
   }));
 
+  // Realized P&L per America/Denver calendar day (closed rows only; open positions are unrealized and excluded).
+  const dailyMap = new Map();
+  for (const r of closed) {
+    const ms = Date.parse(String(r.closed_utc || r.closed || '').replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T'));
+    if (!Number.isFinite(ms)) continue;
+    const day = mtDay(ms);
+    const cur = dailyMap.get(day) || { date: day, pnlUsd: 0, trades: 0 };
+    cur.pnlUsd += num(r.pnl_usd);
+    cur.trades += 1;
+    dailyMap.set(day, cur);
+  }
+  const dailyPnl = [...dailyMap.values()]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((d) => ({ date: d.date, pnlUsd: round2(d.pnlUsd), trades: d.trades }));
+
   const batchPnl = {};
   const symbolPnl = {};
   for (const t of trades) {
@@ -579,6 +594,7 @@ function main() {
       ],
     },
     trades,
+    dailyPnl,
     aggregates: {
       pnlByBatch: Object.entries(batchPnl).map(([batch, pnlUsd]) => ({ batch, pnlUsd })),
       pnlBySymbol: Object.entries(symbolPnl).map(([symbol, pnlUsd]) => ({ symbol, pnlUsd })),

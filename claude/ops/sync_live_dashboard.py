@@ -25,6 +25,12 @@ git credentials configured. If the push is not possible the commit stays local, 
 ops/.sync_pending_push.json, and the script exits 3 (with commit message; file bodies live under repo_path) so the calling agent can
 publish them with its GitHub connector (pushFiles) instead. Read bodies with bot/box read(), not shell stdout.
 
+In-repo mode (--in-repo): for a fresh clone of the repo (scheduled cycles). The clone is both the working desk and the
+publish checkout: it never fetches/resets/checks out (your commits stay), it validates, copies any working copies the
+cycle generated under claude/ops/ into web-dashboard/public/data/ (feeds with no working copy are already there), runs the
+schema contract on the final feeds, rebuilds manifest.json, commits only data paths, rebases on origin/<branch> and pushes.
+Default branch main (data-only commits, as before); --branch to push elsewhere.
+
 Exit codes: 0 ok / nothing to do, 1 validation errors (no sync), 2 sync failure, 3 committed but push not possible.
 Stdlib only.
 """
@@ -55,6 +61,8 @@ JSON_FEEDS = [  # (source relative to DESK, destination file name in public/data
     ("ops/edge_analytics.json", "edge_analytics.json"),
 ]
 STAMPED = {"ops_dashboard_data.json", "edge_analytics.json"}   # volatile generated_* stamps must not cause a commit per run
+INREPO_MANAGED = ["claude/paper-trade-book.csv", "web-dashboard/public/data", "web-dashboard/src/data/dashboard_data.json",
+                  "claude/shadow-ledger.csv", "claude/tier_state.json", "claude/tier_clearances.json"]   # data and cross-session state only, never code
 MANAGED = ["claude/paper-trade-book.csv", "claude/jarvis_gate.py", OPS_MIRROR_DIR, DATA_DIR, "web-dashboard/src/data/dashboard_data.json"]
 
 # Minimal contract with the React app (web-dashboard/src/types/live.ts): a feed that breaks it is refused, not published.
@@ -148,12 +156,45 @@ def auth_args():
     return ["-c", "http.https://github.com/.extraheader=AUTHORIZATION: basic " + basic]
 
 
+def is_managed(path, managed):
+    return any(path == m.rstrip("/") or path.startswith(m.rstrip("/") + "/") for m in managed)
+
+
+def unpublished_non_data(branch, managed):
+    """Paths outside the managed data/state set that the commits about to be pushed would publish (in-repo mode guard).
+    Compared against origin/<branch>, else origin/main; with neither, only the newest commit is inspected."""
+    base = None
+    for ref in ("origin/" + branch, "origin/main"):
+        if git("rev-parse", "--verify", "-q", ref, check=False).returncode == 0:
+            base = ref
+            break
+    if base:
+        out = git("diff", "--name-only", base + "..HEAD", check=False).stdout.split()
+    else:
+        out = git("show", "--name-only", "--format=", "HEAD", check=False).stdout.split()
+    return [x for x in out if not is_managed(x, managed)]
+
+
+def feed_source(src_rel, dst_name, repo):
+    """Working copy if the cycle produced one, else (in-repo mode) the published copy already in the clone, else None."""
+    wc = os.path.join(DESK, src_rel)
+    if os.path.exists(wc):
+        return wc
+    pub = os.path.join(repo, DATA_DIR, dst_name)
+    return pub if os.path.exists(pub) else None
+
+
 def main():
+    global REPO
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--in-repo", action="store_true", help="the current clone is the checkout: no clone/fetch/reset; rebase-pull then push")
+    ap.add_argument("--branch", default="main", help="branch to push in --in-repo mode (default main)")
     ap.add_argument("--no-push", action="store_true", help="commit locally, do not push")
     ap.add_argument("--force", action="store_true", help="sync even if pipeline_status.py exits non-zero")
     ap.add_argument("--no-validate", action="store_true", help="skip pipeline_status.py")
     args = ap.parse_args()
+    if args.in_repo:
+        REPO = os.path.dirname(DESK)   # repo root of this clone
 
     lock = open(LOCK, "w")
     try:
@@ -179,23 +220,31 @@ def main():
             return 1
 
     # 2. repo checkout
-    if not os.path.isdir(os.path.join(REPO, ".git")):
+    if args.in_repo:
+        if not os.path.isdir(os.path.join(REPO, ".git")):
+            say("--in-repo needs a git clone; %s has no .git" % REPO); return 2
+        say("in-repo mode: using %s on branch %s; no reset" % (REPO, git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()))
+    elif not os.path.isdir(os.path.join(REPO, ".git")):
         say("cloning %s -> %s" % (REPO_URL, REPO))
         run(["git", "clone", REPO_URL, REPO])
     status = git("status", "--porcelain").stdout.splitlines()
-    unrelated = [l for l in status if not any(l[3:].startswith(m.rstrip("/")) for m in MANAGED)]
-    if unrelated:
-        say("checkout has unrelated local edits; refusing to reset:\n  " + "\n  ".join(unrelated))
-        return 2
-    git("fetch", "origin", "main", extra=auth_args())
-    git("checkout", "-q", "main")
-    git("reset", "--hard", "-q", "origin/main")
+    unrelated = [l for l in status if not any(l[3:].startswith(m.rstrip("/")) for m in (INREPO_MANAGED if args.in_repo else MANAGED))]
+    if args.in_repo:
+        if unrelated:   # code or docs edited in this clone are not ours to publish from a data sync
+            say("in-repo mode: non-data edits are present and will NOT be committed:\n  " + "\n  ".join(unrelated))
+    else:
+        if unrelated:
+            say("checkout has unrelated local edits; refusing to reset:\n  " + "\n  ".join(unrelated))
+            return 2
+        git("fetch", "origin", "main", extra=auth_args())
+        git("checkout", "-q", "main")
+        git("reset", "--hard", "-q", "origin/main")
 
     # 3a. contract check BEFORE touching the checkout: refuse to publish a feed the dashboard cannot render
     problems = []
     for src_rel, dst_name in JSON_FEEDS:
-        src = os.path.join(DESK, src_rel)
-        if os.path.exists(src):
+        src = feed_source(src_rel, dst_name, REPO) if args.in_repo else os.path.join(DESK, src_rel)
+        if src and os.path.exists(src):
             problems += contract_errors(dst_name, json.load(open(src)))
     if problems and not args.force:
         sys.stderr.write("\n".join("  CONTRACT " + p for p in problems) + "\n")
@@ -204,29 +253,35 @@ def main():
 
     # 3. copy data
     changed = []
-    if copy_if_changed(CSV_SRC[0], os.path.join(REPO, CSV_SRC[1])):
-        changed.append(CSV_SRC[1])
-    if copy_if_changed(GATE_SRC[0], os.path.join(REPO, GATE_SRC[1])):
-        changed.append(GATE_SRC[1])
-    for fn in sorted(os.listdir(HERE)):
-        if fn in OPS_MIRROR_EXCLUDE or not (fn.endswith(".py") or fn.endswith(".md")):
-            continue
-        if copy_if_changed(os.path.join(HERE, fn), os.path.join(REPO, OPS_MIRROR_DIR, fn)):
-            changed.append(OPS_MIRROR_DIR + "/" + fn)
+    if not args.in_repo:   # in a clone these files already are the repo's files
+        if copy_if_changed(CSV_SRC[0], os.path.join(REPO, CSV_SRC[1])):
+            changed.append(CSV_SRC[1])
+        if copy_if_changed(GATE_SRC[0], os.path.join(REPO, GATE_SRC[1])):
+            changed.append(GATE_SRC[1])
+        for fn in sorted(os.listdir(HERE)):
+            if fn in OPS_MIRROR_EXCLUDE or not (fn.endswith(".py") or fn.endswith(".md")):
+                continue
+            if copy_if_changed(os.path.join(HERE, fn), os.path.join(REPO, OPS_MIRROR_DIR, fn)):
+                changed.append(OPS_MIRROR_DIR + "/" + fn)
     manifest = {"files": {}}
     for src_rel, dst_name in JSON_FEEDS:
-        src = os.path.join(DESK, src_rel)
-        if not os.path.exists(src):
+        src = feed_source(src_rel, dst_name, REPO) if args.in_repo else os.path.join(DESK, src_rel)
+        if not src or not os.path.exists(src):
             say("skip (missing): " + src_rel)
             continue
         json.load(open(src))  # must be valid JSON
         dst = os.path.join(REPO, DATA_DIR, dst_name)
-        if dst_name in STAMPED and os.path.exists(dst) and same_ignoring_stamps(src, dst):
+        if os.path.abspath(src) == os.path.abspath(dst):
+            pass  # in-repo: the published copy is already the source
+        elif dst_name in STAMPED and os.path.exists(dst) and same_ignoring_stamps(src, dst):
             pass  # only the volatile generated_* stamps differ; avoid a commit per run
         else:
             copy_if_changed(src, dst)
         manifest["files"][dst_name] = sha256(dst)
-    marks = json.load(open(os.path.join(DESK, "live-marks.json")))
+    marks_src = os.path.join(DESK, "live-marks.json")
+    if not os.path.exists(marks_src):
+        marks_src = os.path.join(REPO, DATA_DIR, "live-marks.json")
+    marks = json.load(open(marks_src))
     manifest["data_as_of_utc"] = marks.get("as_of_utc")
     try:  # a manifest stamped from an unparsable/stale as_of would make the dashboard's freshness badges lie
         t0 = dt.datetime.fromisoformat(str(marks.get("as_of_utc")).replace("Z", "+00:00"))
@@ -251,24 +306,49 @@ def main():
         say("node not found; dashboard_data.json will be regenerated by the Pages build")
 
     # 4. commit + push
-    git("add", "-A", "--", *MANAGED)
-    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+    managed = MANAGED if not args.in_repo else INREPO_MANAGED
+    managed = [m for m in managed if os.path.exists(os.path.join(REPO, m))]
+    git("add", "-A", "--", *managed)
+    if git("diff", "--cached", "--quiet", "--", *managed, check=False).returncode == 0:
         say("no changes to publish")
         if os.path.exists(PENDING):
             os.remove(PENDING)
         return 0
-    paths = git("diff", "--cached", "--name-only").stdout.split()
+    paths = git("diff", "--cached", "--name-only", "--", *managed).stdout.split()
+    staged_other = [x for x in git("diff", "--cached", "--name-only").stdout.split() if x not in paths]
+    if staged_other:
+        say("other files are staged and will NOT be committed: " + ", ".join(staged_other[:8]))
     stamp = manifest.get("data_as_of_utc") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if args.in_repo:   # marks may be old on a weekend cycle; the commit message should say when the cycle ran
+        stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     msg = "data: live desk sync %s (%d files)" % (stamp, len(paths))
-    git("commit", "-q", "-m", msg, extra=["-c", "user.name=J.A.R.V.I.S", "-c", "user.email=jarvis-desk@users.noreply.github.com"])
+    # --only: commit exactly the managed paths, whatever else happens to be staged in this clone.
+    git("commit", "-q", "-m", msg, "--only", "--", *paths, extra=["-c", "user.name=J.A.R.V.I.S", "-c", "user.email=jarvis-desk@users.noreply.github.com"])
     sha = git("rev-parse", "HEAD").stdout.strip()
     say("committed %s: %s" % (sha[:9], msg))
     if args.no_push:
         say("--no-push: leaving commit local")
         return 0
-    r = git("push", "origin", "HEAD:main", check=False, extra=auth_args())
+    if args.in_repo:
+        pr = git("pull", "--rebase", "--autostash", "origin", args.branch, check=False, extra=auth_args())
+        if pr.returncode != 0:
+            git("rebase", "--abort", check=False)
+            say("pull --rebase failed; commit stays local:\n" + (pr.stderr or pr.stdout).strip()[-400:])
+    if args.in_repo:
+        stray = unpublished_non_data(args.branch, managed)
+        if stray:
+            json.dump({"commit": sha, "repo_path": REPO, "message": msg, "paths": paths,
+                       "push_error": "refused: commits to be pushed also change non-data files: " + ", ".join(stray[:12])},
+                      open(PENDING, "w"), indent=2)
+            say("NOT PUSHED: this clone has local commits that change files outside the data/state set (code or docs):")
+            for x in stray[:12]:
+                say("   " + x)
+            say("The data commit stays local. Push the code through a pull request, not through the sync script.")
+            return 3
+    r = git("push", "origin", "HEAD:" + (args.branch if args.in_repo else "main"), check=False, extra=auth_args())
     if r.returncode == 0:
-        say("pushed to origin/main; GitHub Actions will redeploy Pages")
+        dest = args.branch if args.in_repo else "main"
+        say("pushed to origin/%s%s" % (dest, "; GitHub Actions will redeploy Pages" if dest == "main" else "; Pages redeploys only when this reaches main"))
         if os.path.exists(PENDING):
             os.remove(PENDING)
         return 0

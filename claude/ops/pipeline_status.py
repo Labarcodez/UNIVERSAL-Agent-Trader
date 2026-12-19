@@ -15,6 +15,9 @@ import csv, json, os, sys, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DESK = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import desk_paths as DP  # noqa: E402
 EQUITY = 10000.0
 UTC = dt.timezone.utc
 try:
@@ -53,7 +56,7 @@ def parse_ts(s):
         return None
 
 def load(name):
-    p = os.path.join(HERE, name)
+    p = DP.input_path(name, HERE)
     try:
         with open(p, encoding="utf-8") as f:
             return json.load(f)
@@ -84,7 +87,7 @@ def validate_queue(name, data, spec):
 
 def book_metrics():
     out = {"available": False}
-    p = os.path.join(DESK, "paper-trade-book.csv")
+    p = DP.input_path("paper-trade-book.csv", DESK)
     try:
         rows = list(csv.DictReader(open(p, newline="", encoding="utf-8")))
     except Exception as e:
@@ -130,7 +133,7 @@ def book_metrics():
     return out
 
 def marks_info(book):
-    p = os.path.join(DESK, "live-marks.json")
+    p = DP.input_path("live-marks.json", DESK)
     try:
         with open(p, encoding="utf-8") as fh:
             m = json.load(fh)
@@ -169,7 +172,7 @@ def marks_info(book):
 sys.path.insert(0, HERE)
 import build_leaderboard as BL  # noqa: E402
 
-DASH = os.path.join(HERE, "dashboard_data.json")
+DASH = DP.output_path("dashboard_data.json", HERE)
 AGENT_IDS = {"V.I.S.I.O.N": "019423a3-7751-48e3-88c6-2d9008cd51f6", "A.T.H.E.N.A": "702fd817-7da2-4bc9-8862-c8d65a2b287f",
              "M.E.R.C.U.R.Y": "33c0acee-85a6-4b25-8641-59c22107e74b", "V.E.R.O.N.I.C.A": "6ca1b467-ddb3-4c29-a876-f7f37d949824",
              "A.P.O.L.L.O": "11a6634e-00a6-4eaf-a5c5-23c17655dcd5", "H.E.R.M.E.S": "300e6c1e-b32a-4298-938b-69bcc42e766d"}
@@ -179,7 +182,7 @@ LB_KEYS = ("closed", "open", "wins", "losses", "realized_pnl_usd", "unrealized_p
            "avg_r", "max_drawdown_usd", "tier", "risk_multiplier", "desk_score")
 
 def validate_leaderboard(book, write_ok=True):
-    p = os.path.join(HERE, "bot_leaderboard.json")
+    p = DP.input_path("bot_leaderboard.json", HERE)
     lb = None
     try:
         lb = json.load(open(p, encoding="utf-8"))
@@ -190,11 +193,13 @@ def validate_leaderboard(book, write_ok=True):
     fresh = BL.compute()
     if lb is None or lb.get("source_fingerprint") != fresh["source_fingerprint"]:
         if write_ok:
-            fresh["rev"] = int((lb or {}).get("rev", 0)) + 1
-            with open(p, "w", encoding="utf-8") as fh:
-                json.dump(fresh, fh, indent=2); fh.write("\n")
-            warn("bot_leaderboard.json was stale vs paper-trade-book.csv/live-marks.json; rebuilt (rev " + str(fresh["rev"]) + ")")
+            # Rebuild through build_leaderboard.build(): it persists the tier state together with the leaderboard and writes to the
+            # output location (never into the published mirror), so a rebuild here cannot leave the two files disagreeing.
+            built, _wrote = BL.build()
+            p = BL.resolve_paths()["out"]
+            warn("bot_leaderboard.json was stale vs paper-trade-book.csv/live-marks.json; rebuilt (rev " + str(built.get("rev")) + ")")
             lb = json.load(open(p, encoding="utf-8"))
+            fresh = built
         else:
             err("bot_leaderboard.json stale vs book/marks (run ops/build_leaderboard.py)")
             return fresh
@@ -222,21 +227,26 @@ def validate_leaderboard(book, write_ok=True):
 
 def consistency_checks(rr, hb):
     def txt(p):
+        # A doc that is absent from this checkout (risk_policy.md and research/ live in the owner's desk workspace, not in the
+        # repo) cannot be checked: say so as a WARNING and skip its checks. A doc that exists but is wrong is still an ERROR,
+        # and any other read failure stays an ERROR.
         try: return open(os.path.join(DESK, p), encoding="utf-8").read()
+        except FileNotFoundError: warn(p + ": not in this checkout; its consistency checks were skipped"); return None
         except Exception as e: err(p + ": " + str(e)); return ""
     BQ = chr(96)
     rp = txt("risk_policy.md")
-    for needle in ("**Version**: " + BQ + "v0.3" + BQ, "## 10. Bot Risk & Reward Allocation", "ops/bot_rewards_policy.md", "## 11. Changelog"):
+    for needle in (("**Version**: " + BQ + "v0.3" + BQ, "## 10. Bot Risk & Reward Allocation", "ops/bot_rewards_policy.md", "## 11. Changelog") if rp is not None else ()):
         if needle not in rp: err("risk_policy.md: missing '" + needle + "' (expected v0.3 with §10)")
     mg = txt("research/mercury_execution_guard.md")
-    opt_rows = [l for l in mg.splitlines() if l.startswith("| **US Equity/ETF Options")]
-    if len(opt_rows) < 2: err("mercury_execution_guard.md: §1 needs single-leg and vertical options rows")
-    joined = " ".join(opt_rows)
-    for needle in (">= 500", ">= 1,000", "$0.05", "$0.03", "10.0%", "$0.10", "5.0%"):
-        if needle not in joined: err("mercury_execution_guard.md §1 options rows missing '" + needle + "' (risk_policy.md §1.1)")
-    if ">= 250" in joined: err("mercury_execution_guard.md §1 still cites stale OI >= 250")
-    if "ALL 0DTEs" not in mg or "15:00 ET" not in mg: err("mercury_execution_guard.md: missing 15:00 ET all-0DTE flatten")
-    if "v1.1" not in mg: err("mercury_execution_guard.md: version must be v1.1")
+    if mg is not None:
+        opt_rows = [l for l in mg.splitlines() if l.startswith("| **US Equity/ETF Options")]
+        if len(opt_rows) < 2: err("mercury_execution_guard.md: §1 needs single-leg and vertical options rows")
+        joined = " ".join(opt_rows)
+        for needle in (">= 500", ">= 1,000", "$0.05", "$0.03", "10.0%", "$0.10", "5.0%"):
+            if needle not in joined: err("mercury_execution_guard.md §1 options rows missing '" + needle + "' (risk_policy.md §1.1)")
+        if ">= 250" in joined: err("mercury_execution_guard.md §1 still cites stale OI >= 250")
+        if "ALL 0DTEs" not in mg or "15:00 ET" not in mg: err("mercury_execution_guard.md: missing 15:00 ET all-0DTE flatten")
+        if "v1.1" not in mg: err("mercury_execution_guard.md: version must be v1.1")
     if isinstance(rr, dict):
         want = {"RISK-RULING-INTRA-01A": "APPROVED_WITH_CHANGES", "RISK-RULING-INTRA-01B": "APPROVED_WITH_CHANGES", "RISK-RULING-INTRA-01C": "APPROVED"}
         got = {x.get("id"): x.get("status") for x in rr.get("policy_rulings", [])}
@@ -258,9 +268,9 @@ def consistency_checks(rr, hb):
         roles = {b.get("name"): b.get("role", "").lower() for b in bots}
         if "crypto" not in roles.get("A.P.O.L.L.O", ""): err("desk_heartbeat.json: A.P.O.L.L.O must be the 24/7 spot crypto trader")
         if "extended" not in roles.get("H.E.R.M.E.S", ""): err("desk_heartbeat.json: H.E.R.M.E.S must be the extended & 24h market trader")
-    nm = txt("ops/new_bot_mandates.md")
+    nm = txt("ops/new_bot_mandates.md") or ""
     if "## A.P.O.L.L.O — 24/7 Spot Crypto" not in nm or "## H.E.R.M.E.S — Extended & 24h" not in nm: err("ops/new_bot_mandates.md: A.P.O.L.L.O/H.E.R.M.E.S role mapping wrong")
-    gc = json.load(open(os.path.join(HERE, "guard_checks.json"), encoding="utf-8"))
+    gc = json.load(open(DP.input_path("guard_checks.json", HERE), encoding="utf-8"))
     if gc.get("spread_caps_bps", {}).get("option_min_oi") != 500: err("guard_checks.json: spread_caps_bps.option_min_oi must be 500")
 
 def _mt(ts):
@@ -384,8 +394,8 @@ def validate_signals(sig):
         if len(ids) > 1: warn("duplicate live signals for " + sym + " from " + str(bot) + ": " + ", ".join(ids))
 
 def build_dashboard(out, book, marks, lb, data, hb, now):
-    rows = list(csv.DictReader(open(os.path.join(DESK, "paper-trade-book.csv"), newline="", encoding="utf-8")))
-    m = json.load(open(os.path.join(DESK, "live-marks.json"), encoding="utf-8"))
+    rows = list(csv.DictReader(open(DP.input_path("paper-trade-book.csv", DESK), newline="", encoding="utf-8")))
+    m = json.load(open(DP.input_path("live-marks.json", DESK), encoding="utf-8"))
     fl = lambda v: float(v) if v not in (None, "") else 0.0
     sleeve_of = {}
     for e in lb.get("bots", []):

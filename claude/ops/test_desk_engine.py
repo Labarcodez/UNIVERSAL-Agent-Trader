@@ -633,7 +633,7 @@ class T5cOpsRegressions(unittest.TestCase):
                 self.assertEqual(SYNC.contract_errors(dst, jload(path)), [], dst)
 
     def test_gate_catches_crypto_shorts_low_net_rr_cost_drag_and_nan(self):
-        sys.path.insert(0, HERE)
+        sys.path.insert(0, DESK)   # jarvis_gate.py lives in claude/, one level above ops/
         import jarvis_gate as G
         G.selftest()
         good = {"id": "T", "symbol": "SOL-USD", "side": "long", "entry": 50, "stop": 48.5, "tp1": 53, "qty": 10, "bid": 49.9, "ask": 50.1,

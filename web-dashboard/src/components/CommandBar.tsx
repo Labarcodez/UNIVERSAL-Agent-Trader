@@ -9,6 +9,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'pipeline', label: '12-Bot Pipeline' },
   { id: 'positions', label: 'Positions & Watchlist' },
   { id: 'tape', label: 'Trade Tape' },
+  { id: 'calendar', label: 'Profit Calendar' },
 ];
 
 interface CommandBarProps {
@@ -52,7 +53,7 @@ export function CommandBar({ data, source, tab, onTab }: CommandBarProps) {
               Data
             </p>
             <p className="text-xs text-slate-400">
-              {source === 'live' ? 'Live JSON' : 'Bundled'} ·{' '}
+              {source === 'live' ? 'Desk snapshot' : 'Bundled copy'} ·{' '}
               {new Date(data.meta.snapshotUtc).toISOString().slice(0, 19)}Z
             </p>
           </div>

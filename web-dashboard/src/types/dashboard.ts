@@ -108,6 +108,13 @@ export interface TradeRow {
   result?: 'win' | 'loss' | 'flat';
 }
 
+/** Realized P&L per America/Denver calendar day, generated from the closed rows of paper-trade-book.csv (offline fallback for the profit calendar). */
+export interface DailyPnlPoint {
+  date: string;
+  pnlUsd: number;
+  trades: number;
+}
+
 export interface DashboardData {
   meta: DashboardMeta;
   kpis: DashboardKpis;
@@ -140,6 +147,8 @@ export interface DashboardData {
     pnlByBatch: { batch: string; pnlUsd: number }[];
     pnlBySymbol: { symbol: string; pnlUsd: number }[];
   };
+  /** Optional: absent in snapshots generated before the profit calendar existed. Only days with closed trades are listed. */
+  dailyPnl?: DailyPnlPoint[];
   tierRules: {
     tier: number;
     label: string;
@@ -156,4 +165,5 @@ export type TabId =
   | 'bots'
   | 'pipeline'
   | 'positions'
-  | 'tape';
+  | 'tape'
+  | 'calendar';
