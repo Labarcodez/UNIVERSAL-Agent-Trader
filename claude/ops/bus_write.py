@@ -3,10 +3,16 @@
 import fcntl, json, os, sys
 from datetime import datetime, timezone
 
-OPS_DIR = os.environ.get("JARVIS_OPS_DIR") or os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import desk_paths as DP  # noqa: E402
+
+OPS_DIR = os.environ.get("JARVIS_OPS_DIR") or HERE
 
 def stamp_heartbeat(bot_name: str, status: str = "active", note: str = ""):
-    path = os.path.join(OPS_DIR, "desk_heartbeat.json")
+    # JARVIS_OPS_DIR (explicit) wins; otherwise a working copy beside this script, else the published copy in a clone.
+    path = os.path.join(OPS_DIR, "desk_heartbeat.json") if os.environ.get("JARVIS_OPS_DIR") else DP.input_path("desk_heartbeat.json", OPS_DIR)
     lock_path = path + ".lock"
     with open(lock_path, "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)

@@ -37,10 +37,14 @@ from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DESK = os.path.dirname(HERE)
-DEFAULT_BOOK = os.path.join(DESK, "paper-trade-book.csv")
-DEFAULT_LEADERBOARD = os.path.join(HERE, "bot_leaderboard.json")
-DEFAULT_EXEC_LOG = os.path.join(HERE, "execution_log.json")
-DEFAULT_MARKS = os.path.join(DESK, "live-marks.json")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import desk_paths as DP  # noqa: E402
+# Data files: $JARVIS_DESK_DATA first, then the original desk layout, then the web-dashboard/public/data mirror in a clone.
+DEFAULT_BOOK = DP.input_path("paper-trade-book.csv", DESK)
+DEFAULT_LEADERBOARD = DP.input_path("bot_leaderboard.json", HERE)
+DEFAULT_EXEC_LOG = DP.input_path("execution_log.json", HERE)
+DEFAULT_MARKS = DP.input_path("live-marks.json", DESK)
 UTC = dt.timezone.utc
 try:
     from zoneinfo import ZoneInfo
@@ -708,6 +712,9 @@ def build_parser():
         p.add_argument("--now-utc", default=None, help="clock override for session-window/tripwire checks (tests); open-paper uses --opened-utc")
 
     p = sub.add_parser("size-check"); ticket(p); common(p)
+    p.add_argument("--no-shadow", action="store_true",
+                   help="do not record this outcome in the shadow ledger (default: every PASS and VETO is recorded)")
+    p.add_argument("--shadow-ledger", default=None, help="ledger CSV path (default: $SHADOW_LEDGER, else claude/shadow-ledger.csv)")
     p = sub.add_parser("open-paper"); ticket(p); common(p)
     p.add_argument("--proposal-id", required=True, help="approved proposals_queue id (Stage 4 APPROVE must exist)")
     p.add_argument("--opened-utc", default=None); p.add_argument("--time-stop-hours", type=float, default=CRYPTO_TIME_STOP_HOURS)
@@ -718,6 +725,16 @@ def build_parser():
     p = sub.add_parser("check-stops"); common(p)
     p.add_argument("--marks-json", default=DEFAULT_MARKS); p.add_argument("--now-utc", default=None)
     return ap
+
+
+def shadow_record(out, clock, path=None):
+    """Persist a size-check outcome so vetoed and untaken tickets are not lost. Never raises: logging must not change the gate's answer.
+    Warnings go to stderr so stdout stays a single JSON object."""
+    try:
+        import shadow_ledger as SL
+        SL.record_ticket(out, ts=clock, path=path)
+    except Exception as e:  # noqa: BLE001 - deliberately broad, see docstring
+        print("shadow-ledger: not recorded (%s: %s)" % (type(e).__name__, e), file=sys.stderr)
 
 
 def main(argv=None):
@@ -731,6 +748,8 @@ def main(argv=None):
             out = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
                              args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock)
             code = 0 if out["decision"] == "PASS" else 2
+            if not args.no_shadow:
+                shadow_record(out, clock, args.shadow_ledger)
         elif args.cmd == "open-paper":
             code, out = open_paper(args)
         elif args.cmd == "close-paper":

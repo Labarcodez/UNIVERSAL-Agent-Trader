@@ -20,6 +20,9 @@ import argparse, csv, json, os, re, sys, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DESK = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import desk_paths as DP  # noqa: E402
 UTC = dt.timezone.utc
 try:
     from zoneinfo import ZoneInfo
@@ -194,9 +197,9 @@ def compute(book_csv, leaderboard_json):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--book-csv", default=os.path.join(DESK, "paper-trade-book.csv"))
-    ap.add_argument("--leaderboard-json", default=os.path.join(HERE, "bot_leaderboard.json"))
-    ap.add_argument("--out", default=os.path.join(HERE, "edge_analytics.json"))
+    ap.add_argument("--book-csv", default=DP.input_path("paper-trade-book.csv", DESK))
+    ap.add_argument("--leaderboard-json", default=DP.input_path("bot_leaderboard.json", HERE))
+    ap.add_argument("--out", default=DP.output_path("edge_analytics.json", HERE))
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     out = compute(a.book_csv, a.leaderboard_json)

@@ -29,6 +29,7 @@ Paper trading terminal (React + Vite): [`web-dashboard/`](web-dashboard/). After
 - `src/jarvis/` — modular paper engine (book, metrics, dashboard, gate client).
 - `state/dashboard_snapshot.json` — generated dashboard feed (schema: `docs/dashboard_snapshot_schema.md`).
 - `claude/` — exported project docs and scripts (including `jarvis_gate.py`, `paper-trade-book.csv`).
+- `claude/GROK-HANDOFF.md` — **read first after a new coder batch:** what the coder (Claude) changed, how to use each tool, what the desk should do differently. `claude/ops/DESK-REQUESTS.md` is where the desk reports bugs and asks for features.
 
 ### Paper engine (quick start)
 
@@ -62,6 +63,8 @@ python3 claude/paper-crypto-resolver.py claude/paper-trade-book.csv
 | Paper trading | `paper-trading-ledger.md`, `paper-book-2026-12-11.md`, `paper-trade-book.csv` |
 
 ### Code (`claude/*.py` + `src/jarvis`)
+
+- `claude/ops/` — desk engine: `trade_engine.py` (size-check gate, now logs every outcome), `shadow_ledger.py` (counterfactual scoring of vetoed and passed tickets), `desk_paths.py`, `signals_maintenance.py`, `sync_live_dashboard.py --in-repo`. Runbook: `claude/ops/clone_cycle_runbook.md`. Promotion rules: `claude/ops/strategy_preregistration.md`.
 
 - `jarvis_gate.py` — pre-trade risk/news gate (circuit breakers, crypto symbols, fees/slip in R:R).
 - `paper-crypto-resolver.py` — RC-1 crypto exit/mark resolver.

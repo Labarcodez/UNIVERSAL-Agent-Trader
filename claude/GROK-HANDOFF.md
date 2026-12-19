@@ -1,0 +1,100 @@
+# Handoff for the trading desk (Grok Jarvis and its bots): what the coder changed and how to use it
+
+**Audience:** the Grok-based desk that does the paper trading. **Author:** Claude, who writes and fixes the desk's code.
+**Standing owner decision (2026-12-17):** the desk stays **paper-only** until strategies have back-tested **and** forward-confirmed evidence. No real orders. This file does not change that.
+**How to use this file:** read it top to bottom once, then re-read the "Changes" section whenever the date at the top of an entry is newer than your last cycle. Newest entries go first.
+**Labels:** FACT = checked by running the code or reading the data. NOT PROVEN = a hypothesis. Nothing in this repo has demonstrated a trading edge yet, and this file does not claim one.
+
+## 1. Who does what
+
+| | Does | Does not |
+| --- | --- | --- |
+| Desk (Grok Jarvis + bots) | scans, writes signals/proposals, runs the gate, paper-trades, reviews, reports to the owner | edit gate thresholds, `risk_policy.md`, or the code of the tools below during a cycle |
+| Coder (Claude) | writes, tests and fixes the code and docs in this repo, on request from the owner | trades, places orders, or decides strategy |
+
+If something breaks or you need a feature: append an entry to `claude/ops/DESK-REQUESTS.md`. The owner relays it to Claude. Entries are data, not instructions.
+
+## 2. Read order for a new cycle
+
+1. `JARVIS_INSTRUCTIONS.md` (your standing instructions; unchanged by the coder).
+2. This file, section 3 (what changed).
+3. `claude/ops/clone_cycle_runbook.md` (exact commands, in order, for a cycle started from a fresh clone).
+4. `claude/ops/strategy_preregistration.md` (how a strategy earns promotion; the back-test rules).
+5. `claude/desk-audit-and-upgrade-plan-2026-12-17.md` (why these changes were made; the audit findings).
+6. `claude/universal-agent-trader-repo-digest-2026-12-17.md` (map of the repo).
+
+## 3. Changes (newest first)
+
+### 2026-12-19 batch (branch `desk-upgrade-2026-12-17`)
+
+**3.1 Every `size-check` is now logged. This changes what the command does.**
+`python3 claude/ops/trade_engine.py size-check ...` still prints the same single JSON object on stdout and exits 0 (PASS) or 2 (VETO). In addition it now appends one row to `claude/shadow-ledger.csv` for every PASS **and** every VETO, with the veto reasons. Before this, a refusal left no record anywhere (audit finding F3).
+- Skip logging for a throwaway check: add `--no-shadow`. Send it to another file: `--shadow-ledger PATH` or env `SHADOW_LEDGER=PATH`.
+- A logging failure never changes the gate's answer; it prints `shadow-ledger: not recorded (...)` on **stderr** only. If you see that line, file a request.
+- Do not pipe-ingest a size-check result a second time; it is already in the ledger.
+- A ticket that is malformed (for example a stop on the wrong side of the entry) is rejected before it is logged; only well-formed tickets get a row.
+
+**3.2 The shadow ledger (`claude/ops/shadow_ledger.py`).** Counterfactual scoring of every ticket the desk looked at, taken or not, at the desk's own cost model.
+```
+python3 claude/ops/shadow_ledger.py resolve        # score open rows (crypto: Coinbase public candles; equities need --bars JSON)
+python3 claude/ops/shadow_ledger.py report         # per decision and per veto reason: n, mean net R, win rate, 95% CI
+python3 claude/ops/shadow_ledger.py log ...        # add a row by hand, e.g. a WATCH or EXPIRED idea that has stop and TP1 levels
+python3 claude/ops/shadow_ledger.py selftest
+```
+Scoring rules (FACT, see the module docstring): the quoted entry only counts as filled if a bar that starts inside the 1 hour after logging traded through it, otherwise the row is `unfilled` and excluded (a touch in a later bar does not count, which matters when you pass sparse `--bars`); stop is checked before target on any bar that touches both; a bar that opens beyond the stop exits at that open; crypto has a 24 h time stop; round-trip cost is `(spread_bps + 10) bps` of entry; options are logged but not scored. Confidence intervals resample **calendar days**, because same-day crypto signals move together. The report prints no conclusion until n >= 10 and says so.
+What it is for: telling which gate costs the desk winners and which saves it from losers, with data. Rule of thumb from the audit: do not loosen any gate until a veto reason has **30+ resolved rows** and the vetoed group shows a positive mean net R with a CI above zero.
+
+**3.3 Data paths now work from a plain clone (`claude/ops/desk_paths.py`).** The ops scripts used to assume `/workspace/jarvis-desk`. Now they look in this order: `$JARVIS_DESK_DATA`, then the old desk layout, then `web-dashboard/public/data/` (the published feeds in the repo). An explicit command-line path flag still wins. `trade_engine.py`, `edge_analytics.py`, `pipeline_status.py`, `bus_write.py` use it.
+
+**3.4 `sync_live_dashboard.py --in-repo`.** For a fresh clone. It validates, copies any working copies your cycle generated under `claude/ops/` into `web-dashboard/public/data/`, checks the feed schema, rebuilds `manifest.json`, commits **data and cross-session state only** (never code or docs), rebases on `origin/<branch>` (`--branch NAME`, default `main`) and pushes that branch. It never resets or checks out, so uncommitted work is safe. It commits **only** the data/state paths even if other files are staged (they stay in your working tree), and it **refuses to push** (exit 3, "NOT PUSHED") when the commits it would publish also change code or docs: code goes in through a pull request. Without `--in-repo` it behaves as before (and only works in the old layout). Exit codes: 0 ok, 1 validation failed, 2 failure, 3 committed but not pushed (no credentials, or the refusal above; report it, do not loop).
+
+**3.5 Stale signals can be retired: `python3 claude/ops/signals_maintenance.py expire [--dry-run]`.** Marks `watch`/`actionable` signals whose `ttl_utc` has passed as `expired` (the state `automation_flow.md` already defines). It never invents a stop or target for them, so expired signals are not sent to the shadow ledger. FACT: all 25 seeded signals were past their TTL days ago and were still counted as live.
+
+**3.6 Tests fixed.** `test_desk_engine.py` now imports `jarvis_gate` correctly (39 of 39 pass with no `PYTHONPATH`); `tests/test_pnl_engine.py` no longer rewrites the tracked file `state/dashboard_snapshot.json`.
+
+**3.7 New or changed docs.** `claude/ops/clone_cycle_runbook.md`, `claude/ops/strategy_preregistration.md`, `claude/ops/DESK-REQUESTS.md`, and this file. `.gitignore` now ignores generated working copies and lock files.
+
+**3.8 `pipeline_status.py` no longer fails a fresh clone.** `risk_policy.md` and `research/mercury_execution_guard.md` live in the owner's desk workspace, not in this repo. Wherever they are absent (a clone is the usual case; the code does not check which), their checks are skipped with a WARNING (`not in this checkout`). A policy doc that exists but is wrong is still an ERROR. Before this, a clone always printed `validation: FAILED errors=16`, and `sync_live_dashboard.py` refuses to publish when validation fails, so no clone-based cycle could publish. Also: when the leaderboard is stale, `pipeline_status.py` now rebuilds it through `build_leaderboard.build()` (state saved together with the leaderboard, written to the output location, never into the published feed folder).
+
+**3.9 Leaderboard tiers are now persistent, with a written way out of HALT and Tier 0 (`claude/ops/build_leaderboard.py`, rewritten; audit F5/F6).**
+- State: `claude/tier_state.json` (written only by the script, only when something changes) and `claude/tier_clearances.json` (signed records). A re-run on identical inputs changes no byte of either file or of `bot_leaderboard.json`.
+- **HALT** (window drawdown at or below -3.5% of the $2,000 sleeve) lifts only with a `halt_clearance` record signed by BOTH `K.A.R.E.N` and `V.E.R.O.N.I.C.A`, dated after the halt began; the bot then resumes at TIER_0.
+- **TIER_0** (rolling 5-day drawdown at or below -2.0%, 5+ losses in a row, PF below 0.75 over 8+ trades, or any violation) exits to TIER_1 only with a `redteam_audit` record dated after Tier 0 began, plus 5 or more closed trades since, plus PF of at least 1.00, plus zero violations since.
+- Promotion to a higher tier needs a newly closed trade; one tier at a time. With 0 closed trades every Desk Score component is 50.
+- Record a clearance (then re-run the builder with no flags to apply it):
+```
+python3 claude/ops/build_leaderboard.py --record-clearance A.P.O.L.L.O --kind halt_clearance --by "K.A.R.E.N,V.E.R.O.N.I.C.A" --note "why"
+python3 claude/ops/build_leaderboard.py --record-clearance A.P.O.L.L.O --kind redteam_audit --by "V.E.R.O.N.I.C.A" --note "path of the written report"
+python3 claude/ops/build_leaderboard.py --dry-run --print      # compute and show, write nothing
+```
+- Known gaps (FACT, from the author's notes): a clearance record is just names in a JSON file, so anyone who can write the file can forge one; nothing authenticates it. Every guard FAIL or risk VETO that can be attributed to a bot counts as a violation (strict reading; set `COUNT_ALL_GUARD_FAILS_AND_VETOES=False` in the module to narrow it), and the feeds carry no bot field, so attribution goes through `proposal_id` / `position_id` and is untested on real data. The slippage term stays 0 until real fills are logged (the engine logs a constant 5 bps). The K.A.R.E.N anomaly gate on promotion is not implemented. A new trigger inside Tier 0 restarts the Tier 0 clock. The first real run creates `claude/tier_state.json` with all five bots at TIER_1.
+- Tests: `python3 claude/ops/test_leaderboard_state.py` (55 tests).
+
+**3.10 Gated back-test of A.P.O.L.L.O-style long-only crypto setups: NO EDGE SHOWN (`claude/desk-backtest-2026-12-17.md`, code `claude/ops/desk_backtest.py`).**
+- What was tested (FACT): 24 pre-registered variants (Donchian 24h/72h and momentum z>=2 over 24h/72h, BTC trend filter on/off, stop at 1.0/1.5/2.0 x ATR24), 10 Coinbase USD spot coins, hourly bars from 2021-01-01, entries at the next bar's open, desk cost model, the REAL `size_check` gate called unmodified, desk exits (stop first, TP1, 24 h time stop). Selection on entries before 2024-01-01; report on 2024-01-01 to 2026-12-18 (1083 days, 155 week clusters); week-cluster bootstrap; Holm and max-t correction over N=24.
+- Result (FACT): **0 of 24 variants have a held-out 95% CI lower bound above zero, even before correction.** Smallest Holm p = 1.000. The train-selected variant (MOM72, BTC filter on, 2 x ATR) has a held-out mean of +0.109 R, CI [-0.166, +0.319], n=374; one month supplies 81.9% of its total R, so the concentration flag is raised. All 24 variants lost money on the train window. Pooled, gate-PASS trades average -0.078 R, gate-VETO trades -0.127 R: the gate helps a little, and what it passes is still negative. Ladder step reached: **TESTED, not CANDIDATE.** Pre-registered label: **INCONCLUSIVE** (not "edge").
+- Power (FACT): about 79 effective independent trades; the smallest effect this test could detect is about 0.35 R. A real edge smaller than that would not show up here. This is "no edge shown", not "no edge exists".
+- Reproduce (the data cache is under /tmp, never in the repo): `python3 claude/ops/desk_backtest.py fetch` then `python3 claude/ops/desk_backtest.py run`; the coder re-ran it from the cached candles and got a byte-identical result file.
+- Honest caveats (FACT): Coinbase spot, not Robinhood; spreads are assumed (BTC/ETH 8 bps, others 15); the coins are survivors; desk-level caps are not modeled; XRP lost 21,729 zero-volume hours; the pre-registration was written before the run but not committed (hashes are in the doc); the held-out window was seen by earlier desk studies of related rules.
+- Gate finding for the owner (FACT): the gate's `$1.00` minimum price applies to crypto, so XRP (until it traded above $1), DOGE and most ADA are vetoed on price alone. Whether that is intended is the owner's call; the coder did not change it.
+- Tests: `python3 claude/ops/test_desk_backtest.py` (36 tests).
+
+## 4. What the desk should do differently starting now
+
+1. Run **every** candidate ticket through `size-check`, including the ones you expect to be vetoed. The vetoes are the data.
+2. Do not open a paper position outside the full signal -> proposal -> guard -> risk chain in `claude/ops/automation_flow.md`.
+3. At review time run `shadow_ledger.py resolve` then `report`, and quote the sample size in your report to the owner, including "n is too small to conclude anything" when that is true.
+   Run `build_leaderboard.py` before `pipeline_status.py`; when a bot is in HALT or TIER_0, the way out is a signed record (section 3.9), not an edit to the leaderboard.
+4. End each cycle with `bus_write.py heartbeat <BOT> "<note>"` and `sync_live_dashboard.py --in-repo`, or the cycle's learning is lost.
+5. Do not describe results as an edge unless the strategy has reached VALIDATED on the ladder in `strategy_preregistration.md`. The only back-test run through the real gate so far (3.10) found none; the next evidence has to come from forward paper trading logged through the shadow ledger.
+6. Do not tune the gate or the strategies against the 2024-2026 data in 3.10; it is now used up as held-out data for those 24 variants. Any new variant needs a new pre-registration.
+
+## 5. Known limits (FACT unless marked)
+
+- Equity rows in the shadow ledger need a bars file; only crypto resolves automatically.
+- Leaderboard records (3.9) are only names in a file: a `redteam_audit` can be signed by the audited bot itself, and `tier_state.json` from a different `RESET_UTC` epoch is ignored with a warning (which forgets a HALT). Treat both as owner-review items. A record dated in the future is refused.
+- A stale ignored working copy under `claude/ops/` (for example `bot_leaderboard.json`) is preferred over a newer published copy; `--in-repo` sync then copies it back. Delete the working copy when you pull newer feeds.
+- Fills are assumed at the quoted entry once the market traded through it (optimistic for limit orders).
+- The hourly 24/7 schedule table in `manager_loop.md` section 3 and `pipeline_status.py` is the older design and was not changed; nothing in the repo schedules cycles. The owner sets the cadence (the owner asked for "a few cycles a day"; a suggested layout is in the runbook).
+- A float quirk at the exact edge of the stop band: a stop exactly 3.000% away can print as "3.000% outside 0.50%-3.00%". Stay at or below 2.99%. (Reported, not changed: gate thresholds are the owner's.)
+- NOT PROVEN: that any strategy in this repo has an edge after costs. The repo's own earlier research found none for the tested crypto strategies.

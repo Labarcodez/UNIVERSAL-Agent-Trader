@@ -4,3 +4,13 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+
+# desk working copies and runtime files (never commit): the published copies live in web-dashboard/public/data/
+claude/ops/*.json
+claude/ops/*.lock
+claude/ops/.sync_*
+claude/*.lock
+claude/*.tmp
+*.tmp
+web-dashboard/public/data/*.lock
+web-dashboard/public/data/*.tmp

@@ -48,6 +48,7 @@ def test_engine_open_close_gate(tmp_path: Path):
     engine = PaperTradingEngine(
         book,
         config=DeskConfig(),
+        snapshot_path=tmp_path / "snapshot.json",  # without this the engine rewrites the tracked state/dashboard_snapshot.json
         policy={
             "require_bid_ask": False,
             "max_risk_usd": 30,
