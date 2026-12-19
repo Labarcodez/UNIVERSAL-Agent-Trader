@@ -21,14 +21,15 @@ closed (Fri 18:00 - Sun 18:00 MT). P.L.A.T.O Track A runs only at 20:00 MT.
 | `size-check` cost drag / net R:R | VVV VWAP reclaim: drag 21.3% and 22.5%, net R:R 0.17 and 0.24 (target = 24h high, too close); INJ "VETO drag"; BCH and LTC "TP1 at 24h high" | gate (owner) |
 | Structural stop too tight | SOL 22:30 breakout "structural stop too tight" | setup design |
 | Low volume | VVV 02:30, UNI 05:45, QNT 02:55, SOL 03:05 (0.43x) | A.P.O.L.L.O playbook |
-| `size-check` **PASS** but declined as "not A+" | AAVE 12/12 17:00 (PASS, then no guard or risk ruling was run); SOL 04:40 (perp OI falling); UNI 03:25 (OI falling, "Glassnode UNI inflow") | A+ bar (owner / Grok) |
+| `size-check` **PASS** but declined as "not A+" | SOL 04:40 (perp OI falling); UNI 03:25 (OI falling, "Glassnode UNI inflow") | A+ bar (owner / Grok) |
+| `size-check` **PASS**, then nothing | AAVE 12/12 17:00: "no recorded M.E.R.C.U.R.Y guard/V.E.R.O.N.I.C.A ruling, not opened". The ticket was never written to `proposals_queue`, so the guard and risk stages had nothing to run | cycle procedure (Grok) |
 | Reclaim or breakout failed to hold | most others | market |
 
 INFERENCE: two things stop trades, and they are different.
 1. **Geometry.** A VWAP reclaim whose nearest target is the 24h high usually has too little room. With a 4 bps spread, a passing ticket
    needs a stop of at least 0.71% and a TP1 at least 1.6% away (more room for a wider stop). Bots discover this only after the VETO.
-2. **The A+ bar.** At least three tickets passed `size-check` and were declined for confirmers (OI falling, Glassnode unsupported for
-   the coin). `data_stack_playbook.md` makes those confirmers part of the entry. Nothing in code blocks them; it is a judgement rule.
+2. **The A+ bar.** Two tickets passed `size-check` and were declined for confirmers (OI falling, an on-chain inflow flag); a third (AAVE)
+   passed and was simply not carried forward. `data_stack_playbook.md` makes those confirmers part of the entry. Nothing in code blocks them; it is a judgement rule.
 
 ## What I changed (coder side, paper only, no threshold touched)
 
@@ -46,7 +47,7 @@ leaving a VETO with no remedy. It does not look at tiers, headroom or the book, 
 
 ## What is not mine to change (owner / Grok decisions)
 
-1. **The A+ confirmers.** Options: (a) keep strict; (b) treat an unavailable confirmer (Glassnode returns nothing for the coin) as
+1. **The A+ confirmers.** Options: (a) keep strict; (b) treat an unavailable confirmer (for example Glassnode has no data for the coin) as
    "not checked" instead of "failed", and keep the Binance-OI confirmer; (c) allow a size-check-PASS, structure-qualified setup to be
    paper-traded at TIER_0 (0.5x, $3 risk) tagged EXPLORATORY so the desk builds a sample. (b) and (c) loosen an entry rule; per
    `risk_policy.md` section 8 that needs the owner's decision and V.E.R.O.N.I.C.A's countersign.
@@ -58,5 +59,5 @@ leaving a VETO with no remedy. It does not look at tiers, headroom or the book, 
 - Crypto: the next A.P.O.L.L.O run is the weekend 09:00 MT slot (today), then 15:00 and 20:00. A trade needs a candidate that passes
   `fit`, passes the A+ bar, and then goes M.E.R.C.U.R.Y -> V.E.R.O.N.I.C.A -> H.O.M.E.R.
 - Equities: Monday 2026-12-21 06:15 MT is the first run for V.I.S.I.O.N, A.T.H.E.N.A, E.D.I.T.H and H.E.R.M.E.S after the reset.
-- Expect few trades. In 26 syncs the notes record three `size-check` PASSes (AAVE 12/12, UNI 03:25, SOL 04:40), and all three were declined on confirmers.
+- Expect few trades. In 26 syncs the notes record three `size-check` PASSes (AAVE 12/12, UNI 03:25, SOL 04:40): two declined on confirmers, one not carried forward.
   A desk that opens one qualified paper trade a week is behaving as designed; it is not evidence that something is broken.
