@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-19T06:13:29Z",
+  "as_of_utc": "2026-12-19T07:14:49Z",
   "mode": "paper only - no live orders",
   "reset": {
     "reset_utc": "2026-12-11T23:33:43Z",
@@ -25,89 +25,88 @@
   "marks_refreshed_by": "H.O.M.E.R via J.A.R.V.I.S (overnight routine, read-only user-Robinhood-xai quotes + user-Binance USD-M funding)",
   "quote_source": "user-Robinhood-xai (read-only get_crypto_quotes / get_equity_quotes); paper only - no live orders",
   "reference_quotes": {
-    "note": "Informational benchmark/watchlist quotes only; no open paper positions, so these do not affect P&L. Refreshed during Friday Dec 18, 2026 overnight 24/7 crypto session (11:12 PM MT).",
-    "fetched_utc": "2026-12-19T06:13:17.856Z",
+    "note": "Informational benchmark/watchlist quotes only; no open paper positions, so these do not affect P&L. Refreshed during Saturday Dec 19, 2026 overnight session (12:13 AM MT).",
+    "fetched_utc": "2026-12-19T07:14:39.980Z",
     "crypto": [
       {
         "symbol": "BTC-USD",
-        "bid": "47058.17",
-        "ask": "47058.18",
-        "mark": "47058.175",
-        "prev_close": "46868.825",
-        "updated_at": "2026-12-19T01:13:17.586-05:00",
+        "bid": "47077.49",
+        "ask": "47079.79",
+        "mark": "47078.64",
+        "prev_close": "46882.445",
+        "updated_at": "2026-12-19T02:14:39.709-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "ETH-USD",
-        "bid": "1564.45",
-        "ask": "1564.42",
-        "mark": "1564.435",
-        "prev_close": "1555.38",
-        "updated_at": "2026-12-19T01:13:17.275-05:00",
-        "routing": "Exchange Routing",
-        "note": "crossed bid/ask at snapshot; mark_price used"
+        "bid": "1566.21",
+        "ask": "1566.22",
+        "mark": "1566.215",
+        "prev_close": "1555.865",
+        "updated_at": "2026-12-19T02:14:39.725-05:00",
+        "routing": "Exchange Routing"
       },
       {
         "symbol": "SOL-USD",
-        "bid": "60.1347",
-        "ask": "60.1413",
-        "mark": "60.138",
-        "prev_close": "59.6905",
-        "updated_at": "2026-12-19T01:13:17.733-05:00",
+        "bid": "60.203",
+        "ask": "60.204",
+        "mark": "60.2035",
+        "prev_close": "59.6685",
+        "updated_at": "2026-12-19T02:14:39.258-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "AVAX-USD",
-        "bid": "6.14369",
-        "ask": "6.14482",
-        "mark": "6.144255",
-        "prev_close": "6.132025",
-        "updated_at": "2026-12-19T01:13:17.25-05:00",
+        "bid": "6.16385",
+        "ask": "6.16424",
+        "mark": "6.164045",
+        "prev_close": "6.13271",
+        "updated_at": "2026-12-19T02:14:39.98-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LINK-USD",
-        "bid": "7.99619",
-        "ask": "8.00081",
-        "mark": "7.9985",
+        "bid": "7.99954",
+        "ask": "7.99995",
+        "mark": "7.999745",
         "prev_close": "7.96139",
-        "updated_at": "2026-12-19T01:13:17.556-05:00",
+        "updated_at": "2026-12-19T02:14:39.246-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "UNI-USD",
-        "bid": "4.43507",
-        "ask": "4.437706",
-        "mark": "4.436388",
+        "bid": "4.47741",
+        "ask": "4.480383",
+        "mark": "4.4788965",
         "prev_close": "4.419175",
-        "updated_at": "2026-12-19T01:13:17.492-05:00",
+        "updated_at": "2026-12-19T02:14:39.843-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "INJ-USD",
-        "bid": "5.0291",
-        "ask": "5.0342",
-        "mark": "5.03165",
+        "bid": "5.0432",
+        "ask": "5.049",
+        "mark": "5.0461",
         "prev_close": "5.058665",
-        "updated_at": "2026-12-19T01:13:17.725-05:00",
+        "updated_at": "2026-12-19T02:14:39.308-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "BCH-USD",
-        "bid": "186.06",
-        "ask": "186.17",
-        "mark": "186.115",
+        "bid": "187.38",
+        "ask": "187.47",
+        "mark": "187.425",
         "prev_close": "185.6135",
-        "updated_at": "2026-12-19T01:13:17.856-05:00",
+        "updated_at": "2026-12-19T02:14:39.789-05:00",
         "routing": "Exchange Routing"
       },
       {
         "symbol": "LTC-USD",
-        "bid": "42.8561",
-        "ask": "42.8933",
-        "mark": "42.8747",
-        "prev_close": "42.8844",
-        "updated_at": "2026-12-19T01:13:17.789-05:00",
+        "bid": "43.0904",
+        "ask": "43.1083",
+        "mark": "43.09935",
+        "prev_close": "42.868",
+        "updated_at": "2026-12-19T02:14:39.099-05:00",
         "routing": "Exchange Routing"
       }
     ],
@@ -153,10 +152,10 @@
       }
     ],
     "binance_funding_8h": {
-      "BTCUSDT": "0.00007834",
+      "BTCUSDT": "0.00007036",
       "ETHUSDT": "0.00010000",
       "SOLUSDT": "0.00010000",
-      "UNIUSDT": "0.00005995"
+      "UNIUSDT": "0.00004459"
     }
   }
 }

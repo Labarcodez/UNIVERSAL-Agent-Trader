@@ -1,13 +1,13 @@
 {
-  "data_as_of_utc": "2026-12-19T06:13:29Z",
+  "data_as_of_utc": "2026-12-19T07:14:49Z",
   "files": {
-    "bot_leaderboard.json": "c890febea3edd4a2a4dc7f6ab2240026c5342280af9f32fa6836fcf0e5ce0a1a",
-    "desk_heartbeat.json": "9c6441d82e971df8cdde1819794f577e5e818fdac204c8fbf950550bc612e335",
-    "edge_analytics.json": "ee2e5d05178f4e9be53d3b51300bd66d4d675e6afd794c31abd8be2f3f184cf5",
+    "bot_leaderboard.json": "8ea8b5a5bb99732d4352f516fc68393bd99f4428bf9bdc5663b900e5ecc1c64c",
+    "desk_heartbeat.json": "664643b883b68b0587742ab781e1b5f3c6ef2f4c3c982259731b61d0dad01f2e",
+    "edge_analytics.json": "9df108a148c47f0f6427acdb1094725f13967a83fcf94551169cd4261da25a38",
     "execution_log.json": "b946fa8966ff81c3e2578c51286227f08adc5ddda7c6da8fb71b0b84b8423164",
     "guard_checks.json": "3408780d7d8e02d5177c4cf865c109fab2281de90b837c9338a49bc4d2db22f7",
-    "live-marks.json": "d115c49d7447b6c1148690227a36824fdb5f052e51fd17ee52e52287cedab526",
-    "ops_dashboard_data.json": "1a9ef0c7853ef8b13b44d9c1f8f534693aa103b4355381914b6775a858cc14dd",
+    "live-marks.json": "e08788e6e1ddac2d44bac17b151bb2cba15c645b2d2041ddbf7e20be48584ead",
+    "ops_dashboard_data.json": "bf4a204884863b0b165ecb2df27fc75b57802f85100d175e637d94a0cc70bc27",
     "proposals_queue.json": "407c12f2596243782d9ddfb843be5d83ed9c942765f018654bae54f0bae40010",
     "risk_rulings.json": "3a16f920fe7abec1640ccc6a4a985e5ee16535289367ba3944408e4685f73e85",
     "signals_queue.json": "61f23a8552f9e579cc728f310191d743de56e6392cdf9782645165ec3b145f54"
