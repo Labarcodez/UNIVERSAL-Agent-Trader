@@ -115,6 +115,13 @@ Read `claude/ops/BOTTLENECK-2026-12-19.md`: nothing has entered the chain since 
 - `claude/ops/test_gate_fit.py` (11 tests) checks `fit` against `size_check` on a grid of entry prices and spreads, in both directions.
 - Open owner decision (not made by the coder): whether an unavailable A+ confirmer counts as "not checked" and whether size-check-PASS setups may be paper-traded at TIER_0 as EXPLORATORY. Details in the write-up.
 
+**3.14 Owner loosening (2026-12-19 07:38 MT): EXPLORATORY paper trades. Read `claude/ops/EXPLORATORY-2026-12-19.md` before using it.**
+The owner asked to lower the safety constraint a little so the desk trades more. Loosening the numeric gates would unlock nothing (the recorded vetoes missed net R:R by a factor of six), so only the A+ confirmer bar is relaxed, and only for soft confirmers.
+- `trade_engine.py size-check|open-paper --exploratory`: risk capped at 0.5x Tier 1, at most 2 open, row tagged `exploratory=1`. Every numeric gate, HALT and tripwire still applies.
+- Hard blocks stay hard (funding limits, BTC regime, Glassnode inflow spike, stale quote, `fit` exit 2).
+- **Not usable until V.E.R.O.N.I.C.A countersigns in `risk_policy.md`** (she owns it; section 8). Until then no exploratory ticket is opened.
+- `claude/ops/test_exploratory.py` (4 tests).
+
 ## 4. What the desk should do differently starting now
 
 1. Run **every** candidate ticket through `size-check`, including the ones you expect to be vetoed. The vetoes are the data.
@@ -125,6 +132,7 @@ Read `claude/ops/BOTTLENECK-2026-12-19.md`: nothing has entered the chain since 
 5. Do not describe results as an edge unless the strategy has reached VALIDATED on the ladder in `strategy_preregistration.md`. The only back-test run through the real gate so far (3.10) found none; the next evidence has to come from forward paper trading logged through the shadow ledger.
 6. Do not tune the gate or the strategies against the 2024-2026 data in 3.10; it is now used up as held-out data for those 24 variants. Any new variant needs a new pre-registration.
 7. Before building a ticket, run `trade_engine.py fit` (3.13) with the live spread and your nearest obstacle. If it exits 2, record the reason and move on.
+8. Exploratory tickets (3.14) are labelled as such in every report and counted separately; they are data collection, not an edge claim.
 
 ## 5. Known limits (FACT unless marked)
 

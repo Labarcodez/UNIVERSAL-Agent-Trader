@@ -61,3 +61,5 @@ leaving a VETO with no remedy. It does not look at tiers, headroom or the book, 
 - Equities: Monday 2026-12-21 06:15 MT is the first run for V.I.S.I.O.N, A.T.H.E.N.A, E.D.I.T.H and H.E.R.M.E.S after the reset.
 - Expect few trades. In 26 syncs the notes record three `size-check` PASSes (AAVE 12/12, UNI 03:25, SOL 04:40): two declined on confirmers, one not carried forward.
   A desk that opens one qualified paper trade a week is behaving as designed; it is not evidence that something is broken.
+
+**Update, same day 07:38 MT:** the owner asked to loosen a little. Result: `EXPLORATORY-2026-12-19.md` (only the A+ confirmer bar, for soft confirmers; all numeric gates unchanged). Option (c) above is implemented in code; it still needs V.E.R.O.N.I.C.A's countersign.

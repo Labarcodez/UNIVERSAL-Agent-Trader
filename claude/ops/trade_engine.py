@@ -77,6 +77,8 @@ SPREAD_CAP_BPS = {"crypto": 50.0, "equity": 25.0, "option": 500.0}
 STOP_BAND_PCT = (0.50, 3.00)
 MIN_PRICE = 1.00
 CRYPTO_TIME_STOP_HOURS = 24.0
+EXPLORATORY_MULT = 0.5             # --exploratory: risk is capped at half of Tier 1 (never raised), whatever the bot's tier
+EXPLORATORY_MAX_CONCURRENT = 2     # desk-wide cap on open exploratory positions
 # risk_policy.md section 4 tripwires (realized + unrealized, $10k reference equity)
 TIER1_DAILY_LOSS_USD = -100.0
 TIER2_ROLLING_LOSS_USD = -250.0
@@ -267,7 +269,7 @@ def desk_tripwires(book_rows, now):
 
 # ------------------------------------------------------------------ size-check
 def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, strategy_tag,
-               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None):
+               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None, exploratory=False):
     reasons, notes = [], []
     side = (side or "").lower(); asset_class = (asset_class or "").lower(); symbol = (symbol or "").upper()
     entry, stop, tp1, spread_bps = float(entry), float(stop), float(tp1), float(spread_bps)
@@ -309,6 +311,11 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     batch = resolve_batch(bot, strategy_tag)
     if bot in ALPHA and batch not in ALPHA[bot]:
         reasons.append("strategy tag %r (batch %r) is not one of %s's batches %s" % (strategy_tag, batch, bot, ALPHA[bot]))
+
+    if exploratory and mult > 0:
+        if mult > EXPLORATORY_MULT:
+            notes.append("EXPLORATORY: risk multiplier capped %.2fx -> %.2fx" % (mult, EXPLORATORY_MULT))
+        mult = min(mult, EXPLORATORY_MULT)
 
     # --- profile
     if profile is None:
@@ -418,6 +425,10 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         reasons.append("RL-X concurrent cap %d reached" % RLX_MAX_CONCURRENT)
     if lb is not None and tier in TIER_MULT and len(bot_opens) >= bot_max_pos:
         reasons.append("%s %s concurrent cap %d reached (%d open)" % (bot, tier, bot_max_pos, len(bot_opens)))
+    if exploratory:
+        n_expl = sum(1 for r in opens if parse_meta(r.get("reason")).get("exploratory") == "1")
+        if n_expl >= EXPLORATORY_MAX_CONCURRENT:
+            reasons.append("exploratory concurrent cap %d reached (%d open)" % (EXPLORATORY_MAX_CONCURRENT, n_expl))
     key = canon_symbol(symbol, asset_class)
     if any(canon_symbol(r.get("symbol", ""), r.get("asset_class", "")) == key for r in opens):
         reasons.append("duplicate symbol: %s already open (max 1 per underlying)" % symbol)
@@ -451,7 +462,7 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         "notes": notes,
         "bot": bot, "symbol": symbol, "side": side, "asset_class": asset_class,
         "strategy_tag": strategy_tag, "batch": batch, "profile": profile,
-        "tier": tier, "risk_multiplier": mult,
+        "tier": tier, "risk_multiplier": mult, "exploratory": bool(exploratory),
         "tier_risk_usd": round(tier_allowed, 2),
         "allowed_risk_usd": allowed,
         "qty": qty,
@@ -518,7 +529,8 @@ def open_paper(args):
     with locked(book):
         rows = read_book(book)
         chk = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened)
+                         args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened,
+                         exploratory=args.exploratory)
         if chk["decision"] != "PASS":
             return 2, {"action": "open-paper", "result": "REFUSED", "size_check": chk}
         long_ = chk["side"] == "long"
@@ -531,6 +543,8 @@ def open_paper(args):
                 "stop=%s" % repr(chk["stop"]), "tp1=%s" % repr(chk["tp1"]), "risk_usd=%.2f" % chk["risk_usd"],
                 "ref_entry=%s" % repr(chk["entry"]), "spread_bps=%s" % repr(chk["spread_bps"]),
                 "proposal=" + args.proposal_id]
+        if chk.get("exploratory"):
+            meta.append("exploratory=1")
         if chk["asset_class"] == "crypto":
             meta.append("time_stop_utc=" + iso(opened + dt.timedelta(hours=args.time_stop_hours)))
         row = {"id": tid, "batch": chk["batch"], "asset_class": BOOK_CLASS[chk["asset_class"]], "symbol": chk["symbol"],
@@ -797,6 +811,10 @@ def build_parser():
         p.add_argument("--profile", choices=["RL-1", "RL-X"], default=None, help="default: RL-X for crypto/HM-EXT, else RL-1")
         p.add_argument("--shortable", action="store_true", help="venue-confirmed shortable (equity shorts only)")
         p.add_argument("--now-utc", default=None, help="clock override for session-window/tripwire checks (tests); open-paper uses --opened-utc")
+        p.add_argument("--exploratory", action="store_true",
+                       help="EXPLORATORY paper trade: risk capped at 0.5x, max %d open desk-wide, tagged exploratory=1 in the book. "
+                            "Every other gate (stop band, spread, cost drag, net R:R, caps, tripwires, HALT) still applies. "
+                            "Use only as ruled in claude/ops/EXPLORATORY-2026-12-19.md" % EXPLORATORY_MAX_CONCURRENT)
 
     p = sub.add_parser("size-check"); ticket(p); common(p)
     p.add_argument("--no-shadow", action="store_true",
@@ -840,7 +858,8 @@ def main(argv=None):
             if args.now_utc and clock is None:
                 raise EngineError("--now-utc %r is not an ISO-8601 timestamp" % args.now_utc)
             out = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
-                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock)
+                             args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock,
+                             exploratory=args.exploratory)
             code = 0 if out["decision"] == "PASS" else 2
             if not args.no_shadow:
                 shadow_record(out, clock, args.shadow_ledger)
