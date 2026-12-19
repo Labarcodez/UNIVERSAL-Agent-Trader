@@ -1,8 +1,10 @@
+> **2026-12-19: the desk has no trading rules.** Tiers, risk caps, spread caps, R:R and cost-drag gates, tripwires, session windows, forced flattening and the HALT/probation ladder were removed. Each bot chooses what to trade and how much to risk, writes a plan before and a reflection after (`claude/ops/trade_journal.py`), and learns from its own record (`claude/ops/learn.py`). Where an older passage below still mentions a limit, it is history and does not apply. See `claude/ops/FREE-PLAY-2026-12-19.md`.
+
 # J.A.R.V.I.S Desk Manager SOP (`ops/manager_loop.md`)
 
 - **Version**: `v1.0` · **Date**: 2026-12-11 (America/Denver) · **Owner / Desk Manager**: J.A.R.V.I.S
 - **Mode**: **PAPER_ONLY.** The desk trades paper only until all 5 live gates in `risk_policy.md` §9 are met **and** William explicitly approves live trading.
-- **Precedence**: `risk_policy.md` (v0.3) > `ops/bot_rewards_policy.md` > this SOP > `ops/automation_flow.md` > individual playbooks. This SOP never loosens a risk rule. If anything here conflicts with the policy, the policy wins.
+- **Precedence**: there is no risk policy. This SOP > `ops/automation_flow.md` > individual playbooks. The manager reports and coaches; it does not cap, halt or demote.
 - **Authority**: William made J.A.R.V.I.S the desk manager ("You are their manager… You can hire more and fire if you need"). Coaching, playbook revisions, promotion recommendations, retiring a sleeve, and briefing replacement specialists all happen inside the desk. **Deleting an agent** and **going live** stay William's decisions. J.A.R.V.I.S recommends and never deletes a bot itself.
 
 ---
@@ -71,7 +73,7 @@ J.A.R.V.I.S audits each active alpha bot (**V.I.S.I.O.N, A.T.H.E.N.A, A.P.O.L.L.
 - Spread / sizing / rule-violation count and K.A.R.E.N anomaly findings
 - Desk Score and current tier / risk multiplier
 
-The review is written to `ops/manager_reviews/YYYY-MM-DD.md`. Tier changes follow `bot_rewards_policy.md`: promotion at most one tier per session close, demotion immediate, and V.E.R.O.N.I.C.A countersigns promotions.
+The review is written to `ops/manager_reviews/YYYY-MM-DD.md`. There are no tiers. The review reads `ops/learn.py report` (scorecards, calibration, bankroll points) and the unreflected-trade list from `ops/trade_journal.py pending`.
 
 ### 4.2 Promote
 | Tier | Multiplier | Requirement |
@@ -82,12 +84,12 @@ The review is written to `ops/manager_reviews/YYYY-MM-DD.md`. Tier changes follo
 A multiplier never pushes a ticket past a `risk_policy.md` hard cap.
 
 ### 4.3 Coach / Fix
-Triggered when a bot hits **Tier 0 Probation (`0.50x`)** or repeats a spread or sizing mistake (same violation twice).
+Triggered when a bot repeats the same mistake in its journal reflections, or its `learn.py` scorecard shows a clear problem over 30 or more trades.
 1. K.A.R.E.N writes the Red Team audit: which rule or setup failed, with trade IDs.
 2. P.L.A.T.O reviews the statistics: sample size, expectancy by setup, cost drag.
 3. J.A.R.V.I.S revises the bot's playbook parameters (entry filters, spread tolerance tightening, sizing, time stops), bumps the playbook version, and logs the change in the review file.
-4. The bot trades at `0.50x` until the `bot_rewards_policy.md` Tier 0 exit is met (audit written + `>= 5` further trades at `0.50x` with PF `>= 1.00` and zero violations), then returns to Tier 1.
-5. A revision may only tighten or re-target rules. Loosening a hard cap needs `risk_policy.md` §8 evidence and V.E.R.O.N.I.C.A.
+4. The bot keeps trading. Nothing is halted or sized down for it; the next reflections show whether the change helped.
+5. A revision is the bot's own choice, recorded in its journal.
 
 ### 4.4 Fire / Replace
 A trading bot is retired when **either**:

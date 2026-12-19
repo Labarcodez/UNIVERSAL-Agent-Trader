@@ -1,7 +1,9 @@
+> **2026-12-19: the desk has no trading rules.** Tiers, risk caps, spread caps, R:R and cost-drag gates, tripwires, session windows, forced flattening and the HALT/probation ladder were removed. Each bot chooses what to trade and how much to risk, writes a plan before and a reflection after (`claude/ops/trade_journal.py`), and learns from its own record (`claude/ops/learn.py`). Where an older passage below still mentions a limit, it is history and does not apply. See `claude/ops/FREE-PLAY-2026-12-19.md`.
+
 # New Alpha Bot Mandates — A.P.O.L.L.O & H.E.R.M.E.S (`ops/new_bot_mandates.md`)
 
 - **Date**: 2026-12-11 (America/Denver) · **Author**: J.A.R.V.I.S · **Mode**: PAPER_ONLY · **Version**: v1.1 (role mapping corrected 2026-12-11; v1.0 had the two roles swapped)
-- Both start at **Tier 1 (`1.00x`)**, `0` closed trades, `$0.00` P&L, per `ops/bot_rewards_policy.md`. Both follow `risk_policy.md` v0.3 and route every idea through the 6-stage bus in `ops/automation_flow.md`. Each bot's own playbook is authoritative for strategy detail; `risk_policy.md` wins any conflict.
+- Both start with `0` closed trades and `$0.00` P&L, and a `$2,000` paper sleeve. Neither has trading rules; each chooses its own risk, journals every trade and reflects after it. Each bot's own playbook is authoritative for strategy detail.
 
 ## A.P.O.L.L.O — 24/7 Spot Crypto Trader (agent `11a6634e-00a6-4eaf-a5c5-23c17655dcd5`)
 - **Playbook**: `research/apollo_crypto_playbook.md`

@@ -30,7 +30,7 @@ if HERE not in sys.path:
 import desk_paths as DP  # noqa: E402
 import trade_journal as TJ  # noqa: E402
 
-SLEEVE_USD = 2000.0            # each bot's paper bankroll (bot_rewards_policy.md section 2)
+SLEEVE_USD = 2000.0            # each bot's paper bankroll (the paper sleeve each alpha bot has had since the 2026-12-11 reset)
 MIN_TRADES = 30                # below this: no verdicts, no model
 MIN_OOS = 15                   # out-of-sample predictions needed before a model is called validated
 BOOT = 2000

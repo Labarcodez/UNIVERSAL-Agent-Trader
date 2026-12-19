@@ -632,24 +632,7 @@ def main():
     stage["6_review"] = {"owner": "K.A.R.E.N + J.A.R.V.I.S", "leaderboard_rev": lb.get("rev"), "reconciled": bool(lb.get("reconciliation", {}).get("ok")),
                          "tier_counts": {t: sum(1 for b in lb.get("bots", []) if b.get("tier") == t) for t in ("TIER_3", "TIER_2", "TIER_1", "TIER_0", "HALT")},
                          "red_team_audits_required": [b["name"] for b in lb.get("bots", []) if b.get("red_team_audit_required")]}
-    trip = {}
-    if book.get("available"):
-        tot = book["total_pnl_usd"]
-        day_total = round(book["mt_day_realized_pnl_usd"] + book["unrealized_pnl_usd"], 2)
-        trip = {
-            "tier1_daily_loss": {"limit_usd": -100.0, "mt_day_realized_plus_unrealized_usd": day_total, "yellow_at_usd": -75.0,
-                                 "state": "HALT" if day_total <= -100 else ("YELLOW" if day_total <= -75 else "OK")},
-            "tier2_rolling_5d": {"limit_usd": -250.0, "approx_window_pnl_usd": tot, "note": "book restarted clean at the 2026-12-11 reset, so the whole book is inside the 5-day window",
-                                 "state": "CUT_RISK_50" if tot <= -250 else "OK"},
-            "tier3_drawdown": {"limit_usd": -500.0, "realized_curve_max_drawdown_usd": book["realized_curve_max_drawdown_usd"],
-                               "state": "FULL_HALT" if min(tot, book["realized_curve_max_drawdown_usd"]) <= -500 else "OK"},
-            "open_risk": {"cap_usd": 100.0, "asset_class_cap_usd": 75.0, "open_risk_usd": marks.get("open_risk_usd"),
-                          "state": "OK" if (marks.get("open_risk_usd") or 0) <= 75 else "CHECK"},
-        }
-        for k, v in trip.items():
-            if v.get("state") not in ("OK",): escalate.append({"level": "P1", "why": "tripwire " + k + " = " + v["state"], "ref": k})
-    for b in lb.get("bots", []):
-        if b.get("tier") in ("TIER_0", "HALT"): escalate.append({"level": "P1", "why": b["name"] + " demoted to " + b["tier"] + ": " + "; ".join(b.get("tier_reasons", [])), "ref": "bot_leaderboard.json"})
+    trip = {}   # no tripwires: the desk has no loss limits (see FREE-PLAY-2026-12-19.md)
     # staleness
     inflight = any(p.get("status") in ("pending_guard", "guard_pass", "approved", "approved_with_changes") for p in prop)
     age = marks.get("age_seconds")

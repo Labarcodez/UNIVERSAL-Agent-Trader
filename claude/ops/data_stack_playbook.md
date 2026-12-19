@@ -1,8 +1,10 @@
+> **2026-12-19: the desk has no trading rules.** Tiers, risk caps, spread caps, R:R and cost-drag gates, tripwires, session windows, forced flattening and the HALT/probation ladder were removed. Each bot chooses what to trade and how much to risk, writes a plan before and a reflection after (`claude/ops/trade_journal.py`), and learns from its own record (`claude/ops/learn.py`). Where an older passage below still mentions a limit, it is history and does not apply. See `claude/ops/FREE-PLAY-2026-12-19.md`.
+
 # UNIVERSAL-Agent-Trader: 8-Feed Data Stack & Confirmation Matrix (`ops/data_stack_playbook.md`)
 
 - **Version**: `v1.0` · **Effective**: 2026-12-11 (America/Denver) · **Author**: J.A.R.V.I.S
 - **Mode**: **PAPER_ONLY.** Every connector below is used **read-only**. No bot places, previews, cancels, or routes a real order on any venue (Robinhood, Moomoo, Binance, Phantom) until `risk_policy.md` §9 is satisfied and William approves in writing.
-- **Precedence**: `risk_policy.md` > `ops/bot_rewards_policy.md` > this playbook > bot playbooks. A feed can only **block or downgrade** a ticket. It can never loosen a risk cap.
+- **Role of the feeds**: a feed informs the bot's decision. Nothing here blocks, downgrades or caps a ticket; the bot weighs the evidence itself and records its reasoning in the trade journal.
 
 ---
 
@@ -29,7 +31,7 @@ A setup needs **Robinhood + at least 2 confirming feeds** for its lane, and **ze
 
 | Lane (bot / tag) | Required (BLOCK if missing) | Confirmers (need >= 2 agreeing) | Hard blockers |
 | --- | --- | --- | --- |
-| **Intraday equity momentum**: V.I.S.I.O.N `VI-ORB/VI-VWAP/VI-HOD` | Robinhood quote (bid & ask present, spread <= 25 bps) + 2x RVOL from historicals | Moomoo net capital inflow > 0 on the day; Perigon catalyst or no adverse news; X mention velocity rising; sector ETF (SMH/XLK/etc.) same direction | `jarvis_gate.py news` BLOCK item; earnings within 24h; Tier-1 macro within 2h (Moomoo economic calendar); 8-K items 1.03/3.01/4.02/1.05/2.06 |
+| **Intraday equity momentum**: V.I.S.I.O.N `VI-ORB/VI-VWAP/VI-HOD` | Robinhood quote (bid & ask present, spread read for cost) + 2x RVOL from historicals | Moomoo net capital inflow > 0 on the day; Perigon catalyst or no adverse news; X mention velocity rising; sector ETF (SMH/XLK/etc.) same direction | `catalyst_news.py news` ALERT item; earnings within 24h; Tier-1 macro within 2h (Moomoo economic calendar); 8-K items 1.03/3.01/4.02/1.05/2.06 |
 | **Options & catalysts**: A.T.H.E.N.A `PA` | Robinhood option chain (OI >= 500, vol >= 100, abs(delta) >= 0.20, spread <= 5% of mid) | Moomoo second chain agrees on IV/OI; Perigon catalyst velocity; Firecrawl-verified primary source | Losing 0DTE after 14:00 ET / any 0DTE after 15:00 ET; contracts < 1 (`NOT-EXECUTABLE-SMALL-ACCOUNT`) |
 | **24/7 spot crypto**: A.P.O.L.L.O `AP-CRYPTO` | Robinhood crypto quote (spread <= 50 bps), long-only | Binance funding in `[-0.03%, +0.05%]` per 8h; Binance perp OI rising with price; Glassnode net exchange **outflow** / healthy regime; BTC above 1h 20-EMA | **Crypto short (always)**; Binance funding > **+0.05%/8h** = long crowding: no new longs on that pair (downgrade to watch); > +0.10%/8h = block alt longs desk-wide; large Glassnode exchange **inflow** spike = block |
 | **Extended & 24h equities**: H.E.R.M.E.S `HM-EXT` | Robinhood quote fresh (< 60 s), RL-X, `get_equity_tradability` when shorting | Perigon/X catalyst confirmed; Moomoo capital flow same direction; Ordalie entity + Robinhood SEC filing checked for offerings (424B5/S-3) | Spread > 25 bps; AH tape with < 3 prints in 15 min; Friday entries after 19:45 ET |
@@ -51,7 +53,7 @@ A setup needs **Robinhood + at least 2 confirming feeds** for its lane, and **ze
 1. **Scan** (F.R.I.D.A.Y / E.D.I.T.H): Robinhood scan → `ops/signals_queue.json` via the flock writer.
 2. **Confirm**: run the lane's matrix row above. Fewer than 2 confirmers means it stays `watch`.
 3. **Size & gate**: `ops/trade_engine.py size-check` must return `PASS`. A `VETO` is final for that ticket.
-4. **Guard + Risk**: `claude/jarvis_gate.py check` PASS (M.E.R.C.U.R.Y) → V.E.R.O.N.I.C.A `APPROVE` in `ops/risk_rulings.json`.
+4. **Guard + Risk**: M.E.R.C.U.R.Y records the quote and cost facts (`catalyst_news.py news` for context); V.E.R.O.N.I.C.A records an opinion in `ops/risk_rulings.json`. Neither is a gate.
 5. **Paper fill**: H.O.M.E.R runs `trade_engine.py open-paper --proposal-id <approved id>`, then refreshes `live-marks.json`.
 6. **Monitor**: every cycle `trade_engine.py check-stops` → `close-paper` on `STOP` / `TP1` / `TIME_STOP` / `EOD_FLATTEN`.
 7. **Learn**: `ops/edge_analytics.py` after every exit; `coaching_flags` go to P.L.A.T.O / K.A.R.E.N / J.A.R.V.I.S.

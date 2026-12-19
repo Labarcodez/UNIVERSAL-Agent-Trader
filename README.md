@@ -29,10 +29,10 @@ Paper trading terminal (React + Vite): [`web-dashboard/`](web-dashboard/). After
 ## Layout
 
 - `JARVIS_INSTRUCTIONS.md` — desk charter, paper-first policy, operating cycle.
-- `paper_trader.py` — CLI for the paper engine (snapshot, mark, close, gate, reconcile).
-- `src/jarvis/` — modular paper engine (book, metrics, dashboard, gate client).
+- `paper_trader.py` — CLI for the legacy paper engine (snapshot, mark, close, reconcile).
+- `src/jarvis/` — modular paper engine (book, metrics, dashboard).
 - `state/dashboard_snapshot.json` — generated dashboard feed (schema: `docs/dashboard_snapshot_schema.md`).
-- `claude/` — exported project docs and scripts (including `jarvis_gate.py`, `paper-trade-book.csv`).
+- `claude/` — exported project docs and scripts (including `catalyst_news.py`, `paper-trade-book.csv`).
 - `claude/GROK-HANDOFF.md` — **read first after a new coder batch:** what the coder (Claude) changed, how to use each tool, what the desk should do differently. `claude/ops/DESK-REQUESTS.md` is where the desk reports bugs and asks for features.
 
 ### Paper engine (quick start)
@@ -41,14 +41,14 @@ Paper trading terminal (React + Vite): [`web-dashboard/`](web-dashboard/). After
 pip install -r requirements.txt
 python3 paper_trader.py snapshot
 python3 paper_trader.py reconcile
-python3 claude/jarvis_gate.py selftest
+python3 claude/catalyst_news.py selftest
 pytest
 ```
 
-Gate a ticket batch:
+Look up news and filings for tickers (information only, no gate):
 
 ```bash
-python3 claude/jarvis_gate.py risk tickets.json --open open.json --json
+python3 claude/catalyst_news.py news AAPL MSFT --hours 48
 ```
 
 Resolve RC-1 crypto shorts (Coinbase candles):
@@ -68,9 +68,9 @@ python3 claude/paper-crypto-resolver.py claude/paper-trade-book.csv
 
 ### Code (`claude/*.py` + `src/jarvis`)
 
-- `claude/ops/` — desk engine: `trade_engine.py` (size-check gate, now logs every outcome), `shadow_ledger.py` (counterfactual scoring of vetoed and passed tickets), `desk_paths.py`, `signals_maintenance.py`, `sync_live_dashboard.py --in-repo`. Runbook: `claude/ops/clone_cycle_runbook.md`. Promotion rules: `claude/ops/strategy_preregistration.md`.
+- `claude/ops/` — desk engine: `trade_engine.py` (rule-free paper engine: sizing from the risk the bot chooses, honest costs, journal-linked), `trade_journal.py` (plan before, reflect after), `learn.py` (scorecards, calibration, validated-only ML), `shadow_ledger.py` (counterfactual scoring of vetoed and passed tickets), `desk_paths.py`, `signals_maintenance.py`, `sync_live_dashboard.py --in-repo`. Runbook: `claude/ops/clone_cycle_runbook.md`. Promotion rules: `claude/ops/strategy_preregistration.md`.
 
-- `jarvis_gate.py` — pre-trade risk/news gate (circuit breakers, crypto symbols, fees/slip in R:R).
+- `catalyst_news.py` — read-only SEC 8-K and headline lookup (information, not a gate).
 - `paper-crypto-resolver.py` — RC-1 crypto exit/mark resolver.
 - `bt-fetch.py`, `bt-engine.py` — data fetch and backtest engine.
 - `league-*.py` — agent league simulation harness.

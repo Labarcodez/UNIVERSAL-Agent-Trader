@@ -43,7 +43,7 @@ def test_recompute_cum_seq(tmp_path: Path):
     assert by_id["B"].cum_pnl_usd == 3.0
 
 
-def test_engine_open_close_gate(tmp_path: Path):
+def test_engine_open_close(tmp_path: Path):
     book = tmp_path / "book.csv"
     engine = PaperTradingEngine(
         book,
@@ -94,7 +94,7 @@ def test_dashboard_snapshot_schema(tmp_path: Path):
         bid=4.99,
         ask=5.01,
     )
-    engine.open_position(prop, skip_gate=True)
+    engine.open_position(prop)
     snap = engine.export_dashboard()
     assert snap["mode"] == "paper_only"
-    assert "summary" in snap and "risk_gate" in snap
+    assert "summary" in snap and "risk_gate" not in snap
