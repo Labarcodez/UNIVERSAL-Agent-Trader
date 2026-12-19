@@ -2,12 +2,12 @@
   "data_as_of_utc": "2026-12-19T15:49:11Z",
   "files": {
     "bot_leaderboard.json": "177f1b2fbb5492c65941bbf822eb6f30ecf4a790b2a2258a64eaaeedf5fcf838",
-    "desk_heartbeat.json": "5d84f14acc091ee25a86e684634a8e9e1cad8f8373bc26d56cdbe4b29b3954e8",
+    "desk_heartbeat.json": "806fb5c8f045def4631301830ee9c910c245e0192db39f9d1c1ee3d5e8692777",
     "edge_analytics.json": "6f4cd54107659cf9dde9ff4238776359aa4825da3c2b70ac638be6c87aaec49b",
     "execution_log.json": "b946fa8966ff81c3e2578c51286227f08adc5ddda7c6da8fb71b0b84b8423164",
     "guard_checks.json": "3408780d7d8e02d5177c4cf865c109fab2281de90b837c9338a49bc4d2db22f7",
     "live-marks.json": "d0a61416832005840e030b9dad8c3fa1dbc7796e0873404acc931a097edd3600",
-    "ops_dashboard_data.json": "6a2833730eb5a7b4eb711dbd0715b098066624108bec025a371daf96389388db",
+    "ops_dashboard_data.json": "04006ddf1cd1832c0b573552f9a729b4388217693f9d1e067e3181c80b59f032",
     "proposals_queue.json": "407c12f2596243782d9ddfb843be5d83ed9c942765f018654bae54f0bae40010",
     "risk_rulings.json": "3a16f920fe7abec1640ccc6a4a985e5ee16535289367ba3944408e4685f73e85",
     "signals_queue.json": "61f23a8552f9e579cc728f310191d743de56e6392cdf9782645165ec3b145f54"

@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-19T15:50:39Z",
+  "updated_utc": "2026-12-19T17:21:30Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 103,
+  "rev": 105,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-19T15:50:39Z",
+      "last_seen_utc": "2026-12-19T17:21:30Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "0848 MT weekend daytime cycle: 0 open/closed; no A+ setup"
+      "last_note": "1014 MT weekend crypto review (paper only): A.P.O.L.L.O scan 10:15-10:21 MT, 29 fit runs, 0 proposals, 0 size-check, 0 vetoes; shadow ledger 0 rows; check-stops 0 open; NO-TRADE"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T15:50:39Z",
+      "last_seen_utc": "2026-12-19T17:20:51Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "0848 MT weekend AP-CRYPTO cycle (paper only, RH read-only): RH 95 pairs, 61 eligible, 15 pass gates; no gated 24h-high breakout; VWAP reclaims failed volume/invalidated; no proposal"
+      "last_note": "1014 MT weekend AP-CRYPTO scan (paper only, RH read-only; run 10:15-10:21 MT). Repo local main 4d5b564 (ahead 2/behind 1 vs origin; diverged only on web-dashboard data files, ff-only pull not possible, no destructive git). RH 95 pairs, 61 tradable+unhalted, 22 >= $1 (incl USDC); gated 17-18 depending on snapshot (MORPHO/RAY/ETC spread ~199-209 bps fail; ORCA spread swung 37->221->38->49 bps; QNT 87 bps at 10:18; ETH/BTC quotes intermittently crossed, clean on re-quote). Coinbase Exchange 503 maintenance, Advanced candles stale at 09:00 MT -> 5m bars from Binance spot via MCP (VVV: Binance USD-M perp). Completed 5m bars thru 10:15 MT. BTC 46,983 below session VWAP 47,205 but above 1h 20-EMA 46,813 -> alt longs not blocked. Funding on gated pairs -0.007%..+0.010%/8h, no funding block. OI 5h change: BTC +0.06%, ETH -0.70%, VVV +0.01%, INJ +0.01%, UNI +0.07%, LTC -0.94%, BCH +2.61% (price falling). Setups: 0 gated 24h-high breakouts held (UNI 09:30 close 4.513 > 4.512 on 0.24x vol, not held); 0 vol expansions (max 4h range ratio 0.89 BCH). VWAP reclaims since 07:00: VVV 09:45 (3 bars below, vol 0.43x < 1.2x, holding +0.06% over VWAP); INJ 08:35 (vol 1.11x < 1.2x, holding but 0.6% under 24h high 5.10); UNI 08:40 (vol 0.30x); LTC 09:50 (vol 1.56x) invalidated 10:00; SOL 09:15/09:25, BTC 09:15/09:40, RENDER 08:45, BCH 07:50/08:00/08:45 all invalidated. 29 fit runs: with structural stops all exit 2. Exit 0 only in geometry-only variants with no/min stop: VVV (only vs 24h high 29.475; exit 2 vs nearest obstacle 4h high 28.545: needs 3.65%, has 1.10%), LTC (below VWAP, reclaim invalidated), BTC/SOL (below VWAP), AAVE/LINK/COMP/NEAR/AVAX/ZEC/BCH/ETH (all below session VWAP, no trigger). Fit exit 2 room fails: INJ needs 2.01% has 0.60%; UNI needs 1.41% has 0.36%; PAXG needs 1.84% has 0.21%; QNT needs 3.69% has 2.98%; ORCA needs 4.85% has 1.56%; RENDER needs 2.96% has 1.66%. NO-TRADE: 0 regular, 0 exploratory tickets; proposals_queue unchanged (0 items); size-check not run (no fit-pass with a valid trigger); 0 vetoes; M.E.R.C.U.R.Y not needed."
     },
     {
       "name": "H.E.R.M.E.S",
