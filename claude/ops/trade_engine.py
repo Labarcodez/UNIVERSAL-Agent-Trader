@@ -26,6 +26,10 @@ Hard VETOs (any one blocks):
   risk_policy.md section 4 tripwires: Tier 1 daily loss <= -$100 (MT day realized + unrealized) and Tier 3 drawdown
   <= -$500 HALT all new entries; Tier 2 rolling-5d <= -$250 halves risk and caps desk open risk at $50 |
   RL-1 (regular-session) entries after 15:00 ET or on weekends (risk_policy.md section 5.3).
+MODES (2026-12-19): everything above describes STRICT mode. In FREE mode (the committed default, claude/desk_mode.json) every
+gate above is a warning in the JSON output, the bot chooses its own risk with --risk-usd, and only data-validity checks refuse
+(non-finite numbers, invalid side/class, levels on the wrong side of entry, unknown bot, risk <= 0, a missing journal plan, two
+unreflected closed trades). See claude/ops/FREE-PLAY-2026-12-19.md. DESK_MODE=strict restores the rulebook.
 check-stops flags: STOP_BREACH | TP1_HIT | TIME_STOP (crypto 24h) | EOD_FLATTEN (RL-1 equity/option at/after 15:55 ET
   or held past its entry session) | NO_MARK | NO_STOP (position without a protective stop = integrity breaker) |
   STALE_MARKS (live-marks.json older than one missed hourly cycle).
@@ -45,6 +49,7 @@ DEFAULT_BOOK = DP.input_path("paper-trade-book.csv", DESK)
 DEFAULT_LEADERBOARD = DP.input_path("bot_leaderboard.json", HERE)
 DEFAULT_EXEC_LOG = DP.input_path("execution_log.json", HERE)
 DEFAULT_MARKS = DP.input_path("live-marks.json", DESK)
+DESK_MODE_FILE = os.path.join(DESK, "desk_mode.json")
 UTC = dt.timezone.utc
 try:
     from zoneinfo import ZoneInfo
@@ -53,6 +58,22 @@ try:
 except Exception:  # pragma: no cover
     MT = dt.timezone(dt.timedelta(hours=-7))
     ET = dt.timezone(dt.timedelta(hours=-5))
+
+def desk_mode():
+    """'free' (default) or 'strict'. Precedence: $DESK_MODE, then claude/desk_mode.json, then 'free'.
+    free   = the desk's own judgment: every numeric gate (stop band, spread, cost drag, net R:R, caps, tiers, tripwires, HALT,
+             session windows, notional) is reported as a WARNING and never blocks; the bot chooses its own risk. Only
+             data-validity checks still refuse (see size_check). Paper only in both modes.
+    strict = the old rulebook (risk_policy.md v0.3 / bot_rewards_policy.md): gates VETO."""
+    m = os.environ.get("DESK_MODE", "").strip().lower()
+    if not m:
+        try:
+            with open(DESK_MODE_FILE) as fh:
+                m = str(json.load(fh).get("mode", "")).strip().lower()
+        except (OSError, ValueError, AttributeError):
+            m = ""
+    return m if m in ("free", "strict") else "free"
+
 
 BOOK_HEADER = ["id", "batch", "asset_class", "symbol", "side", "status", "opened_utc", "closed_utc", "entry",
                "mark_or_exit", "qty", "pnl_usd", "r", "reason", "pnl_pct", "cum_pnl_usd", "seq"]
@@ -269,8 +290,14 @@ def desk_tripwires(book_rows, now):
 
 # ------------------------------------------------------------------ size-check
 def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, strategy_tag,
-               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None, exploratory=False):
-    reasons, notes = [], []
+               book_rows=None, leaderboard=None, profile=None, shortable=False, now=None, exploratory=False,
+               mode=None, risk_usd=None):
+    free = (mode or desk_mode()) == "free"
+    reasons, notes, warnings = [], [], []
+
+    def soft(msg):
+        """A gate: blocks in strict mode, is only a warning in free mode."""
+        (warnings if free else reasons).append(msg)
     side = (side or "").lower(); asset_class = (asset_class or "").lower(); symbol = (symbol or "").upper()
     entry, stop, tp1, spread_bps = float(entry), float(stop), float(tp1), float(spread_bps)
     now = now or now_utc()
@@ -281,6 +308,10 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
                 "qty": 0.0, "risk_usd": 0.0, "allowed_risk_usd": 0.0, "mode": "PAPER_ONLY"}
     book_rows = book_rows or []
     leaderboard = leaderboard or {}
+    if risk_usd is not None:
+        risk_usd = float(risk_usd)
+        if not math.isfinite(risk_usd) or risk_usd <= 0:
+            reasons.append("--risk-usd must be a finite number > 0 (got %r)" % risk_usd)
 
     if asset_class not in SPREAD_CAP_BPS:
         reasons.append("asset_class %r not in equity/option/crypto" % asset_class)
@@ -293,11 +324,11 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     if bot not in ALPHA:
         reasons.append("unknown alpha bot %r (expected one of %s)" % (bot, ", ".join(ALPHA)))
     elif lb is None:
-        reasons.append("%s missing from bot_leaderboard.json" % bot)
+        soft("%s missing from bot_leaderboard.json" % bot)
     else:
         tier = lb.get("tier", "UNKNOWN")
         if tier not in TIER_MULT:
-            reasons.append("unknown tier %r for %s" % (tier, bot))
+            soft("unknown tier %r for %s" % (tier, bot))
         else:
             mult = TIER_MULT[tier]
             lbm = fnum(lb.get("risk_multiplier"), mult)
@@ -307,11 +338,20 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
             bot_max_pos = int(min(TIER_MAX_POS[tier], fnum(lb.get("max_concurrent_positions"), TIER_MAX_POS[tier])))
             bot_open_budget = min(TIER_OPEN_RISK[tier], fnum(lb.get("open_risk_budget_usd"), TIER_OPEN_RISK[tier]))
         if tier == "HALT" or mult <= 0:
-            reasons.append("%s is HALT (0.00x): no new entries until K.A.R.E.N + V.E.R.O.N.I.C.A clear it" % bot)
+            soft("%s is HALT (0.00x): strict mode would refuse new entries until K.A.R.E.N + V.E.R.O.N.I.C.A clear it" % bot)
     batch = resolve_batch(bot, strategy_tag)
     if bot in ALPHA and batch not in ALPHA[bot]:
-        reasons.append("strategy tag %r (batch %r) is not one of %s's batches %s" % (strategy_tag, batch, bot, ALPHA[bot]))
+        if free:
+            # the book attributes P&L to a bot by its batch column, so a free-form tag still needs one of the bot's batches
+            fb = "AP-CRYPTO" if (asset_class == "crypto" and "AP-CRYPTO" in ALPHA[bot]) else ALPHA[bot][0]
+            notes.append("strategy tag %r is not one of %s's batches %s: booked under batch %s, tag kept in the row" % (strategy_tag, bot, ALPHA[bot], fb))
+            batch = fb
+        else:
+            reasons.append("strategy tag %r (batch %r) is not one of %s's batches %s" % (strategy_tag, batch, bot, ALPHA[bot]))
 
+    if exploratory and free:
+        notes.append("--exploratory has no effect in free mode (every trade is the bot's own risk choice)")
+        exploratory = False
     if exploratory and mult > 0:
         if mult > EXPLORATORY_MULT:
             notes.append("EXPLORATORY: risk multiplier capped %.2fx -> %.2fx" % (mult, EXPLORATORY_MULT))
@@ -325,26 +365,28 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
 
     # --- direction / venue rules
     if asset_class == "crypto" and side == "short":
-        reasons.append("crypto short HARD VETO: Robinhood spot crypto is long-only (risk_policy.md / bot_rewards_policy.md section 5)")
+        soft("crypto short: Robinhood spot crypto is long-only, so this result cannot be reproduced on the venue" if free else
+             "crypto short HARD VETO: Robinhood spot crypto is long-only (risk_policy.md / bot_rewards_policy.md section 5)")
     if asset_class == "option" and side == "short":
-        reasons.append("short option HARD VETO: defined-risk long premium only (risk_policy.md section 1.1)")
+        soft("short option: undefined-risk; the paper desk models long premium only" if free else
+             "short option HARD VETO: defined-risk long premium only (risk_policy.md section 1.1)")
     if asset_class == "equity" and side == "short" and not shortable:
-        reasons.append("equity short requires venue-confirmed shortable: true (pass --shortable)")
+        soft("equity short requires venue-confirmed shortable: true (pass --shortable)")
 
     # --- regular-session entry window (risk_policy.md section 1 / 5.3: RL-1 enters no new trades after 15:00 ET)
     if profile == "RL-1" and asset_class in ("equity", "option"):
         et_now, et_min = to_et_minutes(now)
         if et_now.weekday() >= 5:
-            reasons.append("RL-1 is regular-session only: US equity market is closed on weekends (%s ET)" % et_now.strftime("%a %H:%M"))
+            soft("RL-1 is regular-session only: US equity market is closed on weekends (%s ET)" % et_now.strftime("%a %H:%M"))
         elif et_min > RL1_ENTRY_CUTOFF_ET_MIN:
-            reasons.append("RL-1 entry cutoff: %s ET is after 15:00 ET (no new regular-session trades)" % et_now.strftime("%H:%M"))
+            soft("RL-1 entry cutoff: %s ET is after 15:00 ET (no new regular-session trades)" % et_now.strftime("%H:%M"))
 
     # --- desk tripwires (risk_policy.md section 4)
     trip = desk_tripwires(book_rows, now)
     if trip["tier1_halt"]:
-        reasons.append("Tier 1 daily-loss HALT: MT-day P&L $%.2f <= -$100.00; no new entries until the next session" % trip["day_pnl_usd"])
+        soft("Tier 1 daily-loss HALT: MT-day P&L $%.2f <= -$100.00; no new entries until the next session" % trip["day_pnl_usd"])
     if trip["tier3_halt"]:
-        reasons.append("Tier 3 FULL DESK HALT: drawdown $%.2f <= -$500.00; needs Risk Manager + William sign-off" % trip["drawdown_usd"])
+        soft("Tier 3 FULL DESK HALT: drawdown $%.2f <= -$500.00; needs Risk Manager + William sign-off" % trip["drawdown_usd"])
     desk_cap = DESK_MAX_OPEN_RISK
     if trip["tier2_cut"]:
         desk_cap = TIER2_OPEN_RISK_CAP_USD
@@ -367,9 +409,9 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         risk_per_unit = abs(entry - stop)
         stop_pct = 100 * risk_per_unit / entry
         if not (STOP_BAND_PCT[0] <= stop_pct <= STOP_BAND_PCT[1]):
-            reasons.append("stop distance %.3f%% outside %.2f%%-%.2f%% band (risk_policy.md section 1)" % (stop_pct, STOP_BAND_PCT[0], STOP_BAND_PCT[1]))
+            soft("stop distance %.3f%% outside %.2f%%-%.2f%% band (risk_policy.md section 1)" % (stop_pct, STOP_BAND_PCT[0], STOP_BAND_PCT[1]))
         if entry < MIN_PRICE:
-            reasons.append("entry $%.4f < $1.00 minimum instrument price" % entry)
+            soft("entry $%.4f < $1.00 minimum instrument price" % entry)
     reward_per_unit = abs(tp1 - entry)
 
     # --- spread & costs
@@ -379,23 +421,23 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     if spread_bps < 0:
         reasons.append("spread_bps must be >= 0")
     if spread_bps > cap:
-        reasons.append("spread %.2f bps > %s cap %.0f bps" % (spread_bps, asset_class, cap))
+        soft("spread %.2f bps > %s cap %.0f bps" % (spread_bps, asset_class, cap))
     if asset_class == "option":
         abs_spread = entry * spread_bps / 1e4
         lim = 0.03 if entry < 0.50 else (0.05 if entry < 3.00 else None)
         if lim is not None and abs_spread > lim + 1e-12:
-            reasons.append("option spread $%.3f > $%.2f absolute cap for mid < $%s" % (abs_spread, lim, "0.50" if lim == 0.03 else "3.00"))
+            soft("option spread $%.3f > $%.2f absolute cap for mid < $%s" % (abs_spread, lim, "0.50" if lim == 0.03 else "3.00"))
     rt_cost_bps = spread_bps + ROUND_TRIP_SLIPPAGE_BPS
     cost = entry * rt_cost_bps / 1e4
     cost_drag_pct = 100 * cost / risk_per_unit if risk_per_unit > 0 else float("inf")
     net_rr = (reward_per_unit - cost) / (risk_per_unit + cost) if (risk_per_unit + cost) > 0 else float("-inf")
     if cost_drag_pct > MAX_COST_DRAG_PCT:
-        reasons.append("cost drag %.2f%% > %.0f%% cap (round trip %.2f bps = spread %.2f + 10 slippage)" % (cost_drag_pct, MAX_COST_DRAG_PCT, rt_cost_bps, spread_bps))
+        soft("cost drag %.2f%% > %.0f%% cap (round trip %.2f bps = spread %.2f + 10 slippage)" % (cost_drag_pct, MAX_COST_DRAG_PCT, rt_cost_bps, spread_bps))
     tp1_drag_pct = 100 * cost / reward_per_unit if reward_per_unit > 0 else float("inf")
     if asset_class == "option" and tp1_drag_pct > MAX_COST_DRAG_PCT:
-        reasons.append("option costs %.2f%% of TP1 distance > 20%% (risk_policy.md section 1.1)" % tp1_drag_pct)
+        soft("option costs %.2f%% of TP1 distance > 20%% (risk_policy.md section 1.1)" % tp1_drag_pct)
     if net_rr < MIN_NET_RR_TP1:
-        reasons.append("net post-cost R:R to TP1 %.3f < %.2f" % (net_rr, MIN_NET_RR_TP1))
+        soft("net post-cost R:R to TP1 %.3f < %.2f" % (net_rr, MIN_NET_RR_TP1))
 
     # --- risk budget & exposure headroom
     base_key = "options" if asset_class == "option" else profile
@@ -403,6 +445,15 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     if trip["tier2_cut"]:
         allowed *= 0.5
     tier_allowed = allowed
+    if free:
+        # the bot chooses its own risk; with no choice made it defaults to the old Tier-1 base unit
+        allowed = risk_usd if risk_usd is not None else BASE[base_key]
+        if allowed > 0.02 * REF_EQUITY:
+            warnings.append("chosen risk $%.2f is %.2f%% of the $%d paper bankroll; it is allowed, and learn.py scores the outcome"
+                            % (allowed, 100 * allowed / REF_EQUITY, REF_EQUITY))
+    elif risk_usd is not None and risk_usd < allowed:
+        notes.append("risk lowered to the requested --risk-usd $%.2f" % risk_usd)
+        allowed = risk_usd
     opens = [r for r in book_rows if r.get("status") == "open"]
     desk_open = sum(row_risk_usd(r) for r in opens)
     class_open = sum(row_risk_usd(r) for r in opens if CLASS_FROM_BOOK.get(r.get("asset_class"), r.get("asset_class")) == asset_class)
@@ -413,25 +464,28 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     heads = {"desk": desk_cap - desk_open, "asset_class": ASSET_CLASS_MAX_OPEN_RISK - class_open,
              "bot_tier_budget": bot_open_budget - bot_open}
     head = min(heads.values())
-    if allowed > 0 and head < allowed:
+    if free:
+        if allowed > 0 and head < allowed:
+            warnings.append("above the old open-risk headroom (%s); not enforced in free mode" % ", ".join("%s $%.2f" % (k, v) for k, v in heads.items()))
+    elif allowed > 0 and head < allowed:
         if head <= 0:
             reasons.append("open-risk headroom exhausted (%s)" % ", ".join("%s $%.2f" % (k, v) for k, v in heads.items()))
         else:
             notes.append("risk clipped from $%.2f to $%.2f by open-risk headroom" % (allowed, head))
         allowed = max(0.0, head)
     if len(opens) >= DESK_MAX_CONCURRENT:
-        reasons.append("desk concurrent cap %d reached" % DESK_MAX_CONCURRENT)
+        soft("desk concurrent cap %d reached" % DESK_MAX_CONCURRENT)
     if profile == "RL-X" and len(rlx_opens) >= RLX_MAX_CONCURRENT:
-        reasons.append("RL-X concurrent cap %d reached" % RLX_MAX_CONCURRENT)
+        soft("RL-X concurrent cap %d reached" % RLX_MAX_CONCURRENT)
     if lb is not None and tier in TIER_MULT and len(bot_opens) >= bot_max_pos:
-        reasons.append("%s %s concurrent cap %d reached (%d open)" % (bot, tier, bot_max_pos, len(bot_opens)))
+        soft("%s %s concurrent cap %d reached (%d open)" % (bot, tier, bot_max_pos, len(bot_opens)))
     if exploratory:
         n_expl = sum(1 for r in opens if parse_meta(r.get("reason")).get("exploratory") == "1")
         if n_expl >= EXPLORATORY_MAX_CONCURRENT:
             reasons.append("exploratory concurrent cap %d reached (%d open)" % (EXPLORATORY_MAX_CONCURRENT, n_expl))
     key = canon_symbol(symbol, asset_class)
     if any(canon_symbol(r.get("symbol", ""), r.get("asset_class", "")) == key for r in opens):
-        reasons.append("duplicate symbol: %s already open (max 1 per underlying)" % symbol)
+        soft("duplicate symbol: %s already open (max 1 per underlying)" % symbol)
 
     # --- quantity
     allowed = round(allowed, 2)
@@ -439,12 +493,19 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     if asset_class == "option":
         qty = float(int(allowed // per_unit_total)) if per_unit_total > 0 else 0.0
         if qty < 1 and allowed > 0:
-            reasons.append("NOT-EXECUTABLE-SMALL-ACCOUNT: $%.2f risk < 1 contract ($%.2f premium+costs)" % (allowed, per_unit_total))
+            if free:
+                qty = 1.0
+                warnings.append("1 contract costs $%.2f premium+costs, more than the chosen risk $%.2f: booked as 1 contract" % (per_unit_total, allowed))
+            else:
+                reasons.append("NOT-EXECUTABLE-SMALL-ACCOUNT: $%.2f risk < 1 contract ($%.2f premium+costs)" % (allowed, per_unit_total))
     else:
         qty = (int(allowed / per_unit_total * 1e4) / 1e4) if per_unit_total > 0 else 0.0
     notional = qty * entry * mult_unit
     ncap = MAX_NOTIONAL[profile]
-    if notional > ncap and entry > 0:
+    if free and notional > ncap:
+        warnings.append("notional $%.0f is above the old %s cap $%.0f and %.0f%% of the paper bankroll; not enforced in free mode"
+                        % (notional, profile, ncap, 100 * notional / REF_EQUITY))
+    elif notional > ncap and entry > 0:
         new_qty = float(int(ncap / (entry * mult_unit))) if asset_class == "option" else int(ncap / (entry * mult_unit) * 1e4) / 1e4
         notes.append("qty clipped %.4f -> %.4f by %s max notional $%.0f" % (qty, new_qty, profile, ncap))
         qty = new_qty
@@ -459,7 +520,7 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
     return {
         "decision": "VETO" if reasons else "PASS",
         "reasons": reasons,
-        "notes": notes,
+        "notes": notes, "warnings": warnings, "free_mode": free,
         "bot": bot, "symbol": symbol, "side": side, "asset_class": asset_class,
         "strategy_tag": strategy_tag, "batch": batch, "profile": profile,
         "tier": tier, "risk_multiplier": mult, "exploratory": bool(exploratory),
@@ -476,7 +537,8 @@ def size_check(bot, symbol, side, entry, stop, tp1, spread_bps, asset_class, str
         "net_rr_tp1": fin(net_rr, 3),
         "open_risk_usd": {"desk": round(desk_open, 2), "asset_class": round(class_open, 2), "bot": round(bot_open, 2)},
         "tripwires": trip,
-        "policy": "risk_policy.md v0.3 + ops/bot_rewards_policy.md v1.0.1 (desk gates: net R:R >= 1.50, cost drag <= 20%)",
+        "policy": ("FREE MODE: only data-validity checks refuse; every old gate is a warning (claude/ops/FREE-PLAY-2026-12-19.md)" if free else
+                   "risk_policy.md v0.3 + ops/bot_rewards_policy.md v1.0.1 (desk gates: net R:R >= 1.50, cost drag <= 20%)"),
         "mode": "PAPER_ONLY",
     }
 
@@ -520,17 +582,45 @@ def next_trade_id(rows, bot):
     return "%s%03d" % (pref, n + 1)
 
 
+def _journal():
+    import trade_journal as TJ
+    return TJ
+
+
 def open_paper(args):
     book, lbp, logp = args.book_csv, args.leaderboard_json, args.exec_log_json
     leaderboard = load_json(lbp)
+    free = (args.mode or desk_mode()) == "free"
+    jpath = args.journal_jsonl
+    plan_ev, jevents = None, []
+    if free or args.journal_id:
+        TJ = _journal()
+        jpath = jpath or TJ.DEFAULT_JOURNAL
+        try:
+            jevents = TJ.read_events(jpath)
+            plan_ev = TJ.check_plan_for_open(args.journal_id, args.bot, args.symbol, args.side, jevents) if (free or args.journal_id) else None
+        except TJ.JournalError as e:
+            return 2, {"action": "open-paper", "result": "REFUSED", "reason": "journal: " + str(e)}
+    if free and not args.proposal_id:
+        args.proposal_id = args.journal_id
+    if not free and not args.proposal_id:
+        raise EngineError("--proposal-id is required in strict mode (an approved proposals_queue id)")
     opened = parse_ts(args.opened_utc) if args.opened_utc else now_utc()
     if opened is None:
         raise EngineError("--opened-utc %r is not an ISO-8601 timestamp" % args.opened_utc)
     with locked(book):
         rows = read_book(book)
+        if free and jevents:
+            pend = _journal().unreflected(rows, jevents, args.bot)
+            if len(pend) >= _journal().MAX_UNREFLECTED:
+                return 2, {"action": "open-paper", "result": "REFUSED",
+                           "reason": "journal: %s has %d closed trades with no reflection (%s). Write them first: "
+                                     "ops/trade_journal.py reflect --trade-id ID ...  (it is how the desk learns, not a risk limit)"
+                                     % (args.bot, len(pend), ", ".join(t for t, _, _ in pend)),
+                           "pending": [t for t, _, _ in pend]}
         chk = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
                          args.asset_class, args.strategy_tag, rows, leaderboard, args.profile, args.shortable, now=opened,
-                         exploratory=args.exploratory)
+                         exploratory=args.exploratory, mode=("free" if free else "strict"), risk_usd=args.risk_usd)
         if chk["decision"] != "PASS":
             return 2, {"action": "open-paper", "result": "REFUSED", "size_check": chk}
         long_ = chk["side"] == "long"
@@ -554,6 +644,14 @@ def open_paper(args):
         original_rows = [dict(r) for r in rows]
         rows.append(row)
         write_book(book, rows)
+        if plan_ev is not None:
+            try:      # link the plan to the trade BEFORE the execution log; a failure here rolls the book back
+                _journal().append_event({"event": "open", "jid": plan_ev["jid"], "trade_id": tid, "bot": args.bot,
+                                         "symbol": chk["symbol"], "side": chk["side"], "ts": iso(opened), "fill": fill,
+                                         "qty": chk["qty"], "risk_usd": chk["risk_usd"], "warnings": chk.get("warnings", [])}, jpath)
+            except Exception:
+                write_book(book, original_rows)
+                raise
     item = {"id": "EX-%s-ENTRY" % tid, "logged_utc": iso(opened), "proposal_id": args.proposal_id, "trade_id": tid,
             "event": "entry", "mode": "paper", "bot": args.bot, "symbol": chk["symbol"], "side": chk["side"],
             "asset_class": chk["asset_class"], "strategy_tag": args.strategy_tag, "qty": chk["qty"],
@@ -565,9 +663,15 @@ def open_paper(args):
     except Exception:
         with locked(book):          # roll the book back: a fill with no execution_log entry would break reconciliation
             write_book(book, original_rows)
+        if plan_ev is not None:
+            try:
+                _journal().append_event({"event": "void", "jid": plan_ev["jid"], "trade_id": tid, "why": "execution_log write failed"}, jpath)
+            except Exception:  # noqa: BLE001
+                pass
         raise
     return 0, {"action": "open-paper", "result": "OPENED", "trade_id": tid, "row": row, "execution_log_rev": rev,
-               "size_check": chk,
+               "size_check": chk, "journal_id": plan_ev["jid"] if plan_ev else None,
+               "after_close": ("ops/trade_journal.py reflect --trade-id %s ... (required before this bot's third open)" % tid) if plan_ev else None,
                "next": "H.O.M.E.R must refresh live-marks.json (open_summary/open_positions) before pipeline_status.py reconciles"}
 
 
@@ -628,6 +732,20 @@ def close_paper(args):
         raise
     out = {"action": "close-paper", "result": "CLOSED", "trade_id": args.trade_id, "row": row, "pnl_usd": round(pnl, 2),
            "r": round(rmult, 3), "execution_log_rev": rev}
+    try:
+        TJ = _journal()
+        jpath = args.journal_jsonl or TJ.DEFAULT_JOURNAL
+        jev = TJ.read_events(jpath) if os.path.exists(jpath) else []
+        opn = next((e for e in jev if e.get("event") == "open" and e.get("trade_id") == args.trade_id), None)
+        if opn:
+            TJ.append_event({"event": "close", "jid": opn["jid"], "trade_id": args.trade_id, "bot": opn.get("bot"), "ts": iso(closed_t),
+                             "exit_reason": reason_key, "exit_price": exit_ref, "exit_fill": round(exit_fill, 8),
+                             "pnl_usd": round(pnl, 2), "r": round(rmult, 3)}, jpath)
+            out["reflection_due"] = ("ops/trade_journal.py reflect --trade-id %s --thesis-verdict right|wrong|partly --luck-or-skill "
+                                     "skill|luck|mixed --what-happened ... --what-worked ... --what-went-wrong ... --do-differently ... "
+                                     "--lesson ..." % args.trade_id)
+    except Exception as e:  # noqa: BLE001 - the book and execution log are already correct; never fail a close on the journal
+        out["journal_warning"] = "close event not written (%s: %s); reflection is still due" % (type(e).__name__, e)
     if args.run_pipeline:
         p = subprocess.run([sys.executable, os.path.join(HERE, "pipeline_status.py"), "--no-write"], capture_output=True, text=True)
         out["pipeline_status"] = {"exit": p.returncode, "tail": p.stdout.strip().splitlines()[:3]}
@@ -811,6 +929,10 @@ def build_parser():
         p.add_argument("--profile", choices=["RL-1", "RL-X"], default=None, help="default: RL-X for crypto/HM-EXT, else RL-1")
         p.add_argument("--shortable", action="store_true", help="venue-confirmed shortable (equity shorts only)")
         p.add_argument("--now-utc", default=None, help="clock override for session-window/tripwire checks (tests); open-paper uses --opened-utc")
+        p.add_argument("--mode", choices=["free", "strict"], default=None,
+                       help="override the desk mode (default: $DESK_MODE, then claude/desk_mode.json, then free)")
+        p.add_argument("--risk-usd", type=float, default=None,
+                       help="free mode: the dollars you choose to risk on this trade (no cap). strict mode: lowers risk only")
         p.add_argument("--exploratory", action="store_true",
                        help="EXPLORATORY paper trade: risk capped at 0.5x, max %d open desk-wide, tagged exploratory=1 in the book. "
                             "Every other gate (stop band, spread, cost drag, net R:R, caps, tripwires, HALT) still applies. "
@@ -821,12 +943,15 @@ def build_parser():
                    help="do not record this outcome in the shadow ledger (default: every PASS and VETO is recorded)")
     p.add_argument("--shadow-ledger", default=None, help="ledger CSV path (default: $SHADOW_LEDGER, else claude/shadow-ledger.csv)")
     p = sub.add_parser("open-paper"); ticket(p); common(p)
-    p.add_argument("--proposal-id", required=True, help="approved proposals_queue id (Stage 4 APPROVE must exist)")
+    p.add_argument("--proposal-id", default=None, help="strict mode: approved proposals_queue id (required). free mode: optional, defaults to the journal id")
+    p.add_argument("--journal-id", default=None, help="free mode: the TJ-... id returned by ops/trade_journal.py plan (required)")
+    p.add_argument("--journal-jsonl", default=None)
     p.add_argument("--opened-utc", default=None); p.add_argument("--time-stop-hours", type=float, default=CRYPTO_TIME_STOP_HOURS)
     p = sub.add_parser("close-paper"); common(p)
     p.add_argument("--trade-id", required=True); p.add_argument("--exit-price", required=True, type=float)
     p.add_argument("--exit-reason", required=True, type=str.upper, choices=list(EXIT_LABEL))
     p.add_argument("--closed-utc", default=None); p.add_argument("--run-pipeline", action="store_true")
+    p.add_argument("--journal-jsonl", default=None)
     p = sub.add_parser("fit", help="read-only: smallest stop and TP1 distance that can pass the geometry gates at this entry and spread")
     p.add_argument("--side", required=True, choices=["long", "short"]); p.add_argument("--entry", required=True, type=float)
     p.add_argument("--spread-bps", required=True, type=float); p.add_argument("--asset-class", required=True, choices=["equity", "option", "crypto"])
@@ -859,7 +984,7 @@ def main(argv=None):
                 raise EngineError("--now-utc %r is not an ISO-8601 timestamp" % args.now_utc)
             out = size_check(args.bot, args.symbol, args.side, args.entry, args.stop, args.tp1, args.spread_bps,
                              args.asset_class, args.strategy_tag, rows, load_json(args.leaderboard_json), args.profile, args.shortable, now=clock,
-                             exploratory=args.exploratory)
+                             exploratory=args.exploratory, mode=args.mode, risk_usd=args.risk_usd)
             code = 0 if out["decision"] == "PASS" else 2
             if not args.no_shadow:
                 shadow_record(out, clock, args.shadow_ledger)

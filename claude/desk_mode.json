@@ -1,0 +1,9 @@
+{
+  "mode": "free",
+  "set_by": "owner (William), 2026-12-19 11:34 MT: \"take away their constraints... let them improve themselves\"",
+  "meaning": {
+    "free": "Paper desk. Bots choose their own risk. Every old numeric gate is a warning, not a veto. Only data-validity checks refuse. A trade needs a journal plan first and a reflection after (ops/trade_journal.py). ML advice from ops/learn.py is advisory.",
+    "strict": "The old rulebook (risk_policy.md v0.3 + ops/bot_rewards_policy.md): gates veto. Switch back by editing this file or setting DESK_MODE=strict."
+  },
+  "never_changes": ["paper only: no broker order, transfer or withdrawal tool is ever called", "no fabricated data or journal entries", "no secrets in the repo"]
+}

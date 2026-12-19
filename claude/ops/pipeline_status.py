@@ -580,6 +580,8 @@ def main():
                 err("ruling " + str(r.get("id")) + ": proposal has no guard PASS (Stage 3 must precede Stage 4)")
     logged = {}
     for e in exe:
+        if str(e.get("proposal_id") or "").startswith("TJ-"):
+            continue      # free-play trade (2026-12-19): the journal plan TJ-... stands in for the proposal/guard/ruling chain
         if e.get("proposal_id") not in prop_by: err("execution_log " + str(e.get("id")) + ": unknown proposal_id")
         else:
             logged.setdefault(e["proposal_id"], []).append(e)
