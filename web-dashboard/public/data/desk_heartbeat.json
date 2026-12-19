@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-19T04:15:27Z",
+  "updated_utc": "2026-12-19T05:19:21Z",
   "updated_by": "J.A.R.V.I.S",
-  "rev": 54,
+  "rev": 59,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-19T04:15:27Z",
+      "last_seen_utc": "2026-12-19T05:19:21Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "2109 MT evening cycle: 0 open/closed; no A+; HM-EXT skipped (23/5 closed); Track A not scheduled"
+      "last_note": "2214 MT overnight cycle: 0 open/closed; no A+; HM-EXT skipped (23/5 closed); Track A not scheduled"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -110,7 +110,7 @@
         "research/validation_spec.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T04:15:27Z",
+      "last_seen_utc": "2026-12-19T05:19:21Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": true,
@@ -118,7 +118,7 @@
         "PL"
       ],
       "playbook": "research/strategy_prereg_v1.md",
-      "last_note": "2109 MT Track A not scheduled (ran 20:13 MT: s=0, shadow flat, no exit)"
+      "last_note": "2214 MT: Track A not scheduled (not the 8:00 PM MT run)"
     },
     {
       "name": "M.E.R.C.U.R.Y",
@@ -162,12 +162,12 @@
         "live-marks.json"
       ],
       "output_queue": "ops/execution_log.json",
-      "last_seen_utc": "2026-12-19T04:15:27Z",
+      "last_seen_utc": "2026-12-19T05:19:21Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/automation_flow.md",
-      "last_note": "2109 MT evening: refreshed live-marks.json (RH + Binance funding); check-stops OK (0 open)"
+      "last_note": "2214 MT overnight cycle: live-marks refreshed (RH read-only quotes + Binance funding); check-stops 0 open, no alerts"
     },
     {
       "name": "K.A.R.E.N",
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T04:15:27Z",
+      "last_seen_utc": "2026-12-19T05:19:21Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "2109 MT 24/7 crypto scan: 61 pairs, 58 Binance-paired, 18 pass gates; fresh LTC 20:55/21:00 breakout held but size-check VETO; INJ 21:00 breakout failed hold; BCH 20:00 held but stale, size-check VETO; no A+; 0 proposals"
+      "last_note": "2214 MT AP-CRYPTO scan: 58 Binance-paired, 18 gated; RENDER fresh held breakout not A+ (OI falling, Glassnode unsupported), diagnostic size-checks all VETO; 0 proposals"
     },
     {
       "name": "H.E.R.M.E.S",
@@ -215,7 +215,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T04:15:27Z",
+      "last_seen_utc": "2026-12-19T05:19:21Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -223,7 +223,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/hermes_extended_playbook.md",
-      "last_note": "2109 MT HM-EXT skipped: Friday 21:09 MT, 23/5 session closed since Fri 18:00 MT (reopens Sun 18:00 MT)"
+      "last_note": "2214 MT Fri: HM-EXT skipped, 23/5 closed Fri 18:00 MT until Sun 18:00 MT"
     }
   ],
   "manager_sop": "ops/manager_loop.md"
