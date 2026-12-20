@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-19T21:52:52Z",
+  "updated_utc": "2026-12-20T03:04:32Z",
   "updated_by": "H.O.M.E.R",
-  "rev": 112,
+  "rev": 116,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -26,12 +26,12 @@
         "ops/manager_loop.md"
       ],
       "output_queue": "ops/ (all queues; seeded files)",
-      "last_seen_utc": "2026-12-19T19:13:33Z",
+      "last_seen_utc": "2026-12-20T03:04:32Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/manager_loop.md",
-      "last_note": "1208 MT free-play cycle (paper only): A.P.O.L.L.O opened AP-001 ENA-USD long (TJ-AP-001, risk USD 25, p-win 0.45); skips TJ-AP-002..007 (PYTH, LTC, ARB, INJ, BCH, MORPHO); journal audit clean; learn.py report: insufficient data (0/30 closed journaled trades)"
+      "last_note": "overnight 20:00 MT: 0 open, check-stops clean; scanned 85 Binance-paired RH crypto; ARB breakout faded, skipped; Track A no exit"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -110,7 +110,7 @@
         "research/validation_spec.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T12:52:31Z",
+      "last_seen_utc": "2026-12-20T03:04:32Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": true,
@@ -118,7 +118,7 @@
         "PL"
       ],
       "playbook": "research/strategy_prereg_v1.md",
-      "last_note": "0548 MT: Track A not scheduled (not the 8:00 PM MT run)"
+      "last_note": "Track A daily exit-only: BTC/ETH/SOL shadow flat, no exit"
     },
     {
       "name": "M.E.R.C.U.R.Y",
@@ -162,12 +162,12 @@
         "live-marks.json"
       ],
       "output_queue": "ops/execution_log.json",
-      "last_seen_utc": "2026-12-19T21:52:52Z",
+      "last_seen_utc": "2026-12-20T03:04:32Z",
       "status": "active",
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "alpha_bot": false,
       "playbook": "ops/automation_flow.md",
-      "last_note": "weekend 14:49 MT: refreshed live-marks from read-only RH quotes; AP-001 closed TP1; book flat"
+      "last_note": "live-marks refreshed 20:04 MT; open positions 0"
     },
     {
       "name": "K.A.R.E.N",
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-19T21:52:52Z",
+      "last_seen_utc": "2026-12-20T03:04:32Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "weekend 14:49 MT: closed AP-001 ENA-USD TP1 +56.36; scanned 95 RH pairs; no new paper entry; skips TJ-AP-008..011"
+      "last_note": "20:00 MT crypto scan: ARB 19:50 breakout faded below prior 24h high; no paper entry"
     },
     {
       "name": "H.E.R.M.E.S",

@@ -1,0 +1,2 @@
+id,logged_utc,source,symbol,asset_class,side,entry,stop,tp1,spread_bps,decision,reasons,hours,status,exit_reason,exit_price,gross_r,cost_r,net_r,resolved_utc
+SH-20261220-001,2026-12-20T03:04:32Z,A.P.O.L.L.O,ARB-USD,crypto,long,0.113018,0.11136,0.1163,16.2,PASS,,24.0,open,,,,,,

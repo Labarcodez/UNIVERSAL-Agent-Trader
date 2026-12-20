@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-19T21:52:52Z",
-  "generated_mt": "2026-12-19 14:52 MST",
+  "generated_utc": "2026-12-20T03:04:42Z",
+  "generated_mt": "2026-12-19 20:04 MST",
   "mode": "PAPER_ONLY",
   "desk": "UNIVERSAL-Agent-Trader",
   "venue_scope": "Robinhood only (US equities, ETFs, options, long-only spot crypto)",
@@ -11,13 +11,15 @@
     "bot_rewards_policy": "v1.0.1",
     "mercury_execution_guard": "v1.1",
     "automation_flow": "v1.1",
-    "leaderboard_rev": 3
+    "leaderboard_rev": 1
   },
   "validation": {
     "valid": true,
     "errors": [],
     "warnings": [
       "heartbeat: artifact not found for J.A.R.V.I.S: ops/bot_rewards_policy.md",
+      "heartbeat: artifact not found for J.A.R.V.I.S: ops/bot_leaderboard.json",
+      "heartbeat: artifact not found for J.A.R.V.I.S: ops/dashboard_data.json",
       "heartbeat: artifact not found for F.R.I.D.A.Y: scans/2026-12-11-startup-scan.md",
       "heartbeat: artifact not found for V.I.S.I.O.N: research/vision_intraday_playbook.md",
       "heartbeat: artifact not found for A.T.H.E.N.A: research/athena_options_playbook.md",
@@ -31,7 +33,8 @@
       "heartbeat: artifact not found for K.A.R.E.N: research/red_team_clearance_prereg_v1.1.md",
       "heartbeat: artifact not found for A.P.O.L.L.O: research/apollo_crypto_playbook.md",
       "heartbeat: artifact not found for H.E.R.M.E.S: research/hermes_extended_playbook.md",
-      "stale heartbeat (no stamp since the last due desk cycle, limit 6.1h): F.R.I.D.A.Y, P.L.A.T.O, H.E.R.M.E.S",
+      "stale heartbeat (no stamp since the last due desk cycle, limit 5.3h): F.R.I.D.A.Y, H.E.R.M.E.S",
+      "bot_leaderboard.json was stale vs paper-trade-book.csv/live-marks.json; rebuilt (rev 1)",
       "risk_policy.md: not in this checkout; its consistency checks were skipped",
       "research/mercury_execution_guard.md: not in this checkout; its consistency checks were skipped"
     ]
@@ -1418,7 +1421,7 @@
       "owner": "K.A.R.E.N + J.A.R.V.I.S",
       "metrics": {
         "owner": "K.A.R.E.N + J.A.R.V.I.S",
-        "leaderboard_rev": 3,
+        "leaderboard_rev": 1,
         "reconciled": true,
         "tier_counts": {
           "TIER_3": 0,
@@ -1529,7 +1532,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-19T19:13:33Z"
+      "last_seen_utc": "2026-12-20T03:04:32Z"
     },
     {
       "name": "F.R.I.D.A.Y",
@@ -1611,7 +1614,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 0,
-      "last_seen_utc": "2026-12-19T12:52:31Z"
+      "last_seen_utc": "2026-12-20T03:04:32Z"
     },
     {
       "name": "M.E.R.C.U.R.Y",
@@ -1659,7 +1662,7 @@
       ],
       "tier": null,
       "pnl_total_usd": null,
-      "last_seen_utc": "2026-12-19T21:52:52Z"
+      "last_seen_utc": "2026-12-20T03:04:32Z"
     },
     {
       "name": "K.A.R.E.N",
@@ -1693,7 +1696,7 @@
       ],
       "tier": "TIER_1",
       "pnl_total_usd": 56.36,
-      "last_seen_utc": "2026-12-19T21:52:52Z"
+      "last_seen_utc": "2026-12-20T03:04:32Z"
     },
     {
       "name": "H.E.R.M.E.S",
@@ -1745,18 +1748,6 @@
     ],
     "next_runs": [
       {
-        "at_utc": "2026-12-19T22:00:00Z",
-        "at_mt": "Sat 2026-12-19 15:00 MST",
-        "routine": "weekend",
-        "label": "Weekend 24/7 Crypto Trading Cycle"
-      },
-      {
-        "at_utc": "2026-12-20T03:00:00Z",
-        "at_mt": "Sat 2026-12-19 20:00 MST",
-        "routine": "overnight",
-        "label": "Overnight & Evening 24/7 Crypto + 24h Market Cycle"
-      },
-      {
         "at_utc": "2026-12-20T16:00:00Z",
         "at_mt": "Sun 2026-12-20 09:00 MST",
         "routine": "weekend",
@@ -1779,19 +1770,21 @@
         "at_mt": "Mon 2026-12-21 06:15 MST",
         "routine": "weekday",
         "label": "Weekday Trading Desk Cycle"
+      },
+      {
+        "at_utc": "2026-12-21T14:45:00Z",
+        "at_mt": "Mon 2026-12-21 07:45 MST",
+        "routine": "intraday",
+        "label": "Intraday Day-Trading Pipeline"
+      },
+      {
+        "at_utc": "2026-12-21T17:45:00Z",
+        "at_mt": "Mon 2026-12-21 10:45 MST",
+        "routine": "intraday",
+        "label": "Intraday Day-Trading Pipeline"
       }
     ],
     "gaps_over_75min": [
-      {
-        "from_utc": "2026-12-19T22:00:00Z",
-        "to_utc": "2026-12-20T03:00:00Z",
-        "minutes": 300
-      },
-      {
-        "from_utc": "2026-12-20T03:00:00Z",
-        "to_utc": "2026-12-20T16:00:00Z",
-        "minutes": 780
-      },
       {
         "from_utc": "2026-12-20T16:00:00Z",
         "to_utc": "2026-12-20T22:00:00Z",

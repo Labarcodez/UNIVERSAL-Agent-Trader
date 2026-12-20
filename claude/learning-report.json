@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-19T21:52:52Z",
+  "generated_utc": "2026-12-20T03:04:32Z",
   "mode": "ADVISORY_ONLY / PAPER_ONLY",
   "min_trades_for_verdicts": 30,
   "rewards_formula": {
@@ -118,7 +118,7 @@
         }
       ],
       "plans": 1,
-      "skips": 10
+      "skips": 11
     }
   }
 }
