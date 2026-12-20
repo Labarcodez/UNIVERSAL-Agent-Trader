@@ -1,6 +1,6 @@
 {
   "meta": {
-    "snapshotUtc": "2026-12-20T03:04:28Z",
+    "snapshotUtc": "2026-12-20T15:51:32Z",
     "csvSource": "claude/paper-trade-book.csv",
     "closedTradeCount": 1,
     "openTradeCount": 0,
@@ -52,7 +52,7 @@
   "tripwires": {
     "dailyHalt": {
       "limitPct": -1,
-      "currentPct": 0.56
+      "currentPct": 0
     },
     "fiveDay": {
       "limitPct": -2.5,

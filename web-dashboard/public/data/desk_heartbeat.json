@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "queue": "desk_heartbeat",
-  "updated_utc": "2026-12-20T03:04:32Z",
-  "updated_by": "H.O.M.E.R",
-  "rev": 116,
+  "updated_utc": "2026-12-20T15:51:35Z",
+  "updated_by": "A.P.O.L.L.O",
+  "rev": 117,
   "mode": "PAPER_ONLY",
   "stage": 6,
   "bot_count": 12,
@@ -194,7 +194,7 @@
         "ops/new_bot_mandates.md"
       ],
       "output_queue": "ops/proposals_queue.json",
-      "last_seen_utc": "2026-12-20T03:04:32Z",
+      "last_seen_utc": "2026-12-20T15:51:35Z",
       "status": "active",
       "alpha_bot": true,
       "batch_tags": [
@@ -203,7 +203,7 @@
       ],
       "wake_policy": "file-first; wake J.A.R.V.I.S only per automation_flow.md \u00a75",
       "playbook": "research/apollo_crypto_playbook.md",
-      "last_note": "20:00 MT crypto scan: ARB 19:50 breakout faded below prior 24h high; no paper entry"
+      "last_note": "weekend 08:47 MT: 0 open, check-stops clean; scanned 95 RH crypto / 85 Binance-paired; VVV breakout not held, skipped; STRK reclaim spread too wide, skipped"
     },
     {
       "name": "H.E.R.M.E.S",

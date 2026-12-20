@@ -1,6 +1,6 @@
 # Learning report (advisory, paper only)
 
-Generated 2026-12-20T03:04:32Z. Verdicts need >= 30 closed journaled trades; below that the report says so instead of guessing.
+Generated 2026-12-20T15:52:40Z. Verdicts need >= 30 closed journaled trades; below that the report says so instead of guessing.
 
 ## Risks and awards
 
